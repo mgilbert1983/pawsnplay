@@ -165,6 +165,18 @@ details.appt[open] > summary .chev { transform: rotate(180deg); }
         <input id="wk-name" maxlength="120" style="width:100%">
         <div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="wk-go">Download</button><button type="button" class="alt" id="wk-cancel">Cancel</button></div>
       </dialog>
+      <dialog id="rf-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:460px;width:92%">
+        <h3 style="margin-top:0">Refund a purchase</h3>
+        <p class="muted" id="rf-who"></p>
+        <label for="rf-amt">Amount to send back (CAD)</label>
+        <input id="rf-amt" type="number" min="0.01" step="0.01" style="width:100%">
+        <label for="rf-why">Reason (optional, kept in Square)</label>
+        <input id="rf-why" maxlength="150" style="width:100%">
+        <p class="note">This sends the money back to the customer's card through Square right away. It cannot be undone. The customer's own bank can take 5 to 10 days to show it.</p>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rf-ok" style="width:auto"> Yes, I am sure</label>
+        <p class="msg" id="rf-msg" role="status"></p>
+        <div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="rf-go" disabled>Refund now</button><button type="button" class="alt" id="rf-cancel">Cancel</button></div>
+      </dialog>
       <input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases">
       <p class="note" id="pur-sum"></p>
       <div class="scroll"><table id="pur-table"></table></div>
@@ -301,7 +313,7 @@ var WK = (function () {
   function money(c) { var n = Math.abs(Math.round(c || 0)), s = "$" + Math.floor(n / 100).toLocaleString("en-CA") + "." + ("0" + (n % 100)).slice(-2); return c < 0 ? "-" + s : s; }
   function totals(rows) {
     var t = { orders: rows.length, units: 0, total: 0, tax: 0 };
-    rows.forEach(function (r) { t.total += r.total_cents || 0; t.tax += r.tax_cents || 0; (r.items || []).forEach(function (i) { t.units += Number(i.qty) || 0; }); });
+    rows.forEach(function (r) { var f = r.total_cents > 0 ? Math.max(0, Math.min(1, (r.total_cents - (r.refunded_cents || 0)) / r.total_cents)) : 1; t.total += Math.round((r.total_cents || 0) * f); t.tax += Math.round((r.tax_cents || 0) * f); (r.items || []).forEach(function (i) { t.units += Number(i.qty) || 0; }); });
     t.net = t.total - t.tax; return t;
   }
 
@@ -332,7 +344,7 @@ var WK = (function () {
       y -= 18;
     }
     newPage();
-    var t = totals(rows), boxes = [["Orders", String(t.orders)], ["Items sold", String(t.units)], ["Before tax", money(t.net)], ["Tax", money(t.tax)], ["Total collected", money(t.total)]], bx = M, bw = (CW - 4 * 8) / 5;
+    var t = totals(rows), boxes = [["Orders", String(t.orders)], ["Items sold", String(t.units)], ["Before tax", money(t.net)], ["Tax", money(t.tax)], ["Total after refunds", money(t.total)]], bx = M, bw = (CW - 4 * 8) / 5;
     boxes.forEach(function (b) { rect(bx, y - 38, bw, 38, SOFT); text(b[0], bx + 8, y - 14, 8, false, GREY); text(b[1], bx + 8, y - 31, 13, true, DEEP); bx += bw + 8; });
     y -= 38 + 16;
     if (!rows.length) { text("No website purchases this week.", M, y - 12, 11, false, INK); y -= 30; }
@@ -344,7 +356,7 @@ var WK = (function () {
           wrap((r.buyer_name || "(name not given)") + "\n" + (r.buyer_email || "(no email)"), false, 8.5, COLS[1].w - 12),
           wrap((r.items || []).map(function (i) { return i.qty + " x " + i.name + (i.variation ? " (" + i.variation + ")" : ""); }).join("\n"), false, 8.5, COLS[2].w - 12),
           wrap([r.pickup_date ? "Pickup: " + r.pickup_date : "", r.notes ? "Notes: " + r.notes : ""].filter(Boolean).join("\n") || "-", false, 8.5, COLS[3].w - 12),
-          [money(r.total_cents)]
+          r.refunded_cents > 0 ? [money(r.total_cents), "Refunded -" + money(r.refunded_cents)] : [money(r.total_cents)]
         ];
         var lines = Math.max.apply(null, cells.map(function (c) { return c.length; })), h = lines * 10.5 + 8;
         if (y - h < M + 22) { newPage(); headerRow(); }
@@ -910,7 +922,7 @@ function noteAnswers(ans) {
   /* ---- website purchases (Square orders saved by the shop script) ---- */
   var purchases = [], purMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
   async function loadPurchases() {
-    var r = await sb.from("purchases").select("id,paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,receipt_url,pickup_date,notes,status").order("paid_at", { ascending: false }).limit(500);
+    var r = await sb.from("purchases").select("id,paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,receipt_url,pickup_date,notes,status,refunded_cents").order("paid_at", { ascending: false }).limit(500);
     if (r.error) { $("pur-msg").textContent = /purchases/.test(r.error.message || "") ? "Purchases are not switched on yet (the purchases table has not been created)." : "Could not load purchases just now."; return; }
     $("pur-msg").textContent = ""; purchases = r.data || []; drawPurchases();
   }
@@ -921,7 +933,7 @@ function noteAnswers(ans) {
       return !q || hay.indexOf(q) >= 0;
     });
     var week = Date.now() - 7 * 86400000, wk = purchases.filter(function (p) { return new Date(p.paid_at).getTime() >= week; });
-    $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0); }, 0) / 100) + " in total (tax included).";
+    $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100) + " in total after refunds (tax included).";
     if (!rows.length) { var e = el("tbody"), tr = el("tr"); add(tr, Object.assign(el("td", "muted", purchases.length ? "Nothing matches that search." : "No website purchases yet."), { colSpan: 5 })); add(e, tr); add(t, e); return; }
     var h = el("thead"), hr = el("tr"); ["When", "Customer", "Items", "Total", "Details"].forEach(function (x) { add(hr, el("th", null, x)); }); add(h, hr); add(t, h);
     var body = el("tbody");
@@ -930,7 +942,10 @@ function noteAnswers(ans) {
       add(tr, el("td", null, new Date(p.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })));
       var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.buyer_email || "(no email)")); add(tr, c);
       var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", null, i.qty + " × " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
-      add(tr, el("td", null, purMoney.format((p.total_cents || 0) / 100)));
+      var tc = el("td"); add(tc, el("div", null, purMoney.format((p.total_cents || 0) / 100)));
+      if (p.refunded_cents > 0) { var rl = el("div", "muted", (p.refunded_cents >= p.total_cents ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)); rl.style.color = "var(--bad)"; add(tc, rl); }
+      if (role === "admin" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt", "Refund\u2026"); rb.type = "button"; rb.style.marginTop = "6px"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
+      add(tr, tc);
       var d = el("td");
       if (p.pickup_date) add(d, el("div", null, "Pickup: " + p.pickup_date));
       if (p.notes) add(d, el("div", null, "Notes: " + p.notes));
@@ -939,6 +954,31 @@ function noteAnswers(ans) {
     });
     add(t, body);
   }
+
+  /* ---- refunds (admins only; the money moves through Square) ---- */
+  var SHOP_API = "https://script.google.com/macros/s/AKfycbyr_EqoEEYCV0boW45gTuYxCkR1h7Ixl721s-kPly0nNNTsJtwTWHhEGvmEXhjyFh4o/exec", refunding = null;
+  function openRefund(p) {
+    refunding = p; var left = (p.total_cents || 0) - (p.refunded_cents || 0);
+    $("rf-who").textContent = (p.buyer_name || p.buyer_email || "This customer") + " paid " + purMoney.format((p.total_cents || 0) / 100) + (p.refunded_cents > 0 ? ", already refunded " + purMoney.format(p.refunded_cents / 100) : "") + ". You can refund up to " + purMoney.format(left / 100) + ".";
+    $("rf-amt").value = (left / 100).toFixed(2); $("rf-amt").max = (left / 100).toFixed(2); $("rf-why").value = ""; $("rf-ok").checked = false; $("rf-go").disabled = true; $("rf-msg").textContent = "";
+    if ($("rf-dlg").showModal) $("rf-dlg").showModal(); else $("rf-dlg").setAttribute("open", "");
+  }
+  $("rf-ok").addEventListener("change", function () { $("rf-go").disabled = !$("rf-ok").checked; });
+  $("rf-cancel").onclick = function () { $("rf-dlg").close(); };
+  $("rf-go").onclick = async function () {
+    var msg = $("rf-msg"), p = refunding; if (!p) return;
+    var cents = Math.round(parseFloat($("rf-amt").value) * 100), left = (p.total_cents || 0) - (p.refunded_cents || 0);
+    if (!isFinite(cents) || cents < 1 || cents > left) { msg.textContent = "Enter an amount between $0.01 and " + purMoney.format(left / 100) + "."; return; }
+    $("rf-go").disabled = true; msg.textContent = "Sending the refund through Square\u2026";
+    try {
+      var sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error("You were signed out. Please sign in again.");
+      var res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "refund", token: sess.access_token, purchaseId: p.id, amountCents: cents, reason: $("rf-why").value }) });
+      var j; try { j = JSON.parse(await res.text()); } catch (e) { throw new Error("The shop script gave an unexpected reply. It probably needs the latest version deployed (Apps Script > Deploy > Manage deployments > New version)."); }
+      if (!j.ok) throw new Error(j.error || "The refund was not accepted.");
+      msg.textContent = "Done. " + purMoney.format(cents / 100) + " refunded."; await loadPurchases();
+      setTimeout(function () { $("rf-dlg").close(); }, 1200);
+    } catch (err) { msg.textContent = err.message || "Could not refund just now."; $("rf-ok").checked = false; }
+  };
 
   /* ---- weekly record download (admins) ---- */
   function wkEnd() { var v = $("wk-end").value; return WK.lastFriday(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ymdIn(new Date(), TZ)); }
@@ -953,7 +993,7 @@ function noteAnswers(ans) {
     var name = WK.cleanFileName(rawName) || WK.fileName(wkEnd()), end = wkEnd(), w = WK.weekOf(end), msg = $("wk-msg");
     msg.textContent = "Making your PDF…";
     var b = dayBounds(new Date(w.start + "T20:00:00Z"), TZ, 7);
-    var r = await sb.from("purchases").select("paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,pickup_date,notes").gte("paid_at", b.start.toISOString()).lt("paid_at", b.end.toISOString()).order("paid_at", { ascending: true }).limit(5000);
+    var r = await sb.from("purchases").select("paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,pickup_date,notes,refunded_cents").gte("paid_at", b.start.toISOString()).lt("paid_at", b.end.toISOString()).order("paid_at", { ascending: true }).limit(5000);
     if (r.error) { msg.textContent = "Could not get the purchases just now. Please try again."; return; }
     var pdf = WK.build(r.data || [], w.start, w.end, "Made " + new Date().toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }),
       function (iso) { return new Date(iso).toLocaleString("en-CA", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
