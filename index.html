@@ -1106,6 +1106,19 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 .sf-price { margin: 0; font-weight: 700; color: #5b47cf; }
 @media (max-width: 700px) { .shop-featured { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 
+/* ---------- Birthday party tabs ---------- */
+.party-tabs { max-width: 900px; margin: 0 auto; }
+.ptablist { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 18px; }
+.ptab { margin: 0; padding: 10px 20px; border: 2px solid var(--purple); border-radius: 999px; background: var(--white); color: var(--purple-deep); font: 800 1rem var(--font-display); letter-spacing: .02em; cursor: pointer; min-height: 44px; }
+.ptab:hover { background: #f3f0ff; }
+.ptab[aria-selected="true"] { background: var(--purple); color: var(--white); }
+.ptab:focus-visible { outline: 3px solid rgba(52, 20, 253, 0.35); outline-offset: 2px; }
+.ppanel[hidden] { display: none; }
+.party-steps { margin: 0 auto; padding: 0 0 0 1.4em; max-width: 720px; text-align: left; line-height: 1.6; font-size: 1.1rem; }
+.party-steps li { margin: 0 0 12px; }
+.party-cta { margin: 22px 0 0; text-align: center; }
+@media (max-width: 600px) { .ptab { padding: 9px 14px; font-size: .92rem; } }
+
 .call-button {
   display: inline-block;
   box-sizing: border-box;
@@ -1662,7 +1675,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   <div class="full-width-content">
     <div class="paw-header">
       <i class="fa-solid fa-paw" aria-hidden="true"></i>
-      Birthday Party Pricing
+      Plan Your Party
       <i class="fa-solid fa-paw" aria-hidden="true"></i>
     </div>
 
@@ -1670,20 +1683,43 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
       <p>🎂 Time to paw-ty! Forget basic celebrations—we specialize in crafting custom dog-themed birthday parties right here in our dedicated venue, making your pup's special day unforgettable! From personalized decorations and delicious dog-friendly cakes to organized party games and a secure space for their best friends, we handle every detail. Let us turn their birthday into a memorable, joy-filled event tailored perfectly to their personality and pack!</p>
     </div>
 
-    <div class="table-container">
-      <table class="grooming-table menu-info" role="table">
-        <tbody role="rowgroup">
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⏳</span>Duration</td><td role="cell" class="mi-text">1.5 hours</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🐶</span>Capacity</td><td role="cell" class="mi-text">Up to 5 dogs + Birthday/Gotcha Day Dog</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">👥</span>Human Guests</td><td role="cell" class="mi-text">1 guardian per 2 dogs. No children under 10 years old; all minors must be accompanied by a parent.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎉</span>Hosted By</td><td role="cell" class="mi-text">1 Paws n' Play Staff Member</td></tr>
-        <tr role="row" class="menu-sub"><td role="cell" colspan="2">Includes</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🚪</span>Exclusive Use</td><td role="cell" class="mi-text">Private rental of an indoor play room, or play in the playground</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🧺</span>Supplies Provided</td><td role="cell" class="mi-text">Poop bags, waste disposal, and three clean water bowls.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎂</span>Delicious Treats</td><td role="cell" class="mi-text">Special custom doggie birthday cake and cookies, cupcakes, treats, and loot bag. For Birthday cakes, please reach out prior to arrival for availability. Please notify of allergies.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎁</span>Gifts</td><td role="cell" class="mi-text">A present for the Birthday/Gotcha Day pup and a Paws n' Play bandana for each dog guest.</td></tr>
-        </tbody>
-        </table>
+    <div class="party-tabs" id="partyTabs">
+      <div class="ptablist" role="tablist" aria-label="Birthday party details"><button type="button" role="tab" id="ptab-overview" aria-controls="ppanel-overview" aria-selected="true" tabindex="0" class="ptab">Overview</button><button type="button" role="tab" id="ptab-included" aria-controls="ppanel-included" aria-selected="false" tabindex="-1" class="ptab">What's Included</button><button type="button" role="tab" id="ptab-guests" aria-controls="ppanel-guests" aria-selected="false" tabindex="-1" class="ptab">Guests &amp; Rules</button><button type="button" role="tab" id="ptab-cake" aria-controls="ppanel-cake" aria-selected="false" tabindex="-1" class="ptab">Cake &amp; Allergies</button><button type="button" role="tab" id="ptab-how" aria-controls="ppanel-how" aria-selected="false" tabindex="-1" class="ptab">How to Book</button></div>
+        <div role="tabpanel" id="ppanel-overview" aria-labelledby="ptab-overview" class="ppanel">
+          <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⏳</span>Duration</td><td role="cell" class="mi-text">1.5 hours</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🐶</span>Capacity</td><td role="cell" class="mi-text">Up to 5 dogs + Birthday/Gotcha Day Dog</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎉</span>Hosted By</td><td role="cell" class="mi-text">1 Paws n' Play Staff Member</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🚪</span>Your Space</td><td role="cell" class="mi-text">Private rental of an indoor play room, or play in the playground</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">💬</span>Pricing</td><td role="cell" class="mi-text">Every party is custom. Send us a request and our team will confirm your price when we confirm your date.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div role="tabpanel" id="ppanel-included" aria-labelledby="ptab-included" class="ppanel" hidden>
+          <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🧺</span>Supplies Provided</td><td role="cell" class="mi-text">Poop bags, waste disposal, and three clean water bowls.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎁</span>Gifts</td><td role="cell" class="mi-text">A present for the Birthday/Gotcha Day pup and a Paws n' Play bandana for each dog guest.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎈</span>Decorations</td><td role="cell" class="mi-text">Safe, ethical decorations only.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎂</span>Treats</td><td role="cell" class="mi-text">Special custom doggie birthday cake and cookies, cupcakes, treats, and loot bag.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div role="tabpanel" id="ppanel-guests" aria-labelledby="ptab-guests" class="ppanel" hidden>
+          <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🐶</span>Dog Guests</td><td role="cell" class="mi-text">Up to 5 dog guests plus the Birthday/Gotcha Day dog.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">👥</span>Human Guests</td><td role="cell" class="mi-text">1 guardian per 2 dogs. No children under 10 years old; all minors must be accompanied by a parent.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">📋</span>Before the Party</td><td role="cell" class="mi-text">Every dog needs a signed Dog Owner Waiver and up-to-date vaccine records on file. <a href="#waiver">Complete the online waiver</a>.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div role="tabpanel" id="ppanel-cake" aria-labelledby="ptab-cake" class="ppanel" hidden>
+          <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎂</span>Birthday Cake</td><td role="cell" class="mi-text">Cake availability is confirmed by our team once you send your request.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⚠️</span>Allergies</td><td role="cell" class="mi-text">Please tell us about any dog allergies in the notes of your request, so we can plan safe treats.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">📞</span>Questions?</td><td role="cell" class="mi-text">Call <a href="tel:+17787377529">778-737-7529</a> before you book if you would like to talk it through.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div role="tabpanel" id="ppanel-how" aria-labelledby="ptab-how" class="ppanel" hidden>
+          <ol class="party-steps"><li><strong>Tap Book a Party</strong> below. It takes you to the booking form with Birthday Party already selected.</li><li><strong>Pick a date and start time</strong>, then tell us the birthday dog, how many dog guests and people are coming, and which space you would like.</li><li><strong>We hold your time</strong> and contact you within one business day to confirm the cake, treats, price and any deposit.</li><li><strong>Get your guests ready.</strong> Every dog needs a waiver and vaccine records on file before the big day.</li></ol>
+        </div>
+      <div class="party-cta"><a href="#booking" class="call-button" id="bookPartyBtn">Book a Party</a></div>
     </div>
   </div>
 
@@ -1796,7 +1832,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   <img class="dog-illustration" src="GREEN_DOGS.png" alt="Illustration of a green cartoon dog" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>Save Your Spot</h2>
-    <p>Reserve a cafe visit, a play session or a grooming appointment in a few taps. Choose your time and we will have a spot ready for you and your pup.</p>
+    <p>Reserve a cafe visit, a play session, a grooming appointment, a walk or a birthday party in a few taps. Choose your time and we will have a spot ready for you and your pup.</p>
   </div>
 </section>
 
@@ -2133,6 +2169,35 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
     bookGroom.addEventListener('click', function () {
       var sel = document.getElementById('pnb-svc');
       if (sel) { sel.value = 'groom'; sel.dispatchEvent(new Event('change')); }
+    });
+  }
+
+  /* ---------- Birthday party tabs ---------- */
+  (function () {
+    var box = document.getElementById('partyTabs'); if (!box) return;
+    var tabs = [].slice.call(box.querySelectorAll('.ptab'));
+    function pick(t, focus) {
+      tabs.forEach(function (x) {
+        var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) t.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (n < 0) return; e.preventDefault(); pick(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+  })();
+
+  /* ---------- "Book a Party" button: open the booking form with Birthday Party selected ---------- */
+  var bookParty = document.getElementById('bookPartyBtn');
+  if (bookParty) {
+    bookParty.addEventListener('click', function () {
+      var sel = document.getElementById('pnb-svc');
+      if (sel) { sel.value = 'party'; sel.dispatchEvent(new Event('change')); }
     });
   }
 
