@@ -105,6 +105,7 @@ details.appt[open] > summary .chev { transform: rotate(180deg); }
       <button type="button" data-tab="customers" aria-selected="false">👥 Customers &amp; dogs</button>
       <button type="button" data-tab="gallery" aria-selected="false">🖼️ Dog gallery</button>
       <button type="button" data-tab="records" aria-selected="false">📋 Waivers &amp; vaccinations</button>
+      <button type="button" data-tab="purchases" aria-selected="false">🛒 Purchases</button>
       <button type="button" data-tab="staff" aria-selected="false" id="tab-staff">🔑 Staff accounts</button>
       <button type="button" data-tab="help" aria-selected="false">💡 Help</button>
     </nav>
@@ -143,6 +144,30 @@ details.appt[open] > summary .chev { transform: rotate(180deg); }
       <h2 style="margin-top:1.5rem">Every dog's status</h2>
       <label class="muted"><input type="checkbox" id="only-problems"> Show only dogs that need attention</label>
       <div class="scroll"><table id="dog-status"></table></div>
+    </section>
+
+    <section id="p-purchases" class="panel">
+      <h2>Website purchases</h2>
+      <p class="muted">Every order paid on the website shop. New orders appear within about a minute. Counter sales are in Square.</p>
+      <p class="msg" id="pur-msg" role="status"></p>
+      <div class="card hidden" id="wk-card">
+        <h3 style="margin-top:0">Weekly record</h3>
+        <p class="muted">A PDF of every website order for one week (Saturday to Friday). The Square script also emails one automatically early every Saturday.</p>
+        <label for="wk-end">Week ending (a Friday)</label>
+        <input type="date" id="wk-end">
+        <button type="button" id="wk-btn">&#11015; Download weekly record (PDF)</button>
+        <p class="msg" id="wk-msg" role="status"></p>
+      </div>
+      <dialog id="wk-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:460px;width:92%">
+        <h3 style="margin-top:0">Save this file as</h3>
+        <p class="muted" id="wk-range"></p>
+        <label for="wk-name">File name (this follows our naming convention: PawsNPlay_Web-Sales_Week-Ending_YYYY-MM-DD)</label>
+        <input id="wk-name" maxlength="120" style="width:100%">
+        <div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="wk-go">Download</button><button type="button" class="alt" id="wk-cancel">Cancel</button></div>
+      </dialog>
+      <input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases">
+      <p class="note" id="pur-sum"></p>
+      <div class="scroll"><table id="pur-table"></table></div>
     </section>
 
     <section id="p-staff" class="panel">
@@ -231,6 +256,131 @@ details.appt[open] > summary .chev { transform: rotate(180deg); }
 "use strict";
 /* ===== pure helpers (unit-tested) ===== */
 //PURE-START
+/* ===== Weekly website-sales record (PDF made right in the browser; nothing is sent anywhere) ===== */
+var WK = (function () {
+  var W_REG = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584], W_BOLD = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584];
+  function clean(s) {
+    s = String(s == null ? "" : s).replace(/×/g, "x").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...");
+    try { s = s.normalize("NFD").replace(/[̀-ͯ]/g, ""); } catch (e) { /* old browser */ }
+    return s.replace(/[^\x20-\x7e]/g, "?");
+  }
+  function width(s, bold, size) { var t = bold ? W_BOLD : W_REG, w = 0; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i) - 32; w += (t[c] != null ? t[c] : 556); } return w * size / 1000; }
+  function wrap(s, bold, size, maxW) {
+    var out = [], paras = String(s == null ? "" : s).split("\n");
+    paras.forEach(function (p) {
+      p = clean(p);
+      var words = p.split(/\s+/).filter(Boolean), line = "";
+      if (!words.length) { out.push(""); return; }
+      words.forEach(function (wd) {
+        while (width(wd, bold, size) > maxW) {                 // a very long word is cut to fit
+          var k = wd.length; while (k > 1 && width(wd.slice(0, k), bold, size) > maxW) k--;
+          if (line) { out.push(line); line = ""; }
+          out.push(wd.slice(0, k)); wd = wd.slice(k);
+        }
+        var t = line ? line + " " + wd : wd;
+        if (width(t, bold, size) <= maxW) line = t; else { out.push(line); line = wd; }
+      });
+      if (line) out.push(line);
+    });
+    return out.length ? out : [""];
+  }
+  function ymdParts(ymd) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || ""); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
+  function addDays(ymd, n) { var p = ymdParts(ymd), d = new Date(Date.UTC(p.y, p.m - 1, p.d + n)); return d.toISOString().slice(0, 10); }
+  function dow(ymd) { var p = ymdParts(ymd); return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay(); }   // 0 Sun ... 5 Fri
+  /* the most recent Friday on or before the given day */
+  function lastFriday(ymd) { return addDays(ymd, -((dow(ymd) - 5 + 7) % 7)); }
+  /* a week runs Saturday to Friday and is named for the Friday it ends on */
+  function weekOf(endYmd) { var f = lastFriday(endYmd); return { start: addDays(f, -6), end: f }; }
+  function fileName(endYmd) { return "PawsNPlay_Web-Sales_Week-Ending_" + lastFriday(endYmd) + ".pdf"; }
+  function cleanFileName(n) {
+    n = String(n || "").replace(/[\\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, "_").replace(/^\.+/, "").slice(0, 120);
+    return n ? (/\.pdf$/i.test(n) ? n : n + ".pdf") : "";
+  }
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function nice(ymd) { var p = ymdParts(ymd); return MON[p.m - 1] + " " + p.d + ", " + p.y; }
+  function money(c) { var n = Math.abs(Math.round(c || 0)), s = "$" + Math.floor(n / 100).toLocaleString("en-CA") + "." + ("0" + (n % 100)).slice(-2); return c < 0 ? "-" + s : s; }
+  function totals(rows) {
+    var t = { orders: rows.length, units: 0, total: 0, tax: 0 };
+    rows.forEach(function (r) { t.total += r.total_cents || 0; t.tax += r.tax_cents || 0; (r.items || []).forEach(function (i) { t.units += Number(i.qty) || 0; }); });
+    t.net = t.total - t.tax; return t;
+  }
+
+  /* ---- a tiny PDF writer: landscape letter, Helvetica, text and boxes only ---- */
+  function build(rows, weekStartYmd, weekEndYmd, stamp, whenFmt) {
+    var PW = 792, PH = 612, M = 36, CW = PW - 2 * M;
+    var COLS = [{ t: "When", w: 92 }, { t: "Customer", w: 150 }, { t: "Items", w: 250 }, { t: "Pickup / notes", w: 148 }, { t: "Total", w: 80, right: true }];
+    var pages = [], cur = null, y = 0;
+    function esc(s) { return clean(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+    function rect(x, yy, w, h, rgb) { cur.push(rgb.join(" ") + " rg " + x.toFixed(2) + " " + yy.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re f"); }
+    function text(s, x, yy, size, bold, rgb, right) {
+      var xx = right ? x - width(clean(s), bold, size) : x;
+      cur.push("BT " + rgb.join(" ") + " rg /" + (bold ? "F2" : "F1") + " " + size + " Tf " + xx.toFixed(2) + " " + yy.toFixed(2) + " Td (" + esc(s) + ") Tj ET");
+    }
+    var DEEP = [0.357, 0.278, 0.812], PINK = [0.98, 0.831, 0.988], INK = [0.231, 0.184, 0.478], WHITE = [1, 1, 1], SOFT = [0.992, 0.961, 0.996], GREY = [0.45, 0.42, 0.55];
+    function newPage() {
+      cur = []; pages.push(cur);
+      rect(0, PH - 62, PW, 62, PINK);
+      text("Paws n' Play", M, PH - 30, 18, true, DEEP);
+      text("Website sales record", M, PH - 48, 11, false, INK);
+      text("Week: " + nice(weekStartYmd) + " to " + nice(weekEndYmd), PW - M, PH - 30, 12, true, DEEP, true);
+      text("Saturday to Friday, Vancouver time", PW - M, PH - 46, 9, false, INK, true);
+      y = PH - 62 - 18;
+    }
+    function headerRow() {
+      rect(M, y - 16, CW, 18, DEEP); var x = M;
+      COLS.forEach(function (c) { text(c.t, c.right ? x + c.w - 6 : x + 6, y - 11, 8.5, true, WHITE, c.right); x += c.w; });
+      y -= 18;
+    }
+    newPage();
+    var t = totals(rows), boxes = [["Orders", String(t.orders)], ["Items sold", String(t.units)], ["Before tax", money(t.net)], ["Tax", money(t.tax)], ["Total collected", money(t.total)]], bx = M, bw = (CW - 4 * 8) / 5;
+    boxes.forEach(function (b) { rect(bx, y - 38, bw, 38, SOFT); text(b[0], bx + 8, y - 14, 8, false, GREY); text(b[1], bx + 8, y - 31, 13, true, DEEP); bx += bw + 8; });
+    y -= 38 + 16;
+    if (!rows.length) { text("No website purchases this week.", M, y - 12, 11, false, INK); y -= 30; }
+    else {
+      headerRow();
+      rows.forEach(function (r, idx) {
+        var cells = [
+          wrap(whenFmt ? whenFmt(r.paid_at) : r.paid_at, false, 8.5, COLS[0].w - 12),
+          wrap((r.buyer_name || "(name not given)") + "\n" + (r.buyer_email || "(no email)"), false, 8.5, COLS[1].w - 12),
+          wrap((r.items || []).map(function (i) { return i.qty + " x " + i.name + (i.variation ? " (" + i.variation + ")" : ""); }).join("\n"), false, 8.5, COLS[2].w - 12),
+          wrap([r.pickup_date ? "Pickup: " + r.pickup_date : "", r.notes ? "Notes: " + r.notes : ""].filter(Boolean).join("\n") || "-", false, 8.5, COLS[3].w - 12),
+          [money(r.total_cents)]
+        ];
+        var lines = Math.max.apply(null, cells.map(function (c) { return c.length; })), h = lines * 10.5 + 8;
+        if (y - h < M + 22) { newPage(); headerRow(); }
+        if (idx % 2 === 0) rect(M, y - h, CW, h, SOFT);
+        var x = M;
+        cells.forEach(function (c, k) { c.forEach(function (ln, li) { text(ln, COLS[k].right ? x + COLS[k].w - 6 : x + 6, y - 12 - li * 10.5, 8.5, k === 4, INK, COLS[k].right); }); x += COLS[k].w; });
+        y -= h;
+      });
+    }
+    if (y - 70 < M + 22) newPage();
+    y -= 22; text("Reviewed by: ______________________      Date: ______________", M, y, 10, false, INK);
+    text("Includes orders paid on the website shop (through Square). Counter sales are not included.", M, y - 18, 8, false, GREY);
+    pages.forEach(function (p, i) { cur = p; text(stamp + "   |   Page " + (i + 1) + " of " + pages.length, PW / 2, 20, 8, false, GREY, false); });
+    // assemble
+    var objs = [], n = pages.length;
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    var kids = []; for (var i = 0; i < n; i++) kids.push((5 + i * 2) + " 0 R");
+    objs[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    pages.forEach(function (p, i) {
+      var stream = p.join("\n"), po = 5 + i * 2;
+      objs[po] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (po + 1) + " 0 R >>";
+      objs[po + 1] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    });
+    var out = "%PDF-1.4\n", offs = [];
+    for (var k = 1; k < objs.length; k++) { offs[k] = out.length; out += k + " 0 obj\n" + objs[k] + "\nendobj\n"; }
+    var xr = out.length; out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (var q = 1; q < objs.length; q++) out += ("0000000000" + offs[q]).slice(-10) + " 00000 n \n";
+    out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF";
+    var bytes = new Uint8Array(out.length); for (var b = 0; b < out.length; b++) bytes[b] = out.charCodeAt(b) & 255;
+    return bytes;
+  }
+  return { lastFriday: lastFriday, weekOf: weekOf, addDays: addDays, fileName: fileName, cleanFileName: cleanFileName, build: build, totals: totals, money: money, clean: clean, wrap: wrap };
+})();
+
 var TZ = "America/Vancouver";
 function ymdIn(date, tz) {
   var p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
@@ -368,8 +518,9 @@ function noteAnswers(ans) {
     $("who").textContent = me.email + " (" + role + ")";
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
     if (role !== "admin") $("tab-staff").classList.add("hidden");
-    if (role === "admin") $("owner-notes").classList.remove("hidden");
+    if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); }
     await load();
+    loadPurchases();
   }
 
   async function load() {
@@ -754,6 +905,67 @@ function noteAnswers(ans) {
     document.body.appendChild(a); a.click(); a.remove();
   };
 
+
+  /* ---- website purchases (Square orders saved by the shop script) ---- */
+  var purchases = [], purMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+  async function loadPurchases() {
+    var r = await sb.from("purchases").select("id,paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,receipt_url,pickup_date,notes,status").order("paid_at", { ascending: false }).limit(500);
+    if (r.error) { $("pur-msg").textContent = /purchases/.test(r.error.message || "") ? "Purchases are not switched on yet (the purchases table has not been created)." : "Could not load purchases just now."; return; }
+    $("pur-msg").textContent = ""; purchases = r.data || []; drawPurchases();
+  }
+  function drawPurchases() {
+    var q = ($("pq").value || "").trim().toLowerCase(), t = $("pur-table"); t.textContent = "";
+    var rows = purchases.filter(function (p) {
+      var hay = ((p.buyer_name || "") + " " + (p.buyer_email || "") + " " + (p.items || []).map(function (i) { return i.name; }).join(" ") + " " + (p.notes || "")).toLowerCase();
+      return !q || hay.indexOf(q) >= 0;
+    });
+    var week = Date.now() - 7 * 86400000, wk = purchases.filter(function (p) { return new Date(p.paid_at).getTime() >= week; });
+    $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0); }, 0) / 100) + " in total (tax included).";
+    if (!rows.length) { var e = el("tbody"), tr = el("tr"); add(tr, Object.assign(el("td", "muted", purchases.length ? "Nothing matches that search." : "No website purchases yet."), { colSpan: 5 })); add(e, tr); add(t, e); return; }
+    var h = el("thead"), hr = el("tr"); ["When", "Customer", "Items", "Total", "Details"].forEach(function (x) { add(hr, el("th", null, x)); }); add(h, hr); add(t, h);
+    var body = el("tbody");
+    rows.forEach(function (p) {
+      var tr = el("tr");
+      add(tr, el("td", null, new Date(p.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })));
+      var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.buyer_email || "(no email)")); add(tr, c);
+      var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", null, i.qty + " × " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
+      add(tr, el("td", null, purMoney.format((p.total_cents || 0) / 100)));
+      var d = el("td");
+      if (p.pickup_date) add(d, el("div", null, "Pickup: " + p.pickup_date));
+      if (p.notes) add(d, el("div", null, "Notes: " + p.notes));
+      if (p.receipt_url && /^https:\/\//i.test(p.receipt_url)) { var a = el("a", null, "Receipt"); a.href = p.receipt_url; a.target = "_blank"; a.rel = "noopener"; add(d, a); }
+      add(tr, d); add(body, tr);
+    });
+    add(t, body);
+  }
+
+  /* ---- weekly record download (admins) ---- */
+  function wkEnd() { var v = $("wk-end").value; return WK.lastFriday(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ymdIn(new Date(), TZ)); }
+  function openWk() {
+    var end = wkEnd(), w = WK.weekOf(end); $("wk-end").value = end;
+    $("wk-range").textContent = "Week: " + w.start + " to " + w.end + " (Saturday to Friday, Vancouver time)";
+    $("wk-name").value = WK.fileName(end);
+    if ($("wk-dlg").showModal) $("wk-dlg").showModal();
+    else { var n = window.prompt("File name (naming convention: PawsNPlay_Web-Sales_Week-Ending_YYYY-MM-DD)", WK.fileName(end)); if (n) doWk(n); }
+  }
+  async function doWk(rawName) {
+    var name = WK.cleanFileName(rawName) || WK.fileName(wkEnd()), end = wkEnd(), w = WK.weekOf(end), msg = $("wk-msg");
+    msg.textContent = "Making your PDF…";
+    var b = dayBounds(new Date(w.start + "T20:00:00Z"), TZ, 7);
+    var r = await sb.from("purchases").select("paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,pickup_date,notes").gte("paid_at", b.start.toISOString()).lt("paid_at", b.end.toISOString()).order("paid_at", { ascending: true }).limit(5000);
+    if (r.error) { msg.textContent = "Could not get the purchases just now. Please try again."; return; }
+    var pdf = WK.build(r.data || [], w.start, w.end, "Made " + new Date().toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }),
+      function (iso) { return new Date(iso).toLocaleString("en-CA", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    msg.textContent = "Downloaded " + name + " (" + (r.data || []).length + " order" + ((r.data || []).length === 1 ? "" : "s") + ").";
+  }
+  $("wk-btn").onclick = openWk;
+  $("wk-cancel").onclick = function () { $("wk-dlg").close(); };
+  $("wk-go").onclick = function () { var n = $("wk-name").value; $("wk-dlg").close(); doWk(n); };
+
+  $("pq").addEventListener("input", drawPurchases);
+
   /* ---- wiring ---- */
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.onclick = function () {
@@ -761,9 +973,9 @@ function noteAnswers(ans) {
       document.querySelectorAll("section.panel").forEach(function (s) { s.classList.toggle("on", s.id === "p-" + b.dataset.tab); });
     };
   });
-  $("refresh").onclick = load;
+  $("refresh").onclick = function () { load(); loadPurchases(); };
   $("signout").onclick = async function () { await sb.auth.signOut(); location.href = "account.html"; };
-  setInterval(function () { if (!document.hidden && me) load(); }, 120000);
+  setInterval(function () { if (!document.hidden && me) { load(); loadPurchases(); } }, 120000);
   start();
 })();
 </script>
