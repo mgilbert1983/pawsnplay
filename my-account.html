@@ -90,6 +90,9 @@
     <div id="timer-card" class="card hidden" aria-live="off"></div>
     <div id="bookings"></div>
 
+    <h2>My purchases</h2>
+    <div id="purchases" class="card"><p class="muted">Loading your purchases…</p></div>
+
     <h2>My details</h2>
     <form id="me-form" class="card" novalidate>
       <div class="row">
@@ -264,8 +267,8 @@ function joinNames(names) {
     $("signed-as").textContent = "Signed in as " + me.email;
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
     await load();
-    loadBookings();
-    setInterval(function () { if (!document.hidden) loadBookings(); }, 60000);
+    loadBookings(); loadPurchases();
+    setInterval(function () { if (!document.hidden) { loadBookings(); loadPurchases(); } }, 60000);
   }
   async function load() {
     var r = await Promise.all([
@@ -450,6 +453,28 @@ function joinNames(names) {
   var appts = [], treqs = [], tickTimer = null;
   var fmtDay = function (iso) { return new Date(iso).toLocaleDateString("en-CA", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }); };
   var fmtClock = function (iso) { return new Date(iso).toLocaleTimeString("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" }); };
+
+
+  /* ---- my purchases (website shop orders paid with this account's email) ---- */
+  var purMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+  async function loadPurchases() {
+    var box = $("purchases"); if (!box) return;
+    var r = await sb.from("purchases").select("id,paid_at,total_cents,items,receipt_url,pickup_date,notes").order("paid_at", { ascending: false }).limit(50);
+    box.textContent = "";
+    if (r.error) { add(box, el("p", "muted", "Your purchases are not available just now.")); return; }
+    if (!r.data.length) { add(box, el("p", "muted", "No shop purchases yet. Orders you pay for on our website with this account's email will show up here.")); return; }
+    r.data.forEach(function (p) {
+      var row = el("div"); row.style.cssText = "padding:10px 0;border-bottom:1px solid var(--line)";
+      var top = el("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:12px;font-weight:700";
+      add(top, el("span", null, new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ, month: "long", day: "numeric", year: "numeric" })), el("span", null, purMoney.format((p.total_cents || 0) / 100)));
+      add(row, top);
+      (p.items || []).forEach(function (i) { add(row, el("div", "muted", i.qty + " \u00d7 " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); });
+      if (p.pickup_date) add(row, el("div", "muted", "Pickup: " + p.pickup_date));
+      if (p.notes) add(row, el("div", "muted", "Notes: " + p.notes));
+      if (p.receipt_url && /^https:\/\//i.test(p.receipt_url)) { var a = el("a", null, "View receipt"); a.href = p.receipt_url; a.target = "_blank"; a.rel = "noopener"; add(row, a); }
+      add(box, row);
+    });
+  }
 
   async function loadBookings() {
     var since = new Date(Date.now() - 2 * 3600000).toISOString();
