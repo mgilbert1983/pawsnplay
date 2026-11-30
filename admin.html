@@ -124,6 +124,19 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <div id="treq-list"></div>
       <h3>Coming up (next 7 days)</h3>
       <div id="soon-list"></div>
+      <h3>See another week</h3>
+      <div class="card" id="wl-card">
+        <p class="muted">Pick any date to see every booking for that week (Monday to Sunday). Bookings show up to about two months ahead.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+          <div><label for="wl-date">A date in the week you want</label><input type="date" id="wl-date"></div>
+          <button type="button" class="alt sm" id="wl-prev">&larr; Previous week</button>
+          <button type="button" class="alt sm" id="wl-next">Next week &rarr;</button>
+          <button type="button" class="alt sm" id="wl-clear">Clear</button>
+        </div>
+        <p class="msg" id="wl-msg" role="status"></p>
+        <h3 id="wl-range" class="hidden"></h3>
+        <div id="wl-list"></div>
+      </div>
     </section>
 
     <section id="p-customers" class="panel">
@@ -564,7 +577,38 @@ function noteAnswers(ans) {
     D = { appts: r[0].data || [], treq: r[1].data || [], profiles: r[2].data || [], dogs: r[3].data || [], waivers: r[4].data || [], vax: r[5].data || [], bounds: b };
     if (photosOn) await loadPhotoUrls(); else D.photoUrls = {};
     renderToday(); renderCustomers(); renderGallery(); renderRecords(); renderStaff();
+    if (weekStartYmd) loadWeek($("wl-date").value || weekStartYmd);
   }
+
+  /* ---- See another week (Monday to Sunday) ---- */
+  var weekRows = null, weekStartYmd = "";
+  function mondayOf(ymd) { var d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+  function addYmd(ymd, n) { var d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  async function loadWeek(ymd) {
+    var msg = $("wl-msg");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || "")) { msg.textContent = "Pick a date first."; return; }
+    weekStartYmd = mondayOf(ymd); $("wl-date").value = ymd;
+    var b = dayBounds(new Date(weekStartYmd + "T20:00:00Z"), TZ, 7);
+    msg.textContent = "Loading…";
+    var cols = "id,calendar_event_id,service,owner_name,dog_name,customer_email,start_time,end_time,rescheduled" + (notesOn ? ",notes" : "");
+    var r = await sb.from("appointments").select(cols).eq("status", "confirmed").gte("start_time", b.start.toISOString()).lt("start_time", b.end.toISOString()).order("start_time");
+    if (r.error) { msg.textContent = "Could not load that week. Please try again."; return; }
+    msg.textContent = ""; weekRows = r.data || []; renderWeek();
+  }
+  function renderWeek() {
+    var list = $("wl-list"), head = $("wl-range"); list.innerHTML = "";
+    if (!weekRows) { head.classList.add("hidden"); return; }
+    var rows = weekRows.filter(function (a) { return !hiddenAppts[a.id]; }), ov = overlapIds(rows);
+    var endYmd = addYmd(weekStartYmd, 6), nice = function (y) { return new Date(y + "T12:00:00Z").toLocaleDateString("en-CA", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }); };
+    head.textContent = nice(weekStartYmd) + " to " + nice(endYmd) + " \u2013 " + rows.length + " booking" + (rows.length === 1 ? "" : "s"); head.classList.remove("hidden");
+    if (!rows.length) { add(list, el("p", "muted", "Nothing booked that week.")); return; }
+    var last = "";
+    rows.forEach(function (a) { var d = fmtDay(a.start_time); if (d !== last) { add(list, el("h3", null, d)); last = d; } add(list, apptCard(a, ov)); });
+  }
+  $("wl-date").addEventListener("change", function () { loadWeek(this.value); });
+  $("wl-prev").onclick = function () { loadWeek(addYmd(weekStartYmd || mondayOf(ymdIn(new Date(), TZ)), -7)); };
+  $("wl-next").onclick = function () { loadWeek(addYmd(weekStartYmd || mondayOf(ymdIn(new Date(), TZ)), 7)); };
+  $("wl-clear").onclick = function () { weekRows = null; weekStartYmd = ""; $("wl-date").value = ""; $("wl-msg").textContent = ""; renderWeek(); };
 
   /* ---- Today ---- */
   /* ---- shared: dog details, signed waiver, cancel ---- */
@@ -696,6 +740,7 @@ function noteAnswers(ans) {
     if (!soon.length) add(sl, el("p", "muted", "Nothing booked in the next 7 days."));
     var lastDay = "";
     soon.forEach(function (a) { var d = fmtDay(a.start_time); if (d !== lastDay) { add(sl, el("h3", null, d)); lastDay = d; } add(sl, apptCard(a, ov)); });
+    if (weekRows) renderWeek();
     var rl = $("treq-list"); rl.innerHTML = "";
     if (!D.treq.length) add(rl, el("p", "muted", "No requests waiting."));
     D.treq.forEach(function (t) {
