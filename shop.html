@@ -90,7 +90,7 @@
 </section>
 
 <main class="shop-wrap" id="main">
-  <p class="thanks hidden" id="thanks" role="status">Thank you! Your payment is being processed and Stripe will email your receipt. We'll have your order ready for pickup.</p>
+  <p class="thanks hidden" id="thanks" role="status">Thank you! Your payment is being processed and Square will email your receipt. We'll have your order ready for pickup.</p>
   <p class="note preview-note hidden" id="preview">Preview only: these are sample items, nothing here can be bought.</p>
   <p class="note hidden" id="state" role="status"></p>
 
@@ -100,7 +100,7 @@
   </div>
   <div class="grid" id="grid" aria-live="polite"></div>
   <p class="empty hidden" id="none">Nothing matches that search. Try another word or category.</p>
-  <p class="trust" id="trust">Payments are handled securely by Stripe. Paws n' Play never sees or stores your card number.</p>
+  <p class="trust" id="trust">Payments are handled securely by Square. Paws n' Play never sees or stores your card number.</p>
   <a class="more-link hidden" id="more" target="_blank" rel="noopener">See more</a>
 </main>
 
@@ -111,6 +111,13 @@
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-foot">
     <p class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></p>
+    <div id="cakeBox" class="hidden" style="margin:0 0 10px">
+      <p style="margin:0 0 6px;font-weight:700">Cake details</p>
+      <label class="small" for="pickup">Pickup date (at least 2 days ahead)</label>
+      <input type="date" id="pickup" style="width:100%;margin:2px 0 8px">
+      <label class="small" for="cakeNotes">Name on the cake, flavour and any allergies</label>
+      <textarea id="cakeNotes" maxlength="250" rows="3" style="width:100%;margin:2px 0 4px" placeholder="For example: Happy Birthday Luna. No peanut butter."></textarea>
+    </div>
     <p class="muted small" style="margin:0">Taxes are shown at checkout.</p>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <button type="button" id="checkout">Checkout securely</button>
@@ -124,7 +131,7 @@
 
 <script>
 /* ============ SETTINGS (the only part you ever need to edit) ============ */
-var SHOP_API = "";          // address of the Shop web app (Apps Script), ends in /exec. This switches the automatic shop on.
+var SHOP_API = "https://script.google.com/macros/s/AKfycbyr_EqoEEYCV0boW45gTuYxCkR1h7Ixl721s-kPly0nNNTsJtwTWHhEGvmEXhjyFh4o/exec";          // address of the Shop web app (Apps Script), ends in /exec. This switches the automatic shop on.
 var MORE_ITEMS_URL = "";  // optional: link to a fuller store page, if there is one, shown as "See more"
 var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each: { name, price: "12.00", category, description, image, url }
                             //   url = the Stripe payment link for that item (opens in a new tab). Only https links are used.
@@ -152,15 +159,18 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* storage blocked: the cart just lasts for this visit */ } }
   function addToCart(item, v) {
     var l = cart.filter(function (x) { return x.id === v.id; })[0];
-    if (l) l.qty = Math.min(20, l.qty + 1); else cart.push({ id: v.id, qty: 1, name: item.name, vname: v.name, cents: v.cents, image: item.image });
+    if (l) l.qty = Math.min(20, l.qty + 1); else cart.push({ id: v.id, qty: 1, name: item.name, vname: v.name, cents: v.cents, image: item.image, cat: item.category });
     saveCart(); drawCart(); bump();
   }
   function bump() { var f = $("cartFab"); f.animate && f.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 260 }); }
+  function hasCake() { return cart.some(function (l) { return /(^|\s)cake/i.test(l.name) || /birthday cakes/i.test(l.cat || ""); }); }
+  function minPickup() { var d = new Date(); d.setDate(d.getDate() + 2); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function total() { return cart.reduce(function (s, l) { return s + l.cents * l.qty; }, 0); }
   function drawCart() {
     var n = cart.reduce(function (s, l) { return s + l.qty; }, 0);
     $("cartCount").textContent = n; $("cartFab").classList.toggle("hidden", state.mode !== "auto");
     $("subtotal").textContent = fmt(total());
+    $("cakeBox").classList.toggle("hidden", !hasCake());
     var body = $("cartBody"); body.textContent = "";
     if (!cart.length) { body.appendChild(el("p", "empty", "Your cart is empty.")); $("checkout").disabled = true; return; }
     $("checkout").disabled = false;
@@ -178,7 +188,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     });
   }
   var lastFocus = null;
-  function openCart() { lastFocus = document.activeElement; $("shade").classList.remove("hidden"); $("drawer").classList.remove("hidden"); $("cartMsg").textContent = ""; $("cartClose").focus(); }
+  function openCart() { $("pickup").min = minPickup(); lastFocus = document.activeElement; $("shade").classList.remove("hidden"); $("drawer").classList.remove("hidden"); $("cartMsg").textContent = ""; $("cartClose").focus(); }
   function closeCart() { $("shade").classList.add("hidden"); $("drawer").classList.add("hidden"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $("cartFab").onclick = openCart; $("cartClose").onclick = closeCart; $("shade").onclick = closeCart;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("drawer").classList.contains("hidden")) closeCart(); });
@@ -187,9 +197,15 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     var btn = this, msg = $("cartMsg"); msg.textContent = "";
     if (DEMO) { msg.textContent = "This is a preview, so checkout is switched off."; return; }
     if (!cart.length) return;
+    var pickup = "", notes = "";
+    if (hasCake()) {
+      pickup = $("pickup").value; notes = $("cakeNotes").value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(pickup) || pickup < minPickup()) { msg.textContent = "Please choose a pickup date at least 2 days from today for your cake."; return; }
+      if (!notes) { msg.textContent = "Please tell us what the cake should say, the flavour, and any allergies."; return; }
+    }
     btn.disabled = true; btn.textContent = "Taking you to secure checkout…";
     try {
-      var res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "checkout", hp: $("hp").value, lines: cart.map(function (l) { return { id: l.id, qty: l.qty }; }) }) });
+      var res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "checkout", hp: $("hp").value, pickup: pickup, notes: notes, lines: cart.map(function (l) { return { id: l.id, qty: l.qty }; }) }) });
       var j = await res.json();
       if (!j.ok || !/^https:\/\//i.test(j.url || "")) throw new Error(j.error || "Could not start checkout.");
       window.location.href = j.url;
