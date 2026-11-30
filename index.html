@@ -118,6 +118,20 @@ header img:hover { transform: scale(1.05); }
 .section[id],
 footer[id] { scroll-margin-top: var(--header-h); }
 
+/* Legal bar (bottom, appears on scroll) */
+.legal-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+  height: 50px; box-sizing: border-box; padding: 0 40px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--pink); box-shadow: 0 -2px 12px rgba(91, 71, 207, 0.15);
+  transform: translateY(100%); visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+}
+.legal-bar.show { transform: translateY(0); visibility: visible; transition: transform 0.3s ease; }
+.legal-text { margin: 0; font-size: 0.9rem; line-height: 1.2; color: var(--purple-deep); }
+body { padding-bottom: 50px; }
+@media (prefers-reduced-motion: reduce) { .legal-bar, .legal-bar.show { transition: none; } }
+
 .social-container {
   display: flex;
   justify-content: center;
@@ -1215,6 +1229,8 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   header { padding: 0 20px; }
   header img { height: 25px; }
   .social-container { gap: 10px; }
+  .legal-bar { padding: 0 14px; gap: 10px; }
+  .legal-text { font-size: 0.7rem; }
   .social-container a { font-size: 1.15rem; }
 
   .parallax { min-height: 20vh; }
@@ -1321,14 +1337,6 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 <header>
   <a href="#" aria-label="Paws n' Play, back to top"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
 
-  <div class="social-container">
-    <a href="https://www.facebook.com/pawsnplayvancouver/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-    <a href="https://www.instagram.com/pawsnplayvancouver/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-    <a href="https://www.threads.com/@pawsnplayvancouver" target="_blank" rel="noopener" aria-label="Threads"><i class="fab fa-threads"></i></a>
-    <a href="https://x.com/pawsnplayyvr" target="_blank" rel="noopener" aria-label="X"><i class="fab fa-x-twitter"></i></a>
-    <a href="https://www.tiktok.com/@pawsnplayvancouver" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
-    <a href="https://www.youtube.com/@pawsnplayyvr" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-  </div>
 
   <div class="header-right">
   <a href="account.html" class="account-link" aria-label="Sign in or open my account"><i class="fas fa-user" aria-hidden="true"></i><span>Account</span></a>
@@ -1939,6 +1947,19 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   </div>
 </footer>
 
+<!-- Legal bar: slides up after the visitor scrolls. Social links live here. -->
+<div class="legal-bar" id="legalBar">
+  <p class="legal-text">&copy; 2026, Paws n' Play, all rights reserved.</p>
+  <div class="social-container">
+    <a href="https://www.facebook.com/pawsnplayvancouver/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://www.instagram.com/pawsnplayvancouver/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.threads.com/@pawsnplayvancouver" target="_blank" rel="noopener" aria-label="Threads"><i class="fab fa-threads"></i></a>
+    <a href="https://x.com/pawsnplayyvr" target="_blank" rel="noopener" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+    <a href="https://www.tiktok.com/@pawsnplayvancouver" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+    <a href="https://www.youtube.com/@pawsnplayyvr" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+  </div>
+</div>
+
 </div>
 
 <div class="mail-help" id="mailHelp" role="status" hidden>
@@ -2171,6 +2192,15 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
       if (sel) { sel.value = 'groom'; sel.dispatchEvent(new Event('change')); }
     });
   }
+
+  /* ---------- Legal bar: appears only after the visitor scrolls ---------- */
+  (function () {
+    var bar = document.getElementById('legalBar'); if (!bar) return;
+    var ticking = false;
+    function check() { ticking = false; bar.classList.toggle('show', (window.pageYOffset || document.documentElement.scrollTop) > 120); }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });
+    check();
+  })();
 
   /* ---------- Birthday party tabs ---------- */
   (function () {
