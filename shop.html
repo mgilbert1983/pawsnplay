@@ -32,6 +32,21 @@
 .search { flex: 0 1 260px; margin: 0; }
 .search input { width: 100%; margin: 0; padding: 10px 16px; border: 2px solid var(--line); border-radius: 999px; font: inherit; color: var(--deep); background: var(--white); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin: 4px 0 8px; }
+.detail .dimg { aspect-ratio: 1 / 1; overflow: hidden; border-radius: 26px; background: #f6c9f1; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.detail .dimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detail .dimg .dogpic { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.detail h1 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.12; color: var(--deep); }
+.detail .dprice { margin: 0 0 14px; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--deep); }
+.detail .ddesc { margin: 0 0 18px; font-size: 1.05rem; line-height: 1.6; color: var(--ink, #3b2f7a); white-space: pre-line; }
+.detail select { width: 100%; margin: 0 0 12px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; font: inherit; color: var(--deep); background: var(--white); }
+.detail select, .detail .dbuy button { box-sizing: border-box; }
+.detail .dbuy button { width: 100%; margin: 0; min-height: 50px; }
+.back { display: inline-block; margin: 0 0 16px; font-weight: 700; }
+.related-h { margin: 36px 0 14px; font-size: 1.3rem; }
+.prod .pimg a, .prod .pname a { color: inherit; text-decoration: none; display: block; }
+.prod .pname a:hover, .prod .pname a:focus-visible { text-decoration: underline; }
+@media (max-width: 720px) { .detail { grid-template-columns: 1fr; gap: 18px; } }
 .prod.spot { outline: 3px solid var(--purple); outline-offset: 3px; }
 .prod { display: flex; flex-direction: column; overflow: hidden; background: var(--white); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
 .pimg { position: relative; aspect-ratio: 1 / 1; background: #f6c9f1; overflow: hidden; }
@@ -99,6 +114,12 @@
     <div class="chips" id="chips" role="group" aria-label="Categories"></div>
     <label class="search"><span class="hidden">Search the shop</span><input id="q" type="search" placeholder="Search the shop" autocomplete="off" maxlength="60"></label>
   </div>
+  <section class="hidden" id="detailWrap" aria-live="polite">
+    <a class="back" href="shop.html" id="backLink">&larr; Back to the shop</a>
+    <div class="detail" id="detail"></div>
+    <h2 class="related-h hidden" id="relatedH">More you might like</h2>
+    <div class="grid" id="related"></div>
+  </section>
   <div class="grid" id="grid" aria-live="polite"></div>
   <p class="empty hidden" id="none">Nothing matches that search. Try another word or category.</p>
   <p class="trust" id="trust">Payments are handled securely by Square. Paws n' Play never sees or stores your card number.</p>
@@ -225,7 +246,10 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     var c = el("article", "prod" + (state.focus === item.id ? " spot" : "")), pi = el("div", "pimg"), im = safeImg(item.image);
     if (im) { var i = el("img"); i.src = im; i.alt = item.name; i.loading = "lazy"; i.decoding = "async"; i.onerror = function () { i.remove(); pi.appendChild(ph()); }; pi.appendChild(i); } else pi.appendChild(ph());
     function ph() { var d = el("div", "dogpic nophoto"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "No photo yet"); return d; }
-    var b = el("div", "pbody"); b.appendChild(el("p", "pcat", item.category)); b.appendChild(el("h3", "pname", item.name));
+    var link = function (kid, label) { var a = el("a"); a.href = "shop.html?item=" + encodeURIComponent(item.id); if (label) a.setAttribute("aria-label", label); a.appendChild(kid); return a; };
+    if (!item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "")) { c.appendChild(link(pi, "See details for " + item.name)); } else c.appendChild(pi);
+    var b = el("div", "pbody"); b.appendChild(el("p", "pcat", item.category)); var h3 = el("h3", "pname");
+    if (!item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "")) h3.appendChild(link(document.createTextNode(item.name))); else h3.textContent = item.name; b.appendChild(h3);
     if (item.description) b.appendChild(el("p", "pdesc", item.description));
     var buy = el("div", "pbuy"), price = el("p", "price", priceLabel(item)); buy.appendChild(price);
     if (item.url) {                                   // manual mode: straight to the Stripe page for this item
@@ -241,7 +265,34 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
       add.onclick = function () { addToCart(item, item.variations[sel ? +sel.value : 0]); add.textContent = "Added ✓"; setTimeout(function () { add.textContent = "Add to cart"; }, 1200); };
       buy.appendChild(add);
     }
-    b.appendChild(buy); c.append(pi, b); return c;
+    b.appendChild(buy); c.appendChild(b); return c;
+  }
+  function detailView(item) {
+    var d = $("detail"); d.textContent = ""; document.title = item.name + " | Paws n' Play Shop";
+    var im = safeImg(item.image), box = el("div", "dimg");
+    if (im) { var i = el("img"); i.src = im; i.alt = item.name; i.decoding = "async"; i.onerror = function () { i.remove(); box.appendChild(ph()); }; box.appendChild(i); } else box.appendChild(ph());
+    function ph() { var x = el("div", "dogpic nophoto"); x.setAttribute("role", "img"); x.setAttribute("aria-label", "No photo yet"); return x; }
+    var info = el("div"); info.appendChild(el("p", "pcat", item.category)); info.appendChild(el("h1", null, item.name));
+    var price = el("p", "dprice", priceLabel(item)); info.appendChild(price);
+    if (item.description) info.appendChild(el("p", "ddesc", item.description));
+    var buy = el("div", "dbuy"), sel = null;
+    if (item.variations.length > 1) {
+      var lab = el("label", null, "Choose an option"); lab.setAttribute("for", "dsel"); buy.appendChild(lab);
+      sel = el("select"); sel.id = "dsel";
+      item.variations.forEach(function (v, k) { var o = el("option", null, v.name + " – " + fmt(v.cents)); o.value = String(k); sel.appendChild(o); });
+      sel.onchange = function () { price.textContent = fmt(item.variations[+sel.value].cents); }; price.textContent = fmt(item.variations[0].cents); buy.appendChild(sel);
+    }
+    var add = el("button", null, "Add to cart"); add.type = "button";
+    add.onclick = function () { addToCart(item, item.variations[sel ? +sel.value : 0]); add.textContent = "Added ✓"; setTimeout(function () { add.textContent = "Add to cart"; }, 1200); };
+    buy.appendChild(add); info.appendChild(buy);
+    d.append(box, info);
+    var rel = $("related"); rel.textContent = "";
+    var more = state.items.filter(function (x) { return x.id !== item.id && x.category === item.category; }).slice(0, 4);
+    if (more.length < 4) more = more.concat(state.items.filter(function (x) { return x.id !== item.id && x.category !== item.category; }).slice(0, 4 - more.length));
+    more.forEach(function (x) { rel.appendChild(card(x)); });
+    $("relatedH").classList.toggle("hidden", !more.length);
+    $("detailWrap").classList.remove("hidden"); $("grid").classList.add("hidden"); $("toolbar").classList.add("hidden"); $("none").classList.add("hidden");
+    window.scrollTo(0, 0);
   }
   function render() {
     var q = state.q.trim().toLowerCase(), g = $("grid"); g.textContent = "";
@@ -264,7 +315,8 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
 
   function show(items, mode) { state.items = items; state.mode = mode;
     var want = qs.get("item") || "";
-    if (want && items.some(function (i) { return i.id === want; })) { state.focus = want; state.cat = "All"; } chips(); render(); drawCart(); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-7529.");
+    var found = want && items.filter(function (i) { return i.id === want; })[0];
+    chips(); render(); drawCart(); if (found) detailView(found); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-7529.");
     if (!items.length) $("trust").classList.add("hidden"); }
 
   async function start() {
