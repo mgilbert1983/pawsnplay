@@ -59,8 +59,8 @@
       <div class="trap" aria-hidden="true"><input id="pnb-hp" tabindex="-1" autocomplete="off"></div>
       <div class="grid">
         <div class="f"><label for="pnb-svc">What are you booking? *</label>
-          <select id="pnb-svc"><option value="">Select a service</option><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="groom">Dog Grooming</option><option value="walk">Dog Walking</option><option value="party">Birthday Party</option></select></div>
-        <div class="f"><label for="pnb-date">Date *</label><input id="pnb-date" type="date"></div>
+          <select id="pnb-svc"><option value="">Select a service</option><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="groom">Dog Grooming</option><option value="walk">Dog Walking</option><option value="party">Birthday Party (request a quote)</option></select></div>
+        <div class="f"><label for="pnb-date" id="pnb-datel">Date *</label><input id="pnb-date" type="date"></div>
       </div>
       <div id="pnb-walkbox" class="walkbox" hidden>
         <div class="grid" style="margin-top:0">
@@ -88,7 +88,12 @@
         <label class="chk" for="pnb-gterms"><input id="pnb-gterms" type="checkbox"><span>I understand that a non-refundable deposit is required (the team will contact me to arrange it), that cancellations under 24 hours or no-shows are charged the full fee, and that arriving more than 15 minutes late may result in rescheduling and a no-show fee. *</span></label>
       </div>
       <div id="pnb-partybox" class="walkbox" hidden>
-        <p class="small" style="margin-top:0">Birthday parties last 1.5 hours. Choose a date at least 7 days away. This is a request: we hold your time, then our team confirms the cake, price and any deposit with you.</p>
+        <p class="small" style="margin-top:0">Every party is different, so this is a <strong>request</strong>, not a booking. Tell us what you have in mind and our team will contact you within one business day with a custom quote. Nothing is booked until you say yes. Parties last 1.5 hours.</p>
+        <div class="grid" style="margin-top:0">
+          <div class="f"><label for="pnb-ptime">Preferred time of day *</label>
+            <select id="pnb-ptime"><option value="flexible">Flexible</option><option value="morning">Morning</option><option value="midday">Midday</option><option value="afternoon">Afternoon</option></select></div>
+          <div class="f"><label for="pnb-pbackup">Backup date (optional)</label><input id="pnb-pbackup" type="date"></div>
+        </div>
         <div class="grid" style="margin-top:0">
           <div class="f"><label for="pnb-pguests">Guest dogs (not counting the birthday dog) *</label>
             <select id="pnb-pguests"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5 (the most we can host)</option></select></div>
@@ -97,9 +102,9 @@
           <div class="f"><label for="pnb-pspace">Where would you like the party? *</label>
             <select id="pnb-pspace"><option value="room">Private indoor play room</option><option value="playground">Playground</option><option value="unsure">Not sure yet</option></select></div>
         </div>
-        <label class="chk" for="pnb-pterms"><input id="pnb-pterms" type="checkbox"><span>I understand this is a request that the team will confirm, and that every dog at the party needs a signed Dog Owner Waiver and vaccine records on file before the day. *</span></label>
+        <label class="chk" for="pnb-pterms"><input id="pnb-pterms" type="checkbox"><span>I understand this is a request and nothing is booked until the team sends a quote and I accept it, and that every dog at the party needs a signed Dog Owner Waiver and vaccine records on file before the day. *</span></label>
       </div>
-      <div class="f" style="margin-top:1rem"><label id="pnb-tl">Time *</label><div id="pnb-slots" class="slots" role="radiogroup" aria-labelledby="pnb-tl"></div></div>
+      <div class="f" id="pnb-timewrap" style="margin-top:1rem"><label id="pnb-tl">Time *</label><div id="pnb-slots" class="slots" role="radiogroup" aria-labelledby="pnb-tl"></div></div>
       <div class="grid">
         <div class="f"><label for="pnb-name">Your name *</label><input id="pnb-name" autocomplete="name"></div>
         <div class="f"><label for="pnb-dog">Dog's name *</label><input id="pnb-dog"></div>
@@ -130,7 +135,7 @@
   const useNew = () => isWalk() || isGroom() || isPartySel();
   const partyBox = $("partybox");
   const PARTY_OFF = "Online party requests are not switched on yet. Please call 778-737-7529.";
-  const NOTE_PARTY = 'Parties run weekdays, 1.5 hours each, and need at least 7 days notice. Please complete the <a href="#waiver">Dog Owner Waiver</a> for every dog coming. Allergies or cake ideas? Put them in the notes.';
+  const NOTE_PARTY = 'Parties last 1.5 hours and need at least 7 days notice. Our team will reply within one business day with a custom quote. Please complete the <a href="#waiver">Dog Owner Waiver</a> for every dog coming. Allergies, cake ideas or a theme? Put them in the notes.';
   const groomBox = $("groombox"), gpkg = $("gpkg"), gprice = $("gprice");
   const NOTE_GROOM = 'Grooming appointments run Monday to Friday. New clients must register, so please complete the <a href="#waiver">Dog Owner Waiver</a>. A non-refundable deposit is required and we will contact you to arrange it. All prices are starting prices and are subject to GST.';
   const GROOM_START = { bb: "$45+", bbt: "$65+", full: "$75+", deshed: "" };
@@ -155,8 +160,10 @@
     const extra = Number(wextra.value || 0), total = t.price + (group ? extra * EXTRA_DOG_PRICE : 0);
     wprice.textContent = `${t.label}, ${t.min} minutes: $${t.price}` + (group && extra ? ` + ${extra} additional dog${extra > 1 ? "s" : ""} at $${EXTRA_DOG_PRICE} = $${total}` : "") + " plus GST.";
     const pt = isPartySel();
-    go.textContent = pt ? "Request this party" : "Book this time";
+    go.textContent = pt ? "Send my party request" : "Book this time";
     partyBox.hidden = !pt;
+    $("timewrap").hidden = pt; $("datel").textContent = pt ? "Preferred date *" : "Date *";
+    const pb = $("pbackup"); pb.min = iso(new Date(Date.now() + 7 * 864e5)); pb.max = iso(new Date(Date.now() + 180 * 864e5));
     noteEl.innerHTML = w ? NOTE_WALK : (isGroom() ? NOTE_GROOM : (pt ? NOTE_PARTY : NOTE_DEFAULT));
     root.querySelector('label[for="pnb-dog"]').textContent = pt ? "Birthday dog's name *" : "Dog's name *";
     root.querySelector('label[for="pnb-notes"]').textContent = pt ? "Notes (allergies, cake ideas, theme, anything we should know)" : "Notes (allergies, coat, anything we should know)";
@@ -177,9 +184,8 @@
 
   async function loadSlots() {
     chosen = ""; slotsEl.innerHTML = ""; msg.textContent = "";
-    if (!svc.value || !dateEl.value) return;
+    if (!svc.value || !dateEl.value || isPartySel()) return;
     if (useNew() ? !walkConfigured : !configured) { if (isWalk()) msg.textContent = WALK_OFF; if (isPartySel()) msg.textContent = PARTY_OFF; return; }
-    if (isPartySel()) { await infoP; if (!isPartySel() || !dateEl.value) return; if (!partyNew) { msg.textContent = PARTY_OFF; return; } }
     const id = ++reqId; slotsEl.textContent = "Checking times...";
     try {
       const r = await (await fetch(slotsUrl())).json();
@@ -215,8 +221,8 @@
     const v = k => $(k).value.trim();
     if (useNew() ? !walkConfigured : !configured) { if (isWalk()) msg.textContent = WALK_OFF; if (isPartySel()) msg.textContent = PARTY_OFF; return; }
     if (isPartySel()) { await infoP; if (!partyNew) { msg.textContent = PARTY_OFF; return; } }
-    if (!svc.value || !dateEl.value || !chosen || !v("name") || !v("dog") || !v("phone") || !/^\S+@\S+\.\S+$/.test(v("email"))) {
-      msg.textContent = "Please choose a service, date and time, and fill in your name, dog, phone and a valid email."; return;
+    if (!svc.value || !dateEl.value || (!chosen && !isPartySel()) || !v("name") || !v("dog") || !v("phone") || !/^\S+@\S+\.\S+$/.test(v("email"))) {
+      msg.textContent = "Please choose a service and date (and a time, where asked), and fill in your name, dog, phone and a valid email."; return;
     }
     if (isWalk() && walkType().kind === "group" && !$("wcommit").checked) { msg.textContent = "Please confirm the weekly commitment for Group Walks."; return; }
     if (isPartySel() && !$("pterms").checked) { msg.textContent = "Please tick the box to confirm you understand how party requests work."; return; }
@@ -232,7 +238,7 @@
         ? { type: wtype.value, date: dateEl.value, time: chosen, name: v("name"), dog: v("dog"), phone: v("phone"), email: v("email"), notes: v("notes"),
             extraDogs: walkType().kind === "group" ? Number(wextra.value || 0) : 0, commit: $("wcommit").checked, hp: v("hp") }
         : isPartySel()
-          ? { service: "party", date: dateEl.value, time: chosen, name: v("name"), dog: v("dog"), phone: v("phone"), email: v("email"), notes: v("notes"),
+          ? { service: "party", date: dateEl.value, backupDate: $("pbackup").value, timePref: $("ptime").value, name: v("name"), dog: v("dog"), phone: v("phone"), email: v("email"), notes: v("notes"),
               guests: Number($("pguests").value), humans: Number($("phumans").value), space: $("pspace").value, terms: $("pterms").checked, hp: v("hp") }
         : isGroom()
           ? { service: "groom", pkg: gpkg.value, addons: addonKeys(), date: dateEl.value, time: chosen, name: v("name"), dog: v("dog"), breed: v("gbreed"), phone: v("phone"), email: v("email"), notes: v("notes"),
@@ -241,17 +247,17 @@
       const res = await fetch(useNew() ? WALK_API : API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
       const r = await res.json();
       if (!r.ok) { msg.textContent = r.error || "Booking failed. Please call 778-737-7529."; loadSlots(); return; }
-      if (isPartySel()) msg.textContent = "Request received! We are holding your party time and will contact you within one business day to confirm the cake, price and any deposit. A copy is on its way to your email.";
+      if (isPartySel()) msg.textContent = "Request sent! Our team will contact you within one business day with a custom quote. Nothing is booked until you say yes. A copy is on its way to your email.";
       else {
         msg.textContent = "Booked. A confirmation is on its way to your email. To see your booking and its countdown timer, sign in to ";
         const acct = document.createElement("a"); acct.href = "account.html"; acct.textContent = "My Account"; msg.appendChild(acct); msg.appendChild(document.createTextNode("."));
       }
       ["name", "dog", "phone", "email", "notes"].forEach(k => $(k).value = ""); svc.value = ""; dateEl.value = ""; chosen = ""; slotsEl.innerHTML = ""; wextra.value = "0"; $("wcommit").checked = false;
       gpkg.value = "bb"; root.querySelectorAll(".gadd").forEach(c => { c.checked = false; }); $("ghealth").checked = false; $("gterms").checked = false; $("gbreed").value = ""; groomMinutes = 0;
-      $("pterms").checked = false; $("pguests").value = "3"; $("phumans").value = "2"; $("pspace").value = "room";
+      $("pterms").checked = false; $("pbackup").value = ""; $("ptime").value = "flexible"; $("pguests").value = "3"; $("phumans").value = "2"; $("pspace").value = "room";
       syncWalkUI();
     } catch (e) { msg.textContent = "We could not confirm your booking. Please try again or call 778-737-7529."; }
-    finally { go.disabled = false; go.textContent = isPartySel() ? "Request this party" : "Book this time"; }
+    finally { go.disabled = false; go.textContent = isPartySel() ? "Send my party request" : "Book this time"; }
   });
 
   /* The booking countdown/stopwatch no longer shows on this public page (it could reveal someone's booking to the next person
