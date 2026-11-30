@@ -73,6 +73,10 @@ details.appt[open] > summary .chev { transform: rotate(180deg); }
 .wv-box { background: #fff; border-radius: 18px; width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 22px 24px; }
 .wv-box h3 { margin-top: 0; }
 @media print { body.printing-waiver > *:not(#wv-modal) { display: none !important; } body.printing-waiver .wv { position: static; background: none; padding: 0; } body.printing-waiver .wv-box { max-height: none; box-shadow: none; } .noprint { display: none !important; } }
+#pur-table td { vertical-align: middle; }
+#pur-table td:nth-child(4) { white-space: nowrap; }
+#pur-table td:nth-child(4) .sm { display: inline-block; margin-top: 4px; }
+button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.4; border-width: 1.5px; border-radius: 999px; }
 </style>
 
 </head>
@@ -944,7 +948,7 @@ function noteAnswers(ans) {
       var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", null, i.qty + " × " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
       var tc = el("td"); add(tc, el("div", null, purMoney.format((p.total_cents || 0) / 100)));
       if (p.refunded_cents > 0) { var rl = el("div", "muted", (p.refunded_cents >= p.total_cents ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)); rl.style.color = "var(--bad)"; add(tc, rl); }
-      if (role === "admin" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt", "Refund\u2026"); rb.type = "button"; rb.style.marginTop = "6px"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
+      if (role === "admin" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt sm", "Refund"); rb.type = "button"; rb.title = "Send money back to the customer"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
       add(tr, tc);
       var d = el("td");
       if (p.pickup_date) add(d, el("div", null, "Pickup: " + p.pickup_date));
