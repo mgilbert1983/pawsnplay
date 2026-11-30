@@ -1094,6 +1094,18 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 /* =========================================================
    BUTTONS AND SHARED PIECES
 ========================================================= */
+
+/* Featured shop items on the home page */
+.shop-featured { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 980px; margin: 8px auto 26px; padding: 0 16px; }
+.shop-featured a.sf-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: #fff; border: 1px solid #f1e1f5; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 18px rgba(123,104,238,.12); transition: transform .15s ease, box-shadow .15s ease; }
+.shop-featured a.sf-card:hover, .shop-featured a.sf-card:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(123,104,238,.22); outline: none; }
+.sf-img { aspect-ratio: 4 / 3; background: #fad4fc; display: flex; align-items: center; justify-content: center; font-size: 54px; overflow: hidden; }
+.sf-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sf-body { padding: 12px 14px 16px; text-align: left; }
+.sf-name { margin: 0 0 4px; font-weight: 700; font-size: 16px; color: #3b2f7a; line-height: 1.25; }
+.sf-price { margin: 0; font-weight: 700; color: #5b47cf; }
+@media (max-width: 700px) { .shop-featured { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+
 .call-button {
   display: inline-block;
   box-sizing: border-box;
@@ -1470,6 +1482,8 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
       <div class="overlay"><div class="caption-inner">Made With Love <br>In-House Treats</div></div>
     </div>
   </div>
+
+  <div class="shop-featured" id="shopFeatured" style="display:none" aria-label="Featured shop items"></div>
 
   <div class="centered-content">
     <p>🛒 Whether you're picking up a durable toy for playtime, a stylish new collar for walks, or a cozy hoodie for chilly days, we treat every item choice with the same love and care you treat your dog. It's not just about what they play with or wear—it's about enhancing their well-being, expressing their personality, and making every day something to bark about.</p>
@@ -2146,6 +2160,34 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   var SHOP_PAGE_LIVE = true;
   var shopBtn = document.getElementById('shopPageBtn');
   if (shopBtn && SHOP_PAGE_LIVE) shopBtn.style.display = '';
+
+
+  /* ---------- Featured shop items (home page) ---------- */
+  var SHOP_API = "https://script.google.com/macros/s/AKfycbyr_EqoEEYCV0boW45gTuYxCkR1h7Ixl721s-kPly0nNNTsJtwTWHhEGvmEXhjyFh4o/exec";
+  /* The six items shown on the home page, by their exact Square name. Any that cannot be found are replaced automatically. */
+  var FEATURED_NAMES = ["Large Bone Birthday Cake", "10 Peanut Butter & Oat Cookies", "Plush Yellow Duck", "Interactive Ball Toy", "Green Plaid Sweatshirt", "Lavender Paws & Nose Balm"];
+  (function () {
+    var box = document.getElementById('shopFeatured');
+    if (!box || !SHOP_PAGE_LIVE || !SHOP_API) return;
+    fetch(SHOP_API).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.items || !j.items.length) return;
+      var picked = [], seen = {};
+      FEATURED_NAMES.forEach(function (n) { var it = j.items.filter(function (i) { return i.name === n; })[0]; if (it && !seen[it.id]) { picked.push(it); seen[it.id] = 1; } });
+      for (var k = 0; picked.length < 6 && k < j.items.length; k++) { var it = j.items[k]; if (!seen[it.id]) { picked.push(it); seen[it.id] = 1; } }
+      picked.slice(0, 6).forEach(function (it) {
+        var cents = it.variations.map(function (v) { return v.cents; }), lo = Math.min.apply(null, cents), hi = Math.max.apply(null, cents);
+        var f = function (c) { return '$' + (c / 100).toFixed(2); };
+        var a = document.createElement('a'); a.className = 'sf-card'; a.href = 'shop.html?item=' + encodeURIComponent(it.id);
+        var im = document.createElement('div'); im.className = 'sf-img';
+        if (/^https:\/\//i.test(it.image || '')) { var img = document.createElement('img'); img.src = it.image; img.alt = it.name; img.loading = 'lazy'; im.appendChild(img); } else { im.textContent = '\uD83D\uDC3E'; im.setAttribute('aria-hidden', 'true'); }
+        var b = document.createElement('div'); b.className = 'sf-body';
+        var n = document.createElement('p'); n.className = 'sf-name'; n.textContent = it.name;
+        var p = document.createElement('p'); p.className = 'sf-price'; p.textContent = lo === hi ? f(lo) : 'From ' + f(lo);
+        b.appendChild(n); b.appendChild(p); a.appendChild(im); a.appendChild(b); box.appendChild(a);
+      });
+      if (box.children.length) box.style.display = '';
+    }).catch(function () { /* the button below still works */ });
+  })();
 
   var DEPOSIT_PAY_URL = "";
   var payBtn = document.getElementById('payDepositBtn');

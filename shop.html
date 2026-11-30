@@ -32,6 +32,7 @@
 .search { flex: 0 1 260px; margin: 0; }
 .search input { width: 100%; margin: 0; padding: 10px 16px; border: 2px solid var(--line); border-radius: 999px; font: inherit; color: var(--deep); background: var(--white); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.prod.spot { outline: 3px solid var(--purple); outline-offset: 3px; }
 .prod { display: flex; flex-direction: column; overflow: hidden; background: var(--white); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
 .pimg { position: relative; aspect-ratio: 1 / 1; background: #f6c9f1; overflow: hidden; }
 .pimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -221,7 +222,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     return lo === hi ? fmt(lo) : fmt(lo) + " – " + fmt(hi);
   }
   function card(item) {
-    var c = el("article", "prod"), pi = el("div", "pimg"), im = safeImg(item.image);
+    var c = el("article", "prod" + (state.focus === item.id ? " spot" : "")), pi = el("div", "pimg"), im = safeImg(item.image);
     if (im) { var i = el("img"); i.src = im; i.alt = item.name; i.loading = "lazy"; i.decoding = "async"; i.onerror = function () { i.remove(); pi.appendChild(ph()); }; pi.appendChild(i); } else pi.appendChild(ph());
     function ph() { var d = el("div", "dogpic nophoto"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "No photo yet"); return d; }
     var b = el("div", "pbody"); b.appendChild(el("p", "pcat", item.category)); b.appendChild(el("h3", "pname", item.name));
@@ -245,6 +246,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   function render() {
     var q = state.q.trim().toLowerCase(), g = $("grid"); g.textContent = "";
     var list = state.items.filter(function (i) { return (state.cat === "All" || i.category === state.cat) && (!q || (i.name + " " + i.description + " " + i.category).toLowerCase().indexOf(q) >= 0); });
+    if (state.focus) list = list.filter(function (i) { return i.id === state.focus; }).concat(list.filter(function (i) { return i.id !== state.focus; }));
     list.forEach(function (i) { g.appendChild(card(i)); });
     $("none").classList.toggle("hidden", list.length > 0 || !state.items.length);
   }
@@ -253,14 +255,16 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     var box = $("chips"); box.textContent = "";
     cats.forEach(function (name) {
       var b = el("button", "chip", name); b.type = "button"; b.setAttribute("aria-pressed", String(name === state.cat));
-      b.onclick = function () { state.cat = name; chips(); render(); }; box.appendChild(b);
+      b.onclick = function () { state.cat = name; state.focus = ""; chips(); render(); }; box.appendChild(b);
     });
     $("toolbar").classList.toggle("hidden", cats.length < 3 && !state.items.length);
     if (cats.length < 3) box.classList.add("hidden"); else box.classList.remove("hidden");
   }
-  $("q").addEventListener("input", function () { state.q = this.value; render(); });
+  $("q").addEventListener("input", function () { state.q = this.value; state.focus = ""; render(); });
 
-  function show(items, mode) { state.items = items; state.mode = mode; chips(); render(); drawCart(); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-7529.");
+  function show(items, mode) { state.items = items; state.mode = mode;
+    var want = qs.get("item") || "";
+    if (want && items.some(function (i) { return i.id === want; })) { state.focus = want; state.cat = "All"; } chips(); render(); drawCart(); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-7529.");
     if (!items.length) $("trust").classList.add("hidden"); }
 
   async function start() {
