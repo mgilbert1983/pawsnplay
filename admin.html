@@ -51,12 +51,12 @@
 }
 /* fixes also kept here so they always apply */
 .wrap > h2::before, .wrap > div > h2::before, .panel > h2::before { content: none !important; }
-.tabs { display: flex; flex-wrap: wrap !important; justify-content: center; gap: 4px; overflow: visible !important; border-radius: 32px !important; }
-.tabs button { flex: 0 1 auto !important; padding: 8px 14px !important; font-size: 0.95rem; }
-@media (max-width: 600px) {
-  .tabs { display: grid !important; grid-template-columns: 1fr 1fr; border-radius: 24px !important; }
-  .tabs button { white-space: normal !important; text-align: center; padding: 8px 8px !important; font-size: 0.9rem !important; line-height: 1.2; }
-}
+.tabs { display: flex; flex-wrap: nowrap !important; justify-content: space-between; gap: 2px; overflow: visible !important; border-radius: 999px !important; padding: 6px !important; }
+.tabs button { flex: 1 1 auto !important; padding: 8px 10px !important; font-size: 0.86rem !important; letter-spacing: 0 !important; white-space: nowrap; text-align: center; }
+/* when the single row does not fit, a script adds .tabs-grid: a tidy grid instead of a lopsided second row */
+.tabs.tabs-grid { display: grid !important; grid-template-columns: repeat(4, 1fr); border-radius: 28px !important; gap: 4px; }
+.tabs.tabs-grid button { white-space: normal !important; line-height: 1.2; padding: 9px 8px !important; font-size: 0.88rem !important; }
+@media (max-width: 700px) { .tabs, .tabs.tabs-grid { display: grid !important; grid-template-columns: 1fr 1fr; border-radius: 24px !important; } .tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* expandable booking / dog cards, signed-waiver window */
 details.appt { padding: 0; }
 details.appt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
@@ -516,8 +516,9 @@ function noteAnswers(ans) {
     role = p.data && p.data.role;
     if (role !== "staff" && role !== "admin") { $("gate").textContent = "This area is for Paws n' Play staff only."; return; }
     $("who").textContent = me.email + " (" + role + ")";
-    $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); fitTabs();
     if (role !== "admin") $("tab-staff").classList.add("hidden");
+    fitTabs();
     if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); }
     await load();
     loadPurchases();
@@ -965,6 +966,10 @@ function noteAnswers(ans) {
   $("wk-go").onclick = function () { var n = $("wk-name").value; $("wk-dlg").close(); doWk(n); };
 
   $("pq").addEventListener("input", drawPurchases);
+
+  function fitTabs() { var n = document.querySelector("nav.tabs"); if (!n) return; n.classList.remove("tabs-grid"); if (n.scrollWidth > n.clientWidth + 1) n.classList.add("tabs-grid"); }
+  window.addEventListener("resize", fitTabs);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
 
   /* ---- wiring ---- */
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
