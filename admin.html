@@ -110,6 +110,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <button type="button" data-tab="gallery" aria-selected="false">🖼️ Dog gallery</button>
       <button type="button" data-tab="records" aria-selected="false">📋 Waivers &amp; vaccinations</button>
       <button type="button" data-tab="purchases" aria-selected="false">🛒 Purchases</button>
+      <button type="button" data-tab="clock" aria-selected="false">⏱️ Time clock</button>
       <button type="button" data-tab="staff" aria-selected="false" id="tab-staff">🔑 Staff accounts</button>
       <button type="button" data-tab="help" aria-selected="false">💡 Help</button>
     </nav>
@@ -226,6 +227,72 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <h3>Backup</h3>
       <p class="muted">The free database has no automatic backups. Download this file regularly (for example every Friday) and keep it somewhere private.</p>
       <button class="act" id="backup" type="button">Download customers &amp; dogs backup (CSV)</button>
+    </section>
+
+    <section id="p-clock" class="panel">
+      <h2>Time clock</h2>
+      <p class="muted">Clock in when you arrive and out when you leave. The time is recorded by the server, so it is always accurate.</p>
+      <p class="msg" id="tc-msg" role="status"></p>
+      <div class="card" id="tc-card">
+        <h3 style="margin-top:0" id="tc-status">Loading…</h3>
+        <p class="muted" id="tc-sub"></p>
+        <div id="tc-note-wrap" class="hidden">
+          <label for="tc-note">Note for this shift (optional)</label>
+          <input id="tc-note" maxlength="300" style="width:100%" placeholder="e.g. covered the grooming shift">
+        </div>
+        <button type="button" id="tc-btn" disabled>Clock in</button>
+      </div>
+      <h3>My recent shifts</h3>
+      <p class="muted" id="tc-mytotal"></p>
+      <div class="scroll"><table id="tc-mine"></table></div>
+
+      <div id="tc-admin" class="hidden">
+        <h2 style="margin-top:1.8rem">Timesheets</h2>
+        <p class="muted">Only admins see this. A shift counts on the day it started.</p>
+        <p class="msg" id="tc-who-in" role="status"></p>
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+            <div><label for="tc-from">From</label><input type="date" id="tc-from"></div>
+            <div><label for="tc-to">To</label><input type="date" id="tc-to"></div>
+            <button type="button" class="alt sm" id="tc-prev">&#9664; Previous week</button>
+            <button type="button" class="alt sm" id="tc-this">This week</button>
+            <button type="button" class="alt sm" id="tc-next">Next week &#9654;</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+            <button type="button" id="tc-add">+ Add a missed shift</button>
+            <button type="button" class="alt" id="tc-csv">&#11015; Download timesheet (CSV)</button>
+          </div>
+          <p class="msg" id="tc-amsg" role="status"></p>
+        </div>
+        <div class="scroll"><table id="tc-sum"></table></div>
+        <div id="tc-detail"></div>
+        <details class="card" style="margin-top:16px"><summary><strong>Change log</strong> (every edit, add and delete)</summary>
+          <div class="scroll"><table id="tc-audit"></table></div>
+        </details>
+      </div>
+
+      <dialog id="tc-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:480px;width:92%">
+        <h3 style="margin-top:0" id="tc-dtitle">Edit shift</h3>
+        <label for="tc-demp">Employee</label>
+        <select id="tc-demp" style="width:100%"></select>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div style="flex:1 1 140px"><label for="tc-din-d">Clock in (date)</label><input type="date" id="tc-din-d" style="width:100%"></div>
+          <div style="flex:1 1 110px"><label for="tc-din-t">Time</label><input type="time" id="tc-din-t" style="width:100%"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div style="flex:1 1 140px"><label for="tc-dout-d">Clock out (date)</label><input type="date" id="tc-dout-d" style="width:100%"></div>
+          <div style="flex:1 1 110px"><label for="tc-dout-t">Time</label><input type="time" id="tc-dout-t" style="width:100%"></div>
+        </div>
+        <p class="note">Leave the clock-out empty if the person is still at work. Times are Vancouver time.</p>
+        <label for="tc-dwhy">Reason for this change (required, saved in the change log)</label>
+        <input id="tc-dwhy" maxlength="300" style="width:100%" placeholder="e.g. forgot to clock out">
+        <p class="msg" id="tc-dmsg" role="status"></p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button type="button" id="tc-dsave">Save</button>
+          <button type="button" class="alt" id="tc-ddel">Delete shift</button>
+          <button type="button" class="alt" id="tc-dcancel">Cancel</button>
+        </div>
+      </dialog>
     </section>
 
     <section id="p-help" class="panel">
@@ -435,6 +502,34 @@ function vaxStatus(records, dogId, vaccine, todayYmd) {
   if (mine.some(function (r) { return r.status === "pending"; })) return { s: "pending" };
   return { s: "missing" };
 }
+/* ---------- time clock helpers (plain functions, tested separately) ---------- */
+var TC = (function () {
+  function mins(e, nowMs) {   // whole minutes worked on one shift (an open shift counts up to now)
+    var a = new Date(e.clock_in).getTime(), b = e.clock_out ? new Date(e.clock_out).getTime() : nowMs;
+    return Math.max(0, Math.round((b - a) / 60000));
+  }
+  function hm(m) { return Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2); }
+  function dec(m) { return (Math.round(m / 60 * 100) / 100).toFixed(2); }
+  function hhmm(iso, tz) {
+    var t = new Date(iso).toLocaleTimeString("en-CA", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+    return t.replace(/^24/, "00").replace(/\s/g, "");
+  }
+  function toIso(ymd, hhmmStr, tz) {   // Vancouver wall-clock date + time -> UTC ISO string
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || "") || !/^\d{2}:\d{2}$/.test(hhmmStr || "")) return null;
+    var d = new Date(ymd + "T" + hhmmStr + ":00" + offsetIn(new Date(ymd + "T12:00:00Z"), tz));
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  function totals(entries, nowMs) {   // [{user_id, shifts, mins}] sorted by id order of first appearance
+    var by = {}, order = [];
+    entries.forEach(function (e) {
+      if (!by[e.user_id]) { by[e.user_id] = { user_id: e.user_id, shifts: 0, mins: 0 }; order.push(e.user_id); }
+      by[e.user_id].shifts++; by[e.user_id].mins += mins(e, nowMs);
+    });
+    return order.map(function (k) { return by[k]; });
+  }
+  return { mins: mins, hm: hm, dec: dec, hhmm: hhmm, toIso: toIso, totals: totals };
+})();
+
 function csvCell(v) {
   var s = v == null ? "" : String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // stop spreadsheet formula injection
@@ -551,6 +646,7 @@ function noteAnswers(ans) {
     if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); }
     await load();
     loadPurchases();
+    loadClock();
   }
 
   async function load() {
@@ -1060,6 +1156,175 @@ function noteAnswers(ans) {
   window.addEventListener("resize", fitTabs);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
 
+  /* ---------- Time clock ---------- */
+  var tcOpen = null, tcMine = [], tcOn = true, tcRange = null, tcRows = [], tcEdit = null, tcTick = null;
+  function who(id) { var p = (D.profiles || []).filter(function (x) { return x.id === id; })[0]; return p ? (p.full_name || p.email || "Unknown") : (me && id === me.id ? me.email : "Unknown"); }
+  function tcSetupMsg(e) {
+    var m = (e && e.message) || "";
+    if (/schema cache|does not exist|clock_in|clock_out|time_entries|admin_save|admin_delete|42P01|PGRST20/i.test(m + " " + ((e && e.code) || ""))) {
+      tcOn = false; $("tc-msg").style.color = "var(--bad)";
+      $("tc-msg").textContent = "The time clock is not switched on yet. An admin needs to run the timeclock.sql script in Supabase (see the setup guide).";
+      $("tc-status").textContent = "Not switched on yet"; $("tc-btn").disabled = true; return true;
+    }
+    return false;
+  }
+  async function loadClock() {
+    if (!me) return;
+    $("tc-msg").textContent = ""; $("tc-msg").style.color = "";
+    var since = new Date(Date.now() - 14 * 86400000).toISOString();
+    var r = await Promise.all([
+      sb.from("time_entries").select("id,user_id,clock_in,clock_out,note,edited_at,edit_reason").eq("user_id", me.id).is("clock_out", null).maybeSingle(),
+      sb.from("time_entries").select("id,user_id,clock_in,clock_out,note,edited_at,edit_reason").eq("user_id", me.id).gte("clock_in", since).order("clock_in", { ascending: false })
+    ]);
+    var bad = r.filter(function (x) { return x.error; })[0];
+    if (bad) { if (!tcSetupMsg(bad.error)) { $("tc-msg").style.color = "var(--bad)"; $("tc-msg").textContent = "Could not load your shifts. Please refresh."; } return; }
+    tcOn = true; tcOpen = r[0].data || null; tcMine = r[1].data || [];
+    renderClock();
+    if (role === "admin") { $("tc-admin").classList.remove("hidden"); if (!tcRange) tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); else loadTimesheet(); }
+  }
+  function renderClock() {
+    var now = Date.now(), btn = $("tc-btn");
+    if (tcOpen) {
+      $("tc-status").textContent = "You are clocked in";
+      $("tc-sub").textContent = "Since " + fmtDay(tcOpen.clock_in) + " at " + fmtTime(tcOpen.clock_in) + " (" + TC.hm(TC.mins(tcOpen, now)) + " so far)";
+      btn.textContent = "Clock out"; btn.className = "alt"; $("tc-note-wrap").classList.remove("hidden");
+    } else {
+      $("tc-status").textContent = "You are clocked out"; $("tc-sub").textContent = "Press the button when you start your shift.";
+      btn.textContent = "Clock in"; btn.className = ""; $("tc-note-wrap").classList.add("hidden");
+    }
+    btn.disabled = !tcOn;
+    var t = $("tc-mine"); t.innerHTML = "";
+    var th = el("thead"), hr = el("tr"); ["Day", "In", "Out", "Hours", "Note"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
+    var tb = el("tbody"), total = 0, wkStart = new Date(mondayOf(ymdIn(new Date(), TZ)) + "T00:00:00" + offsetIn(new Date(), TZ)).getTime(), wk = 0;
+    tcMine.forEach(function (e) {
+      var m = TC.mins(e, now); total += m; if (new Date(e.clock_in).getTime() >= wkStart) wk += m;
+      var tr = el("tr");
+      add(tr, el("td", null, fmtDay(e.clock_in)), el("td", null, fmtTime(e.clock_in)), el("td", null, e.clock_out ? fmtTime(e.clock_out) : "still in"),
+        el("td", null, TC.hm(m)), el("td", null, (e.note || "") + (e.edited_at ? " (edited by a manager)" : "")));
+      add(tb, tr);
+    });
+    if (!tcMine.length) { var tr0 = el("tr"); add(tr0, el("td", null, "No shifts in the last 14 days.")); tr0.firstChild.colSpan = 5; add(tb, tr0); }
+    add(t, tb);
+    $("tc-mytotal").textContent = "This week so far: " + TC.hm(wk) + " hours. Last 14 days: " + TC.hm(total) + " hours.";
+    if (tcTick) clearInterval(tcTick);
+    if (tcOpen) tcTick = setInterval(function () { if (tcOpen) $("tc-sub").textContent = "Since " + fmtDay(tcOpen.clock_in) + " at " + fmtTime(tcOpen.clock_in) + " (" + TC.hm(TC.mins(tcOpen, Date.now())) + " so far)"; }, 30000);
+  }
+  $("tc-btn").onclick = async function () {
+    var btn = this; btn.disabled = true; var msg = $("tc-msg"); msg.style.color = ""; msg.textContent = "Saving…";
+    var r = tcOpen ? await sb.rpc("clock_out", { p_note: $("tc-note").value }) : await sb.rpc("clock_in");
+    if (r.error) { if (!tcSetupMsg(r.error)) { msg.style.color = "var(--bad)"; msg.textContent = r.error.message || "Could not save. Please try again."; btn.disabled = false; } await loadClock(); return; }
+    $("tc-note").value = ""; msg.textContent = tcOpen ? "Clocked out. Thank you!" : "Clocked in. Have a great shift!";
+    await loadClock();
+  };
+
+  /* ---- manager timesheet ---- */
+  function tcSetWeek(mon) { $("tc-from").value = mon; $("tc-to").value = addYmd(mon, 6); loadTimesheet(); }
+  async function loadTimesheet() {
+    var f = $("tc-from").value, t = $("tc-to").value, msg = $("tc-amsg"); msg.style.color = "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t) || t < f) { msg.style.color = "var(--bad)"; msg.textContent = "Pick a valid From and To date."; return; }
+    var a = TC.toIso(f, "00:00", TZ), b = TC.toIso(addYmd(t, 1), "00:00", TZ);
+    tcRange = { f: f, t: t }; msg.textContent = "Loading…";
+    var r = await Promise.all([
+      sb.from("time_entries").select("id,user_id,clock_in,clock_out,note,edited_at,edit_reason").gte("clock_in", a).lt("clock_in", b).order("clock_in"),
+      sb.from("time_entries").select("id,user_id,clock_in").is("clock_out", null),
+      sb.from("time_entry_audit").select("id,user_id,action,changed_by,changed_at,old_in,old_out,new_in,new_out,reason").order("changed_at", { ascending: false }).limit(50)
+    ]);
+    var bad = r.filter(function (x) { return x.error; })[0];
+    if (bad) { if (!tcSetupMsg(bad.error)) { msg.style.color = "var(--bad)"; msg.textContent = "Could not load the timesheet. Please try again."; } return; }
+    msg.textContent = ""; tcRows = r[0].data || [];
+    renderTimesheet(r[1].data || [], r[2].data || []);
+  }
+  function renderTimesheet(open, audit) {
+    var now = Date.now(), wi = $("tc-who-in");
+    wi.style.color = "";
+    if (open.length) {
+      wi.textContent = "In right now: " + open.map(function (e) {
+        var long = now - new Date(e.clock_in).getTime() > 12 * 3600000;
+        return who(e.user_id) + " (since " + fmtTime(e.clock_in) + (long ? " on " + fmtDay(e.clock_in) + ", still open? fix it below" : "") + ")";
+      }).join(", ");
+    } else wi.textContent = "Nobody is clocked in right now.";
+    var sum = TC.totals(tcRows, now), t = $("tc-sum"); t.innerHTML = "";
+    var th = el("thead"), hr = el("tr"); ["Employee", "Shifts", "Hours (h:mm)", "Hours (decimal)"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
+    var tb = el("tbody"), all = 0, shifts = 0;
+    sum.forEach(function (s) { all += s.mins; shifts += s.shifts; var tr = el("tr"); add(tr, el("td", null, who(s.user_id)), el("td", null, String(s.shifts)), el("td", null, TC.hm(s.mins)), el("td", null, TC.dec(s.mins))); add(tb, tr); });
+    if (!sum.length) { var z = el("tr"); add(z, el("td", null, "No shifts in this period.")); z.firstChild.colSpan = 4; add(tb, z); }
+    else { var tt = el("tr"); add(tt, el("td", null, "Total"), el("td", null, String(shifts)), el("td", null, TC.hm(all)), el("td", null, TC.dec(all))); Array.prototype.forEach.call(tt.children, function (c) { c.style.fontWeight = "800"; }); add(tb, tt); }
+    add(t, tb);
+    var box = $("tc-detail"); box.innerHTML = "";
+    sum.forEach(function (s) {
+      var d = el("details", "card"); d.style.marginTop = "10px";
+      var sm = el("summary"); add(sm, el("strong", null, who(s.user_id)), el("span", null, " · " + TC.hm(s.mins) + " hours"));
+      add(d, sm);
+      var sc = el("div", "scroll"), tbl = el("table"), h2 = el("thead"), r2 = el("tr");
+      ["Day", "In", "Out", "Hours", "Note", ""].forEach(function (h) { add(r2, el("th", null, h)); }); add(h2, r2); add(tbl, h2);
+      var b2 = el("tbody");
+      tcRows.filter(function (e) { return e.user_id === s.user_id; }).forEach(function (e) {
+        var tr = el("tr");
+        add(tr, el("td", null, fmtDay(e.clock_in)), el("td", null, fmtTime(e.clock_in)), el("td", null, e.clock_out ? fmtTime(e.clock_out) : "still in"),
+          el("td", null, TC.hm(TC.mins(e, now))), el("td", null, (e.note || "") + (e.edited_at ? " [edited: " + (e.edit_reason || "") + "]" : "")));
+        var td = el("td"), eb = el("button", "alt sm", "Edit"); eb.type = "button"; eb.onclick = function () { openShiftDlg(e); }; add(td, eb); add(tr, td); add(b2, tr);
+      });
+      add(tbl, b2); add(sc, tbl); add(d, sc); add(box, d);
+    });
+    var at = $("tc-audit"); at.innerHTML = "";
+    var ah = el("thead"), ar = el("tr"); ["When", "By", "Employee", "Action", "Before", "After", "Reason"].forEach(function (h) { add(ar, el("th", null, h)); }); add(ah, ar); add(at, ah);
+    var ab = el("tbody");
+    function span(i, o) { return i ? fmtDay(i) + " " + fmtTime(i) + " to " + (o ? fmtTime(o) : "open") : ""; }
+    audit.forEach(function (a) { var tr = el("tr"); add(tr, el("td", null, fmtDay(a.changed_at) + " " + fmtTime(a.changed_at)), el("td", null, who(a.changed_by)), el("td", null, who(a.user_id)), el("td", null, a.action), el("td", null, span(a.old_in, a.old_out)), el("td", null, span(a.new_in, a.new_out)), el("td", null, a.reason)); add(ab, tr); });
+    if (!audit.length) { var z2 = el("tr"); add(z2, el("td", null, "No changes yet.")); z2.firstChild.colSpan = 7; add(ab, z2); }
+    add(at, ab);
+  }
+  $("tc-from").onchange = $("tc-to").onchange = function () { loadTimesheet(); };
+  $("tc-prev").onclick = function () { tcSetWeek(addYmd(mondayOf($("tc-from").value || ymdIn(new Date(), TZ)), -7)); };
+  $("tc-next").onclick = function () { tcSetWeek(addYmd(mondayOf($("tc-from").value || ymdIn(new Date(), TZ)), 7)); };
+  $("tc-this").onclick = function () { tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); };
+  $("tc-csv").onclick = function () {
+    var now = Date.now(), rows = [["Employee", "Date", "Clock in", "Clock out", "Hours (decimal)", "Hours (h:mm)", "Note", "Edited by a manager"]];
+    tcRows.forEach(function (e) {
+      var m = TC.mins(e, now);
+      rows.push([who(e.user_id), ymdIn(new Date(e.clock_in), TZ), TC.hhmm(e.clock_in, TZ), e.clock_out ? TC.hhmm(e.clock_out, TZ) : "still in", TC.dec(m), TC.hm(m), e.note || "", e.edited_at ? "yes: " + (e.edit_reason || "") : ""]);
+    });
+    var csv = rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "pawsnplay-timesheet-" + tcRange.f + "-to-" + tcRange.t + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+  };
+  function openShiftDlg(e) {
+    tcEdit = e || null; var sel = $("tc-demp"); sel.innerHTML = "";
+    (D.profiles || []).filter(function (p) { return p.role === "staff" || p.role === "admin"; }).forEach(function (p) { var o = el("option", null, p.full_name || p.email); o.value = p.id; add(sel, o); });
+    $("tc-dtitle").textContent = e ? "Edit shift" : "Add a missed shift";
+    $("tc-ddel").classList.toggle("hidden", !e); sel.disabled = !!e;
+    if (e) {
+      sel.value = e.user_id; $("tc-din-d").value = ymdIn(new Date(e.clock_in), TZ); $("tc-din-t").value = TC.hhmm(e.clock_in, TZ);
+      $("tc-dout-d").value = e.clock_out ? ymdIn(new Date(e.clock_out), TZ) : ""; $("tc-dout-t").value = e.clock_out ? TC.hhmm(e.clock_out, TZ) : "";
+    } else { var today = ymdIn(new Date(), TZ); $("tc-din-d").value = today; $("tc-din-t").value = ""; $("tc-dout-d").value = today; $("tc-dout-t").value = ""; }
+    $("tc-dwhy").value = ""; $("tc-dmsg").textContent = ""; $("tc-dsave").disabled = false; $("tc-ddel").disabled = false;
+    if ($("tc-dlg").showModal) $("tc-dlg").showModal(); else $("tc-dlg").setAttribute("open", "");
+  }
+  $("tc-add").onclick = function () { openShiftDlg(null); };
+  $("tc-dcancel").onclick = function () { $("tc-dlg").close(); };
+  $("tc-dsave").onclick = async function () {
+    var m = $("tc-dmsg"); m.style.color = "var(--bad)";
+    var inIso = TC.toIso($("tc-din-d").value, $("tc-din-t").value, TZ), hasOut = $("tc-dout-d").value || $("tc-dout-t").value;
+    var outIso = hasOut ? TC.toIso($("tc-dout-d").value, $("tc-dout-t").value, TZ) : null;
+    if (!inIso) { m.textContent = "Please enter the clock-in date and time."; return; }
+    if (hasOut && !outIso) { m.textContent = "Please enter both the clock-out date and time, or leave both empty."; return; }
+    if (outIso && new Date(outIso) <= new Date(inIso)) { m.textContent = "Clock-out must be after clock-in."; return; }
+    if (!$("tc-dwhy").value.trim()) { m.textContent = "Please give a reason for the change."; return; }
+    this.disabled = true; m.style.color = ""; m.textContent = "Saving…";
+    var r = await sb.rpc("admin_save_entry", { p_id: tcEdit ? tcEdit.id : null, p_user: tcEdit ? tcEdit.user_id : $("tc-demp").value, p_in: inIso, p_out: outIso, p_reason: $("tc-dwhy").value.trim() });
+    if (r.error) { m.style.color = "var(--bad)"; m.textContent = r.error.message || "Could not save."; this.disabled = false; return; }
+    $("tc-dlg").close(); await loadClock();
+  };
+  $("tc-ddel").onclick = async function () {
+    var m = $("tc-dmsg");
+    if (!$("tc-dwhy").value.trim()) { m.style.color = "var(--bad)"; m.textContent = "Please give a reason for deleting this shift."; return; }
+    if (!confirm("Delete this shift? It will be recorded in the change log.")) return;
+    this.disabled = true; m.style.color = ""; m.textContent = "Deleting…";
+    var r = await sb.rpc("admin_delete_entry", { p_id: tcEdit.id, p_reason: $("tc-dwhy").value.trim() });
+    if (r.error) { m.style.color = "var(--bad)"; m.textContent = r.error.message || "Could not delete."; this.disabled = false; return; }
+    $("tc-dlg").close(); await loadClock();
+  };
+
   /* ---- wiring ---- */
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.onclick = function () {
@@ -1067,9 +1332,9 @@ function noteAnswers(ans) {
       document.querySelectorAll("section.panel").forEach(function (s) { s.classList.toggle("on", s.id === "p-" + b.dataset.tab); });
     };
   });
-  $("refresh").onclick = function () { load(); loadPurchases(); };
+  $("refresh").onclick = function () { load(); loadPurchases(); loadClock(); };
   $("signout").onclick = async function () { await sb.auth.signOut(); location.href = "account.html"; };
-  setInterval(function () { if (!document.hidden && me) { load(); loadPurchases(); } }, 120000);
+  setInterval(function () { if (!document.hidden && me) { load(); loadPurchases(); loadClock(); } }, 120000);
   start();
 })();
 </script>
