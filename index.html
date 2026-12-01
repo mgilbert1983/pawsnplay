@@ -1003,14 +1003,14 @@ table.grooming-table.menu-table td.pm-name {
   font-weight: 700;
   font-size: 1.32rem;
   line-height: 1.15;
-  color: var(--purple-deep);
+  color: var(--purple);
 }
 table.grooming-table.menu-table td.pm-price {
   grid-area: price;
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 1.45rem;
-  color: var(--purple-deep);
+  color: var(--purple);
   white-space: nowrap;
 }
 table.grooming-table.menu-table td.pm-price.txt {
@@ -1029,7 +1029,7 @@ table.grooming-table.menu-table td.pm-sub { grid-area: sub; line-height: 1.55; c
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--purple-deep);
+  color: var(--purple);
 }
 
 /* ---- info lists ---- */
@@ -1044,9 +1044,8 @@ table.grooming-table.menu-info td.mi-label {
   font-weight: 700;
   font-size: 1.1rem;
   line-height: 1.2;
-  color: var(--purple-deep);
+  color: var(--purple);
 }
-.mi-em { margin-right: 8px; }
 table.grooming-table.menu-info td.mi-text { line-height: 1.6; color: #7b6ee6; }
 
 /* sub-heading row inside a list (e.g. "Includes") */
@@ -1116,14 +1115,14 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 .sf-img { aspect-ratio: 4 / 3; background: #fad4fc; display: flex; align-items: center; justify-content: center; font-size: 54px; overflow: hidden; }
 .sf-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sf-body { padding: 12px 14px 16px; text-align: left; }
-.sf-name { margin: 0 0 4px; font-weight: 700; font-size: 16px; color: #3b2f7a; line-height: 1.25; }
-.sf-price { margin: 0; font-weight: 700; color: #5b47cf; }
+.sf-name { margin: 0 0 4px; font-weight: 700; font-size: 16px; color: var(--purple); line-height: 1.25; }
+.sf-price { margin: 0; font-weight: 700; color: var(--purple); }
 @media (max-width: 700px) { .shop-featured { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 
 /* ---------- Birthday party tabs ---------- */
 .party-tabs { max-width: 900px; margin: 0 auto; }
 .ptablist { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 18px; }
-.ptab { margin: 0; padding: 10px 20px; border: 2px solid var(--purple); border-radius: 999px; background: var(--white); color: var(--purple-deep); font: 800 1rem var(--font-display); letter-spacing: .02em; cursor: pointer; min-height: 44px; }
+.ptab { margin: 0; padding: 10px 20px; border: 2px solid var(--purple); border-radius: 999px; background: var(--white); color: var(--purple); font: 800 1rem var(--font-display); letter-spacing: .02em; cursor: pointer; min-height: 44px; }
 .ptab:hover { background: #f3f0ff; }
 .ptab[aria-selected="true"] { background: var(--purple); color: var(--white); }
 .ptab:focus-visible { outline: 3px solid rgba(52, 20, 253, 0.35); outline-offset: 2px; }
@@ -1203,6 +1202,19 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   text-align: center;
 }
 
+
+/* =========================================================
+   WHITE SECTIONS: one shared column, left-aligned headers
+========================================================= */
+.section.white .full-width-content { max-width: 1000px; margin: 0 auto; text-align: left; }
+.section.white .paw-header { justify-content: flex-start; text-align: left; margin: 10px 0 18px; }
+.section.white .centered-content { text-align: left; margin: 0 0 18px; }
+.section.white .centered-content p { max-width: none; width: 100%; margin: 0; text-align: left; }
+.section.white .table-container { max-width: none; width: 100%; padding: 4px 0 14px; margin: 0 0 10px; }
+.section.white .party-tabs { max-width: none; width: 100%; margin: 0; }
+.section.white .ptablist { justify-content: flex-start; }
+.section.white .party-steps { max-width: none; margin: 0; }
+.section.white .party-cta { text-align: left; }
 
 .hover-enlarge { transition: transform 0.3s ease; }
 .hover-enlarge:hover { transform: scale(1.1); }
@@ -1462,7 +1474,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   </div>
 
   <div class="centered-content">
-    <p>☕ And that's the heart of our mission! By combining the relaxation of our cafe with the excitement of our activity groups, we've created a unique space right here in Vancouver. It's not just a venue; it's a dedicated community hub designed to enhance the bond between you and your best friend, ensuring every visit is filled with connection, joy, and tail-wagging fun. Come be a part of the movement!</p>
+    <p>And that's the heart of our mission! By combining the relaxation of our cafe with the excitement of our activity groups, we've created a unique space right here in Vancouver. It's not just a venue; it's a dedicated community hub designed to enhance the bond between you and your best friend, ensuring every visit is filled with connection, joy, and tail-wagging fun. Come be a part of the movement!</p>
   </div>
 
   <div class="centered-content">
@@ -1490,7 +1502,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   <div class="shop-featured" id="shopFeatured" style="display:none" aria-label="Featured shop items"></div>
 
   <div class="centered-content">
-    <p>🛒 Whether you're picking up a durable toy for playtime, a stylish new collar for walks, or a cozy hoodie for chilly days, we treat every item choice with the same love and care you treat your dog. It's not just about what they play with or wear—it's about enhancing their well-being, expressing their personality, and making every day something to bark about.</p>
+    <p>Whether you're picking up a durable toy for playtime, a stylish new collar for walks, or a cozy hoodie for chilly days, we treat every item choice with the same love and care you treat your dog. It's not just about what they play with or wear—it's about enhancing their well-being, expressing their personality, and making every day something to bark about.</p>
     <div class="centered-content">
       <div class="button-row">
         <a href="shop.html" class="call-button" id="shopPageBtn" style="display:none">Browse the Shop</a>
@@ -1520,15 +1532,15 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
     </div>
 
     <div class="centered-content">
-      <p>🐕 Our dedicated dog walking services offer your pup exciting, supervised adventures through the vibrant streets of Chinatown and surrounding areas. We ensure stimulating outings that include playtime and sniff breaks in local green spaces like Strathcona Park, Andy Livingstone Park, and Oppenheimer Park, providing safe socialization and vital exercise right in your neighborhood. Book an adventure today!</p>
+      <p>Our dedicated dog walking services offer your pup exciting, supervised adventures through the vibrant streets of Chinatown and surrounding areas. We ensure stimulating outings that include playtime and sniff breaks in local green spaces like Strathcona Park, Andy Livingstone Park, and Oppenheimer Park, providing safe socialization and vital exercise right in your neighborhood. Book an adventure today!</p>
     </div>
 
     <div class="table-container">
       <table class="grooming-table menu-info" role="table">
         <tbody role="rowgroup">
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">📅</span>Group Walk Commitment</td><td role="cell" class="mi-text">A commitment to at least one walk per week is required for Group Walks.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⏰</span>Cancellations</td><td role="cell" class="mi-text">Appointments canceled less than 24 hours before the start time will be billed the full fee.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🛡️</span>Walkers &amp; Safety</td><td role="cell" class="mi-text">Our staff are licensed, insured, bonded, and trained in Pet First Aid. <br> All walkers use GPS trackers and carry waste removal supplies.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Group Walk Commitment</td><td role="cell" class="mi-text">A commitment to at least one walk per week is required for Group Walks.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Cancellations</td><td role="cell" class="mi-text">Appointments canceled less than 24 hours before the start time will be billed the full fee.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Walkers &amp; Safety</td><td role="cell" class="mi-text">Our staff are licensed, insured, bonded, and trained in Pet First Aid. <br> All walkers use GPS trackers and carry waste removal supplies.</td></tr>
         </tbody>
         </table>
     </div>
@@ -1595,17 +1607,17 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
     </div>
 
     <div class="centered-content">
-      <p>✨ From deep-cleansing hydrotherapy and breed-specific cuts to de-shedding treatments, nail trims, and paw conditioning, our expert groomers prioritize your dog's comfort, hygiene, and skin health. To truly stand out, we need to introduce Veterinarian-Approved Medicated Baths and specialized treatments for senior or anxious pets, ensuring a tailored, therapeutic experience.</p>
+      <p>From deep-cleansing hydrotherapy and breed-specific cuts to de-shedding treatments, nail trims, and paw conditioning, our expert groomers prioritize your dog's comfort, hygiene, and skin health.</p>
     </div>
 
     <div class="table-container">
       <table class="grooming-table menu-info" role="table">
         <tbody role="rowgroup">
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🏷️</span>Pricing Factors</td><td role="cell" class="mi-text">Rates vary by size, coat, and behavior. Extra charges apply for matted/dirty coats or behavioral challenges ($15 per 15 min.). 5% GST is added at checkout.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🩺</span>Health &amp; Safety</td><td role="cell" class="mi-text">Must have up-to-date rabies vaccinations. Dogs with fleas/ticks cannot be groomed.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🗓️</span>Booking</td><td role="cell" class="mi-text">New clients must register. All appointments require a non-refundable deposit.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⏰</span>Cancellations</td><td role="cell" class="mi-text">Cancellations under 24 hours or no-shows will be charged the full fee.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">📍</span>Arrival</td><td role="cell" class="mi-text">Please be on time. More than 15 minutes late may result in rescheduling and a no-show fee.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Pricing Factors</td><td role="cell" class="mi-text">Rates vary by size, coat, and behavior. Extra charges apply for matted/dirty coats or behavioral challenges ($15 per 15 min.). 5% GST is added at checkout.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Health &amp; Safety</td><td role="cell" class="mi-text">Must have up-to-date rabies vaccinations. Dogs with fleas/ticks cannot be groomed.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Booking</td><td role="cell" class="mi-text">New clients must register. All appointments require a non-refundable deposit.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Cancellations</td><td role="cell" class="mi-text">Cancellations under 24 hours or no-shows will be charged the full fee.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Arrival</td><td role="cell" class="mi-text">Please be on time. More than 15 minutes late may result in rescheduling and a no-show fee.</td></tr>
         </tbody>
         </table>
     </div>
@@ -1674,40 +1686,40 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
     </div>
 
     <div class="centered-content">
-      <p>🎂 Time to paw-ty! Forget basic celebrations—we specialize in crafting custom dog-themed birthday parties right here in our dedicated venue, making your pup's special day unforgettable! From personalized decorations and delicious dog-friendly cakes to organized party games and a secure space for their best friends, we handle every detail. Let us turn their birthday into a memorable, joy-filled event tailored perfectly to their personality and pack!</p>
+      <p>Time to paw-ty! Forget basic celebrations—we specialize in crafting custom dog-themed birthday parties right here in our dedicated venue, making your pup's special day unforgettable! From personalized decorations and delicious dog-friendly cakes to organized party games and a secure space for their best friends, we handle every detail. Let us turn their birthday into a memorable, joy-filled event tailored perfectly to their personality and pack!</p>
     </div>
 
     <div class="party-tabs" id="partyTabs">
       <div class="ptablist" role="tablist" aria-label="Birthday party details"><button type="button" role="tab" id="ptab-overview" aria-controls="ppanel-overview" aria-selected="true" tabindex="0" class="ptab">Overview</button><button type="button" role="tab" id="ptab-included" aria-controls="ppanel-included" aria-selected="false" tabindex="-1" class="ptab">What's Included</button><button type="button" role="tab" id="ptab-guests" aria-controls="ppanel-guests" aria-selected="false" tabindex="-1" class="ptab">Guests &amp; Rules</button><button type="button" role="tab" id="ptab-cake" aria-controls="ppanel-cake" aria-selected="false" tabindex="-1" class="ptab">Cake &amp; Allergies</button><button type="button" role="tab" id="ptab-how" aria-controls="ppanel-how" aria-selected="false" tabindex="-1" class="ptab">How It Works</button></div>
         <div role="tabpanel" id="ppanel-overview" aria-labelledby="ptab-overview" class="ppanel">
           <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⏳</span>Duration</td><td role="cell" class="mi-text">1.5 hours</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🐶</span>Capacity</td><td role="cell" class="mi-text">Up to 5 dogs + Birthday/Gotcha Day Dog</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎉</span>Hosted By</td><td role="cell" class="mi-text">1 Paws n' Play Staff Member</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🚪</span>Your Space</td><td role="cell" class="mi-text">Private rental of an indoor play room, or play in the playground</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">💬</span>Pricing</td><td role="cell" class="mi-text">Every party is custom. Send us a request and our team will reach out with a quote made for your pup.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Duration</td><td role="cell" class="mi-text">1.5 hours</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Capacity</td><td role="cell" class="mi-text">Up to 5 dogs + Birthday/Gotcha Day Dog</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Hosted By</td><td role="cell" class="mi-text">1 Paws n' Play Staff Member</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Your Space</td><td role="cell" class="mi-text">Private rental of an indoor play room, or play in the playground</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Pricing</td><td role="cell" class="mi-text">Every party is custom. Send us a request and our team will reach out with a quote made for your pup.</td></tr>
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-included" aria-labelledby="ptab-included" class="ppanel" hidden>
           <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🧺</span>Supplies Provided</td><td role="cell" class="mi-text">Poop bags, waste disposal, and three clean water bowls.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎁</span>Gifts</td><td role="cell" class="mi-text">A present for the Birthday/Gotcha Day pup and a Paws n' Play bandana for each dog guest.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎈</span>Decorations</td><td role="cell" class="mi-text">Safe, ethical decorations only.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎂</span>Treats</td><td role="cell" class="mi-text">Special custom doggie birthday cake and cookies, cupcakes, treats, and loot bag.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Supplies Provided</td><td role="cell" class="mi-text">Poop bags, waste disposal, and three clean water bowls.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Gifts</td><td role="cell" class="mi-text">A present for the Birthday/Gotcha Day pup and a Paws n' Play bandana for each dog guest.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Decorations</td><td role="cell" class="mi-text">Safe, ethical decorations only.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Treats</td><td role="cell" class="mi-text">Special custom doggie birthday cake and cookies, cupcakes, treats, and loot bag.</td></tr>
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-guests" aria-labelledby="ptab-guests" class="ppanel" hidden>
           <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🐶</span>Dog Guests</td><td role="cell" class="mi-text">Up to 5 dog guests plus the Birthday/Gotcha Day dog.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">👥</span>Human Guests</td><td role="cell" class="mi-text">1 guardian per 2 dogs. No children under 10 years old; all minors must be accompanied by a parent.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">📋</span>Before the Party</td><td role="cell" class="mi-text">Every dog needs a signed Dog Owner Waiver and up-to-date vaccine records on file. <a href="#waiver">Complete the online waiver</a>.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Dog Guests</td><td role="cell" class="mi-text">Up to 5 dog guests plus the Birthday/Gotcha Day dog.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Human Guests</td><td role="cell" class="mi-text">1 guardian per 2 dogs. No children under 10 years old; all minors must be accompanied by a parent.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Before the Party</td><td role="cell" class="mi-text">Every dog needs a signed Dog Owner Waiver and up-to-date vaccine records on file. <a href="#waiver">Complete the online waiver</a>.</td></tr>
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-cake" aria-labelledby="ptab-cake" class="ppanel" hidden>
           <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">🎂</span>Birthday Cake</td><td role="cell" class="mi-text">Cake availability and flavours are confirmed by our team when they reach out about your request.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">⚠️</span>Allergies</td><td role="cell" class="mi-text">Please tell us about any dog allergies in the notes of your request, so we can plan safe treats.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label"><span class="mi-em" aria-hidden="true">📞</span>Questions?</td><td role="cell" class="mi-text">Call <a href="tel:+17787377529">778-737-7529</a> before you book if you would like to talk it through.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Birthday Cake</td><td role="cell" class="mi-text">Cake availability and flavours are confirmed by our team when they reach out about your request.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Allergies</td><td role="cell" class="mi-text">Please tell us about any dog allergies in the notes of your request, so we can plan safe treats.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Questions?</td><td role="cell" class="mi-text">Call <a href="tel:+17787377529">778-737-7529</a> before you book if you would like to talk it through.</td></tr>
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-how" aria-labelledby="ptab-how" class="ppanel" hidden>
@@ -1760,7 +1772,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
       Our dedicated team
     </div>
 
-    <p>🐶 For Christiana and Tony, Paws n' Play is the realization of a deep, lifelong passion for dogs and exceptional care. Driven by this dedication, we've poured our hearts into creating a warm, inviting space where safety and joy come first. From ensuring every corner is pup-approved to personally training our team in compassionate handling, our goal is to guarantee that every visit feels like home. We invite you to experience the difference that genuine, owner-driven love for canines makes!</p>
+    <p>For Christiana and Tony, Paws n' Play is the realization of a deep, lifelong passion for dogs and exceptional care. Driven by this dedication, we've poured our hearts into creating a warm, inviting space where safety and joy come first. From ensuring every corner is pup-approved to personally training our team in compassionate handling, our goal is to guarantee that every visit feels like home. We invite you to experience the difference that genuine, owner-driven love for canines makes!</p>
 
     <div class="paw-header">
       What Our Customers Are Saying
