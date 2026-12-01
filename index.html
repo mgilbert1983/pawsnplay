@@ -588,6 +588,20 @@ body { padding-bottom: 50px; }
   border-radius: 0;
 }
 
+/* Gentle bounce on rollover: grows 5%, then settles back */
+@keyframes pnp-bounce {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.05); }
+  70%  { transform: scale(0.99); }
+  100% { transform: scale(1); }
+}
+@media (hover: hover) {
+  .section.pink img:hover { animation: pnp-bounce 0.55s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section.pink img:hover { animation: none; }
+}
+
 .section.pink .section-content {
   flex: 1;
   max-width: 500px;
