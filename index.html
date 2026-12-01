@@ -1370,6 +1370,9 @@ section.white #paws-n-play-waiver .pnp-card { max-width: none; width: 100%; marg
   .section.white .full-width-content { max-width: 304px; width: 100%; }
   .section.white .centered-content p { text-align: justify; font-size: 0.95em; }
   .section.white > .centered-content { max-width: 304px; }
+  .section.white .ptablist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .section.white .ptab { width: 100%; padding: 8px 6px; font-size: .88rem; line-height: 1.15; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; }
+  .section.white .ptab:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .three-column-section > .centered-content { max-width: 304px; }
 
   .grooming-table { font-size: 0.9rem; min-width: 600px; }
