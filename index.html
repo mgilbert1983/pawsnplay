@@ -526,7 +526,11 @@ body { padding-bottom: 50px; }
 .column {
   flex: 1;
   min-width: 250px;
-  text-align: center;
+  text-align: left;
+  display: grid;
+  grid-template-columns: min(304px, 100%);
+  justify-content: center;
+  align-content: start;
 }
 
 .column img {
@@ -543,10 +547,16 @@ body { padding-bottom: 50px; }
   font-size: 1.8em;
 }
 
+.column h2 { text-align: left; margin: 0 0 16px; }
+
 .column p {
   line-height: 1.6;
-  max-width: 36ch;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: justify;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 /* =========================================================
