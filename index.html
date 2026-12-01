@@ -1391,6 +1391,25 @@ section.white #paws-n-play-waiver .pnp-card { max-width: none; width: 100%; marg
   }
   .form-group-container { gap: 0.75rem; }
 }
+
+/* =========================================================
+   TYPE SCALE: one header size, one body size, one item-label size
+   (kept last so it wins over earlier one-off sizes)
+========================================================= */
+.section h2, .column h2, .subsection h3, .paw-header, .contact-title { font-size: 2.2rem; line-height: 1.2; }
+.section p, .column p, .centered-content p, .centered-content p.waiver-intro, .review-card p,
+.contact-description, table.grooming-table.menu-info td.mi-text, table.grooming-table.menu-table td.pm-sub,
+.party-steps, .party-steps li, #paws-n-play-waiver p.pnp-intro, #paws-n-play-waiver p.pnp-legal,
+#paws-n-play-waiver p.pnp-note, section.white #paws-n-play-booking .pnb label, section.white #paws-n-play-waiver label { font-size: 1rem; }
+table.grooming-table.menu-info td.mi-label, table.grooming-table.menu-table td.pm-name,
+table.grooming-table.menu-table td.pm-price { font-size: 1.2rem; }
+table.grooming-table.menu-table td.pm-price.txt { font-size: 1rem; }
+@media (max-width: 768px) {
+  .section h2, .column h2, .subsection h3, .paw-header, .contact-title { font-size: 1.8rem; }
+  .section.white .centered-content p { font-size: 1rem; }
+  table.grooming-table.menu-table td.pm-name { font-size: 1.2rem; }
+  table.grooming-table.menu-table td.pm-price.txt { font-size: 1rem; }
+}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }</style></noscript>
