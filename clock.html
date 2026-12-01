@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Clock Station | Paws n' Play</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/mgilbert1983/pawsnplay/main/WEBSITE_FAVICON.jpg">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --purple:#7b68ee; --deep:#5b47cf; --pink:#fad4fc; --good:#1f9d55; --bad:#c0392b; --ink:#2e1c6e; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; background: #fff; color: var(--ink); font-family: "Josefin Sans", system-ui, sans-serif; font-size: 18px; }
+body { display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+header { background: var(--pink); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header img { height: 38px; }
+#clock { font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 2rem; color: var(--deep); }
+main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 24px 20px 40px; }
+h1 { font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 2.2rem; margin: 6px 0 4px; color: var(--purple); }
+p.sub { margin: 0 0 20px; color: var(--deep); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.person { border: 3px solid var(--purple); border-radius: 20px; background: #fff; color: var(--deep); padding: 20px 14px; text-align: center; cursor: pointer; font: inherit; min-height: 112px; }
+.person:active { transform: scale(.97); }
+.person .nm { display: block; font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 1.5rem; }
+.person .st { display: block; margin-top: 6px; font-size: .95rem; font-weight: 700; }
+.person.in { background: #eafaf1; border-color: var(--good); }
+.person.in .st { color: var(--good); }
+.person .st.out { color: #7a6fb0; }
+.pad { max-width: 340px; margin: 0 auto; text-align: center; }
+.dots { display: flex; gap: 14px; justify-content: center; margin: 18px 0 22px; }
+.dots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--purple); display: block; }
+.dots i.on { background: var(--purple); }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.keys button { font: 800 1.8rem "League Spartan", sans-serif; padding: 18px 0; border-radius: 18px; border: 3px solid var(--purple); background: #fff; color: var(--deep); cursor: pointer; }
+.keys button:active { background: var(--purple); color: #fff; }
+.keys button.ghost { border-color: transparent; font-size: 1.1rem; }
+.msg { min-height: 1.6em; margin: 12px 0 0; font-weight: 700; }
+.msg.bad { color: var(--bad); }
+.back { margin-top: 18px; background: none; border: 0; color: var(--deep); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 10px; }
+.result { text-align: center; padding: 50px 10px; }
+.result .big { font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 3rem; }
+.result.in .big { color: var(--good); } .result.out .big { color: var(--deep); }
+.result p { font-size: 1.4rem; margin: 10px 0; }
+form.login { max-width: 380px; margin: 30px auto; }
+form.login label { display: block; margin: 12px 0 4px; font-weight: 700; }
+form.login input { width: 100%; font: inherit; padding: 12px; border: 2px solid var(--purple); border-radius: 12px; }
+button.go { margin-top: 18px; width: 100%; font: 800 1.1rem "League Spartan", sans-serif; padding: 14px; border-radius: 999px; border: 0; background: var(--purple); color: #fff; cursor: pointer; }
+footer { text-align: center; padding: 14px; font-size: .85rem; color: #7a6fb0; }
+footer button { background: none; border: 0; font: inherit; color: #7a6fb0; text-decoration: underline; cursor: pointer; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play">
+  <div id="clock" aria-live="off"></div>
+</header>
+<main>
+  <section id="v-load"><p class="sub">Loading…</p></section>
+
+  <section id="v-login" class="hidden">
+    <h1>Clock Station</h1>
+    <p class="sub">Sign in once with the Clock Station account. It stays signed in on this device.</p>
+    <form class="login" id="login-form">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <p class="msg bad" id="login-msg" role="alert"></p>
+      <button class="go" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="v-roster" class="hidden">
+    <h1>Who's clocking in or out?</h1>
+    <p class="sub">Tap your name, then enter your 4-digit PIN.</p>
+    <div class="grid" id="grid"></div>
+    <p class="msg bad" id="roster-msg" role="alert"></p>
+  </section>
+
+  <section id="v-pin" class="hidden">
+    <div class="pad">
+      <h1 id="pin-name">Name</h1>
+      <p class="sub" id="pin-sub">Enter your PIN</p>
+      <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="keys" id="keys"></div>
+      <p class="msg" id="pin-msg" role="alert"></p>
+      <button class="back" type="button" id="pin-back">&larr; Back to names</button>
+    </div>
+  </section>
+
+  <section id="v-result" class="hidden"><div class="result" id="result"></div></section>
+
+  <section id="v-error" class="hidden"><h1>This device cannot be used as a Clock Station</h1><p class="sub" id="error-text"></p><button class="back" id="error-out" type="button">Sign out</button></section>
+</main>
+<footer><span id="who"></span> <button type="button" id="signout" class="hidden">Sign out of this station</button></footer>
+
+<script src="pnp-config.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var TZ = "America/Vancouver";
+  var cfg = window.PNP_CONFIG || {};
+  var sb = (cfg.SUPABASE_URL && window.supabase) ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  var roster = [], pickId = null, pickName = "", pin = "", busy = false, idleT = null, backT = null, rosterT = null;
+
+  function show(id) { ["v-load", "v-login", "v-roster", "v-pin", "v-result", "v-error"].forEach(function (v) { $(v).classList.toggle("hidden", v !== id); }); }
+  function tm(iso) { return new Date(iso).toLocaleTimeString("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" }); }
+  function tick() { $("clock").textContent = new Date().toLocaleTimeString("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" }); }
+  tick(); setInterval(tick, 15000);
+
+  function clearTimers() { clearTimeout(idleT); clearTimeout(backT); }
+  function toRoster() { clearTimers(); pin = ""; pickId = null; show("v-roster"); loadRoster(); }
+  function armIdle() { clearTimeout(idleT); idleT = setTimeout(toRoster, 25000); }
+
+  async function start() {
+    if (!sb) { $("error-text").textContent = "The staff system is not switched on."; show("v-error"); return; }
+    var s = await sb.auth.getSession();
+    if (!s.data.session) { show("v-login"); return; }
+    var r = await sb.rpc("kiosk_roster");
+    if (r.error) {
+      var m = r.error.message || "";
+      $("error-text").textContent = /only for the Clock Station/i.test(m)
+        ? "This account is not a Clock Station account. Ask a manager to sign in with the Clock Station account (role: Store display)."
+        : /schema cache|does not exist|kiosk_roster/i.test(m) ? "The Clock Station is not switched on yet. A manager needs to run the timeclock-pins.sql script." : "Could not load. Please check the internet connection and refresh.";
+      show("v-error"); $("error-out").classList.remove("hidden"); return;
+    }
+    $("signout").classList.remove("hidden");
+    roster = r.data || []; renderRoster(); show("v-roster");
+    clearInterval(rosterT); rosterT = setInterval(function () { if (!$("v-roster").classList.contains("hidden")) loadRoster(); }, 30000);
+  }
+  async function loadRoster() {
+    var r = await sb.rpc("kiosk_roster");
+    if (r.error) { $("roster-msg").textContent = "Cannot reach the server. Check the internet."; return; }
+    $("roster-msg").textContent = ""; roster = r.data || []; renderRoster();
+  }
+  function renderRoster() {
+    var g = $("grid"); g.innerHTML = "";
+    if (!roster.length) { var p = document.createElement("p"); p.className = "sub"; p.textContent = "No one has a PIN yet. A manager can assign PINs in the Staff Area > Time clock."; g.appendChild(p); return; }
+    roster.forEach(function (p) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "person" + (p.clocked_in ? " in" : "");
+      var n = document.createElement("span"); n.className = "nm"; n.textContent = p.person;
+      var s = document.createElement("span"); s.className = "st" + (p.clocked_in ? "" : " out"); s.textContent = p.clocked_in ? "In since " + tm(p.since_at) : "Clocked out";
+      b.appendChild(n); b.appendChild(s); b.onclick = function () { pick(p); }; g.appendChild(b);
+    });
+  }
+  function pick(p) {
+    pickId = p.user_id; pickName = p.person; pin = ""; busy = false;
+    $("pin-name").textContent = p.person; $("pin-sub").textContent = p.clocked_in ? "Enter your PIN to clock OUT" : "Enter your PIN to clock IN";
+    $("pin-msg").textContent = ""; $("pin-msg").className = "msg"; drawDots(); show("v-pin"); armIdle();
+  }
+  function drawDots() { Array.prototype.forEach.call($("dots").children, function (d, i) { d.className = i < pin.length ? "on" : ""; }); }
+  function buildKeys() {
+    var k = $("keys"); k.innerHTML = "";
+    ["1","2","3","4","5","6","7","8","9","clear","0","del"].forEach(function (x) {
+      var b = document.createElement("button"); b.type = "button";
+      if (x === "clear") { b.textContent = "Clear"; b.className = "ghost"; } else if (x === "del") { b.innerHTML = "&#9003;"; b.className = "ghost"; b.setAttribute("aria-label", "Delete"); } else b.textContent = x;
+      b.onclick = function () { press(x); }; k.appendChild(b);
+    });
+  }
+  function press(x) {
+    if (busy) return; armIdle();
+    $("pin-msg").textContent = ""; $("pin-msg").className = "msg";
+    if (x === "clear") pin = ""; else if (x === "del") pin = pin.slice(0, -1); else if (pin.length < 4) pin += x;
+    drawDots(); if (pin.length === 4) submit();
+  }
+  async function submit() {
+    busy = true; $("pin-msg").textContent = "Checking…";
+    var r = await sb.rpc("kiosk_punch", { p_user: pickId, p_pin: pin });
+    busy = false; pin = ""; drawDots();
+    var row = r.data && r.data[0];
+    if (r.error || !row) { $("pin-msg").className = "msg bad"; $("pin-msg").textContent = "Could not save. Please try again."; return; }
+    if (row.result === "ok") {
+      var inn = row.kind === "in", t = tm(row.punched_at);
+      $("result").className = "result " + (inn ? "in" : "out");
+      $("result").innerHTML = ""; var a = document.createElement("div"); a.className = "big"; a.textContent = inn ? "Clocked IN" : "Clocked OUT";
+      var b = document.createElement("p"); b.textContent = row.person + " at " + t; var c = document.createElement("p"); c.textContent = inn ? "Have a great shift!" : "Thank you, see you next time!";
+      $("result").appendChild(a); $("result").appendChild(b); $("result").appendChild(c);
+      show("v-result"); clearTimers(); backT = setTimeout(toRoster, 4000); return;
+    }
+    $("pin-msg").className = "msg bad";
+    if (row.result === "locked") $("pin-msg").textContent = "Too many wrong tries. Try again in " + row.minutes_locked + " min, or ask a manager.";
+    else if (row.result === "toosoon") $("pin-msg").textContent = "You just clocked. Please wait a few seconds.";
+    else $("pin-msg").textContent = "Wrong PIN. Please try again.";
+  }
+  $("pin-back").onclick = toRoster;
+  $("login-form").onsubmit = async function (e) {
+    e.preventDefault(); $("login-msg").textContent = "Signing in…";
+    var r = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
+    if (r.error) { $("login-msg").textContent = "Email or password not right."; return; }
+    $("pw").value = ""; $("login-msg").textContent = ""; start();
+  };
+  async function out() { if (confirm("Sign this Clock Station out? A manager will need to sign it in again.")) { await sb.auth.signOut(); location.reload(); } }
+  $("signout").onclick = out; $("error-out").onclick = async function () { await sb.auth.signOut(); location.reload(); };
+  buildKeys(); start();
+})();
+</script>
+</body>
+</html>

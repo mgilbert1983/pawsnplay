@@ -247,6 +247,21 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <div class="scroll"><table id="tc-mine"></table></div>
 
       <div id="tc-admin" class="hidden">
+        <h3 style="margin-top:1.4rem">Clock Station (shared tablet with PINs)</h3>
+        <div class="card" id="pin-card">
+          <p class="muted" style="margin-top:0">A tablet at the counter where each person taps their name and enters their own 4-digit PIN. There are 10 PINs. Each can be given to one person. PINs are stored scrambled, so you cannot look one up later: if someone forgets theirs, press <em>New PIN</em>.</p>
+          <p class="note">One-time setup: add a person in <em>Staff accounts</em> named "Clock Station" with the role <em>Store display</em> and a password. Open <a href="clock.html" target="_blank" rel="noopener">clock.html</a> on the tablet and sign in with that account.</p>
+          <p class="msg" id="pin-msg2" role="status"></p>
+          <button type="button" id="pin-gen" class="hidden">Create the 10 PINs</button>
+          <div class="scroll"><table id="pin-table"></table></div>
+        </div>
+        <dialog id="pin-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:460px;width:92%">
+          <h3 style="margin-top:0" id="pin-dtitle">New PINs</h3>
+          <p class="note"><strong>Write these down now.</strong> They are shown only once and cannot be looked up later. Give each person only their own PIN, privately.</p>
+          <pre id="pin-dlist" style="font-size:1.2rem;line-height:1.7;margin:8px 0;white-space:pre-wrap"></pre>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="pin-copy" class="alt">Copy</button><button type="button" id="pin-dclose">I have saved them</button></div>
+        </dialog>
+
         <h2 style="margin-top:1.8rem">Timesheets</h2>
         <p class="muted">Only admins see this. A shift counts on the day it started.</p>
         <p class="msg" id="tc-who-in" role="status"></p>
@@ -1180,7 +1195,7 @@ function noteAnswers(ans) {
     if (bad) { if (!tcSetupMsg(bad.error)) { $("tc-msg").style.color = "var(--bad)"; $("tc-msg").textContent = "Could not load your shifts. Please refresh."; } return; }
     tcOn = true; tcOpen = r[0].data || null; tcMine = r[1].data || [];
     renderClock();
-    if (role === "admin") { $("tc-admin").classList.remove("hidden"); if (!tcRange) tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); else loadTimesheet(); }
+    if (role === "admin") { $("tc-admin").classList.remove("hidden"); loadPins(); if (!tcRange) tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); else loadTimesheet(); }
   }
   function renderClock() {
     var now = Date.now(), btn = $("tc-btn");
@@ -1216,6 +1231,63 @@ function noteAnswers(ans) {
     $("tc-note").value = ""; msg.textContent = tcOpen ? "Clocked out. Thank you!" : "Clocked in. Have a great shift!";
     await loadClock();
   };
+
+  /* ---- Clock Station PINs (admin) ---- */
+  var pinSlots = [];
+  function pinWho(id) { return id ? who(id) : ""; }
+  async function loadPins() {
+    var m = $("pin-msg2"); m.style.color = "";
+    var r = await sb.rpc("admin_pin_list");
+    if (r.error) {
+      $("pin-table").innerHTML = ""; $("pin-gen").classList.add("hidden");
+      m.textContent = /schema cache|does not exist|admin_pin_list/i.test(r.error.message || "") ? "The Clock Station is not switched on yet. Run the timeclock-pins.sql script in Supabase." : "Could not load the PIN list.";
+      m.style.color = "var(--bad)"; return;
+    }
+    pinSlots = r.data || []; m.textContent = "";
+    $("pin-gen").classList.toggle("hidden", pinSlots.length >= 10);
+    renderPins();
+  }
+  function renderPins() {
+    var t = $("pin-table"); t.innerHTML = "";
+    if (!pinSlots.length) { $("pin-msg2").textContent = "No PINs yet. Press Create the 10 PINs."; return; }
+    var th = el("thead"), hr = el("tr"); ["PIN #", "Given to", "", "Status"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
+    var tb = el("tbody"), staff = (D.profiles || []).filter(function (p) { return p.role === "staff" || p.role === "admin"; });
+    pinSlots.forEach(function (s) {
+      var tr = el("tr"), sel = el("select"); sel.setAttribute("aria-label", "Person for PIN " + s.slot);
+      var none = el("option", null, "(not given to anyone)"); none.value = ""; add(sel, none);
+      staff.forEach(function (p) { var o = el("option", null, p.full_name || p.email); o.value = p.id; if (p.id === s.user_id) o.selected = true; add(sel, o); });
+      var tdA = el("td"), save = el("button", "sm", "Save"), np = el("button", "alt sm", "New PIN");
+      save.type = np.type = "button"; tdA.style.whiteSpace = "nowrap";
+      save.onclick = async function () {
+        save.disabled = true; var r = await sb.rpc("admin_assign_pin", { p_slot: s.slot, p_user: sel.value || null });
+        if (r.error) { $("pin-msg2").style.color = "var(--bad)"; $("pin-msg2").textContent = r.error.message || "Could not save."; save.disabled = false; return; }
+        $("pin-msg2").style.color = ""; $("pin-msg2").textContent = "Saved."; await loadPins();
+      };
+      np.onclick = async function () {
+        if (!confirm("Make a new PIN for PIN #" + s.slot + "? The old PIN stops working.")) return;
+        var r = await sb.rpc("admin_reset_pin", { p_slot: s.slot });
+        if (r.error) { $("pin-msg2").style.color = "var(--bad)"; $("pin-msg2").textContent = r.error.message || "Could not make a new PIN."; return; }
+        showPins("New PIN" + (s.user_id ? " for " + pinWho(s.user_id) : ""), [{ slot: s.slot, pin: r.data }]); await loadPins();
+      };
+      add(tdA, save, document.createTextNode(" "), np);
+      add(tr, el("td", null, "#" + s.slot), (function () { var td = el("td"); add(td, sel); return td; })(), tdA, el("td", null, s.locked ? "Locked for 10 min (too many wrong tries). Press New PIN to unlock." : (s.user_id ? "In use" : "Free")));
+      add(tb, tr);
+    });
+    add(t, tb);
+  }
+  function showPins(title, rows) {
+    $("pin-dtitle").textContent = title;
+    $("pin-dlist").textContent = rows.map(function (r) { return "PIN #" + r.slot + ":   " + r.pin; }).join("\n");
+    if ($("pin-dlg").showModal) $("pin-dlg").showModal(); else $("pin-dlg").setAttribute("open", "");
+  }
+  $("pin-gen").onclick = async function () {
+    this.disabled = true; var r = await sb.rpc("admin_generate_pins"); this.disabled = false;
+    if (r.error) { $("pin-msg2").style.color = "var(--bad)"; $("pin-msg2").textContent = r.error.message || "Could not create the PINs."; return; }
+    var rows = (r.data || []).slice().sort(function (a, b) { return a.slot - b.slot; });
+    if (rows.length) showPins("Your PINs (shown once)", rows); await loadPins();
+  };
+  $("pin-dclose").onclick = function () { $("pin-dlist").textContent = ""; $("pin-dlg").close(); };
+  $("pin-copy").onclick = function () { try { navigator.clipboard.writeText($("pin-dlist").textContent); this.textContent = "Copied"; } catch (e) { this.textContent = "Select and copy by hand"; } };
 
   /* ---- manager timesheet ---- */
   function tcSetWeek(mon) { $("tc-from").value = mon; $("tc-to").value = addYmd(mon, 6); loadTimesheet(); }
