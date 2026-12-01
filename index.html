@@ -1258,6 +1258,18 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 section.white #paws-n-play-booking .pnb,
 section.white #paws-n-play-waiver .pnp-card { max-width: none; width: 100%; margin: 12px 0 0; padding: 0; }
 
+/* Desktop: every section's content spans the same 1000px block */
+@media (min-width: 1000px) {
+  .section.pink,
+  .subsection { padding-left: max(5%, calc((100% - 1000px) / 2)); padding-right: max(5%, calc((100% - 1000px) / 2)); }
+  .section.pink { justify-content: space-between; }
+  .section.pink img,
+  .section.pink .section-content { margin-left: 0; margin-right: 0; }
+  .subsection .shop-featured { max-width: none; margin-left: 0; margin-right: 0; padding: 0; }
+  .subsection.white .centered-content { text-align: left; }
+  .subsection.white .centered-content p { max-width: none; margin: 0; text-align: left; }
+}
+
 .hover-enlarge { transition: transform 0.3s ease; }
 .hover-enlarge:hover { transform: scale(1.1); }
 
