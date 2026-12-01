@@ -1231,6 +1231,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 .section.white .ptablist { justify-content: flex-start; }
 .section.white .party-steps { max-width: none; margin: 0; }
 .section.white .party-cta { text-align: left; }
+.section.white > .centered-content { max-width: 1000px; margin: 20px auto 0; }
 
 .hover-enlarge { transition: transform 0.3s ease; }
 .hover-enlarge:hover { transform: scale(1.1); }
@@ -1327,6 +1328,11 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
   .button-row .call-button { margin: 0; }
 
   .paw-header { font-size: 1.8rem; flex-wrap: wrap; }
+
+  /* White sections share the pink sections' narrow, centred column */
+  .section.white .full-width-content { max-width: 304px; width: 100%; }
+  .section.white .centered-content p { text-align: justify; font-size: 0.95em; }
+  .section.white > .centered-content { max-width: 304px; }
 
   .grooming-table { font-size: 0.9rem; min-width: 600px; }
   .grooming-table td,
