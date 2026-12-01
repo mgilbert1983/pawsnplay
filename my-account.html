@@ -274,6 +274,7 @@ function joinNames(names) {
     $("signout").classList.remove("hidden");
     $("signed-as").textContent = "Signed in as " + me.email;
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
+    try { await sb.rpc("claim_my_pending_waivers"); } catch (_) {}   // attach any waiver signed before this account existed (ignored if not set up yet)
     await load();
     loadBookings(); loadPurchases();
     setInterval(function () { if (!document.hidden) { loadBookings(); loadPurchases(); } }, 60000);

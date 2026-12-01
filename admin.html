@@ -159,6 +159,11 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
     <section id="p-records" class="panel">
       <h2>Vaccination records to review</h2>
       <div id="vax-pending"></div>
+      <div id="pw-wrap" class="hidden">
+        <h2 style="margin-top:1.5rem">Waivers signed online, no account yet</h2>
+        <p class="muted">These people filled in the waiver on the website before creating an account. Each one attaches itself automatically when they sign up with the same email.</p>
+        <div id="pw-list"></div>
+      </div>
       <h2 style="margin-top:1.5rem">Every dog's status</h2>
       <label class="muted"><input type="checkbox" id="only-problems"> Show only dogs that need attention</label>
       <div class="scroll"><table id="dog-status"></table></div>
@@ -687,6 +692,10 @@ function noteAnswers(ans) {
     if (errs.length) { fail("Could not load some data. Please refresh. (" + errs[0].error.message + ")"); }
     D = { appts: r[0].data || [], treq: r[1].data || [], profiles: r[2].data || [], dogs: r[3].data || [], waivers: r[4].data || [], vax: r[5].data || [], bounds: b };
     if (photosOn) await loadPhotoUrls(); else D.photoUrls = {};
+    try {   // waivers signed before the person had an account (table may not exist until pending-waivers.sql is run)
+      var pw = await sb.from("pending_waivers").select("id,email,signed_name,waiver_version,signed_at,answers").is("claimed_at", null).order("signed_at", { ascending: false });
+      D.pending = pw.error ? [] : (pw.data || []);
+    } catch (_) { D.pending = []; }
     renderToday(); renderCustomers(); renderGallery(); renderRecords(); renderStaff();
     if (weekStartYmd) loadWeek($("wl-date").value || weekStartYmd);
   }
@@ -956,6 +965,16 @@ function noteAnswers(ans) {
       ok.onclick = function () { reviewVax(v.id, "approved", [view, ok, no]); };
       no.onclick = function () { reviewVax(v.id, "rejected", [view, ok, no]); };
       add(btns, view, ok, no); add(row, left, btns); add(c, row); add(pend, c);
+    });
+    var pl = $("pw-list"); pl.innerHTML = "";
+    $("pw-wrap").classList.toggle("hidden", !(D.pending && D.pending.length));
+    (D.pending || []).forEach(function (w) {
+      var a = w.answers || {}, c = el("div", "card"), row = el("div", "row-flex"), left = el("div"), btn = el("button", "act", "View signed waiver");
+      btn.type = "button";
+      btn.onclick = function () { openWaiver(w, { full_name: w.signed_name, email: w.email }, a["Dog Name"]); };
+      add(left, el("strong", null, (a["Dog Name"] || "Dog") + " – " + w.signed_name));
+      add(left, el("div", "muted", w.email + " • signed " + fmtDay(w.signed_at)));
+      add(row, left, btn); add(c, row); add(pl, c);
     });
     var t = $("dog-status"); t.innerHTML = "";
     var head = el("tr"); ["Dog", "Owner", "Waiver", "Rabies", "Kennel cough"].forEach(function (h) { add(head, el("th", null, h)); }); add(t, head);

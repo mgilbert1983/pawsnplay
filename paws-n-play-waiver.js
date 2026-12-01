@@ -294,7 +294,7 @@
     note.appendChild(document.createTextNode("Tip: have a Paws N Play account? "));
     const a = document.createElement("a"); a.href = "account.html"; a.textContent = "Sign in first";
     note.appendChild(a);
-    note.appendChild(document.createTextNode(" and this waiver will also be saved to your account."));
+    note.appendChild(document.createTextNode(" and this waiver will also be saved to your account. No account yet? No problem: your waiver is kept on file under your email and joins your account when you sign up with the same address."));
   })();
 
   form.addEventListener("submit", async (event) => {
@@ -357,7 +357,22 @@
           new Promise((resolve) => setTimeout(() => resolve(false), 8000))
         ]);
       } catch (_) { savedToAccount = false; }
-      status.textContent = "Thank you. Your waiver has been submitted." + (savedToAccount ? " A copy has also been saved to your account." : "") + " If you do not receive confirmation from Paws N Play, please contact the business directly.";
+      // Not signed in (or the account copy failed): file it by email address instead. It attaches itself
+      // to the account as soon as that email signs up and is confirmed. Best effort, never blocks the waiver.
+      let filedByEmail = false;
+      if (!savedToAccount) {
+        try {
+          filedByEmail = await Promise.race([
+            getSupabase().then(async (sb) => {
+              if (!sb) return false;
+              const r = await sb.rpc("submit_pending_waiver", { p_answers: snapshot });
+              return !r.error;
+            }),
+            new Promise((resolve) => setTimeout(() => resolve(false), 8000))
+          ]);
+        } catch (_) { filedByEmail = false; }
+      }
+      status.textContent = "Thank you. Your waiver has been submitted." + (savedToAccount ? " A copy has also been saved to your account." : (filedByEmail ? " It is on file under your email address and will join your Paws N Play account automatically when you sign up with that email." : "")) + " If you do not receive confirmation from Paws N Play, please contact the business directly.";
       form.reset();
       root.querySelector("#pnp-date").value = localToday;
       dogConfirm.dataset.userEdited = "";
