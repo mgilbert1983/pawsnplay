@@ -223,7 +223,7 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
 
     <section id="p-today" class="panel on">
       <h2 id="gym-h">Play gym timers</h2>
-      <p class="muted">Every shop purchase earns 30 free minutes. Tap <b>Start</b> when the dog goes in. At 15 minutes left the customer can ask for more time and it shows up here.</p>
+      <p class="muted">Every shop purchase earns 30 free minutes, good <b>only on the day of the purchase</b>. Unused time is gone at the end of the day. Tap <b>Start</b> when the dog goes in. At 15 minutes left the customer can ask for more time and it shows up here.</p>
       <p class="msg" id="gym-msg" role="status"></p>
       <div id="gym-running" class="gym-grid"></div>
       <h3>Free time waiting to start</h3>
@@ -2009,7 +2009,8 @@ function noteAnswers(ans) {
     run.innerHTML = ""; rdy.innerHTML = ""; clearInterval(gymTick);
     var running = gymRows.filter(function (g) { return g.status === "running"; }).sort(function (a, b) { return Date.parse(a.ends_at) - Date.parse(b.ends_at); });
     var q = ($("gym-q").value || "").toLowerCase().trim();
-    var ready = gymRows.filter(function (g) { return g.status === "ready" && (!q || (gymWho(g) + " " + (g.owner_email || "") + " " + (g.note || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
+    var todayY = ymdIn(new Date(), TZ);
+    var ready = gymRows.filter(function (g) { return g.status === "ready" && ymdIn(new Date(g.created_at), TZ) === todayY && (!q || (gymWho(g) + " " + (g.owner_email || "") + " " + (g.note || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
     var attn = 0;
     if (!running.length) add(run, el("p", "muted", "Nobody is in the play gym right now."));
     running.forEach(function (g) {

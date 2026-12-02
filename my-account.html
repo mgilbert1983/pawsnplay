@@ -588,7 +588,7 @@ function joinNames(names) {
     // do not rebuild a form while someone is choosing minutes
     if (box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
     wrap.classList.remove("hidden"); box.innerHTML = "";
-    var ready = gyms.filter(function (g) { return g.status === "ready"; }), running = gyms.filter(function (g) { return g.status === "running"; });
+    var ready = gyms.filter(function (g) { return g.status === "ready" && ymdIn(new Date(g.created_at), TZ) === ymdIn(new Date(), TZ); }), running = gyms.filter(function (g) { return g.status === "running"; });
     running.forEach(function (g) {
       var c = el("div", "card"), clock = el("div", "clock"), sub = el("div", "muted"), extra = el("div");
       clock.id = "gclock-" + g.id; sub.id = "gsub-" + g.id;
@@ -618,7 +618,7 @@ function joinNames(names) {
     if (ready.length) {
       var rc = el("div", "card");
       add(rc, el("strong", null, ready.length === 1 ? "You have free play time waiting" : "You have " + ready.length + " free play times waiting"));
-      add(rc, el("p", "muted", "Every shop purchase includes " + (ready[0].base_minutes || 30) + " free minutes in the play gym. Show this page to a team member when your dog is ready to go in, and they will start the timer."));
+      add(rc, el("p", "muted", "Every shop purchase includes " + (ready[0].base_minutes || 30) + " free minutes in the play gym, good only on the day you buy. Show this page to a team member when your dog is ready to go in, and they will start the timer."));
       add(box, rc);
     }
     paintGym();
