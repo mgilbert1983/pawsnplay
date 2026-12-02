@@ -124,7 +124,10 @@ body.staff { background: #fff; }
 .tabs::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: var(--pink); }
 body.staff { overflow-x: clip; }
 .tabs button { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; margin: 0 !important; padding: 8px 4px !important; border: 0 !important; border-radius: var(--tile-r) !important; background: transparent !important; color: var(--deep) !important; font-size: .8rem !important; font-weight: 700 !important; line-height: 1.12; white-space: normal !important; text-align: center; transition: background-color .2s, color .2s, transform .15s, box-shadow .2s; }
-.tabs .ti { font-size: 1.35rem; line-height: 1; }
+.tabs .ti { display: block; width: 30px; height: 30px; line-height: 0; color: var(--deep); transition: color .2s, transform .2s; }
+.tabs .ti svg { width: 100%; height: 100%; display: block; }
+.tabs button:hover .ti, .tabs button[aria-selected="true"] .ti { color: inherit; }
+.tabs button:not([aria-selected="true"]):hover .ti { transform: scale(1.12); }
 .tabs button[aria-selected="true"] { background: var(--purple) !important; color: #fff !important; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), 0 6px 14px rgba(123,104,238,.35); }
 .tabs button:not([aria-selected="true"]):hover { background: var(--purple) !important; color: var(--pink) !important; transform: translateY(-2px); }
 @media (max-width: 960px) { .tabs { --tile-r: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .tabs button { min-height: 62px; } .tabs button:last-child:nth-child(odd) { grid-column: auto !important; } }
@@ -210,15 +213,15 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
 
   <div id="app" class="hidden">
     <nav class="tabs" role="tablist" aria-label="Staff area sections">
-      <button type="button" data-tab="today" aria-selected="true"><span class="ti">📅</span><span class="tl">Today</span></button>
-      <button type="button" data-tab="customers" aria-selected="false"><span class="ti">👥</span><span class="tl">Customers &amp; dogs</span></button>
-      <button type="button" data-tab="gallery" aria-selected="false"><span class="ti">🖼️</span><span class="tl">Dog gallery</span></button>
-      <button type="button" data-tab="records" aria-selected="false"><span class="ti">📋</span><span class="tl">Waivers &amp; vaccinations</span></button>
-      <button type="button" data-tab="purchases" aria-selected="false"><span class="ti">🛒</span><span class="tl">Purchases</span></button>
-      <button type="button" data-tab="clock" aria-selected="false"><span class="ti">⏱️</span><span class="tl">Time clock</span></button>
-      <button type="button" data-tab="docs" aria-selected="false"><span class="ti">📁</span><span class="tl">Documents</span></button>
-      <button type="button" data-tab="staff" aria-selected="false" id="tab-staff"><span class="ti">🔑</span><span class="tl">Accounts</span></button>
-      <button type="button" data-tab="help" aria-selected="false"><span class="ti">💡</span><span class="tl">Help</span></button>
+      <button type="button" data-tab="today" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></span><span class="tl">Today</span></button>
+      <button type="button" data-tab="customers" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 20c.4-3.6 3-5.6 6.2-5.6s5.8 2 6.2 5.6"/><path d="M16 5.6a3.1 3.1 0 010 5.8M18.4 14.9c1.7.7 2.7 2.3 2.9 4.6"/></svg></span><span class="tl">Customers &amp; dogs</span></button>
+      <button type="button" data-tab="gallery" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.7" r="1.7"/><path d="M4 17l4.6-4.4 3.4 3.2 3-2.8 5 4.4"/></svg></span><span class="tl">Dog gallery</span></button>
+      <button type="button" data-tab="records" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="3"/><path d="M9 4.5V3.6h6v.9M8.8 13l2.3 2.3 4.2-4.6"/></svg></span><span class="tl">Waivers &amp; vaccinations</span></button>
+      <button type="button" data-tab="purchases" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4h2.7l2.1 11h9.8l2-8H6.3"/><circle cx="9.5" cy="19.2" r="1.5"/><circle cx="17" cy="19.2" r="1.5"/></svg></span><span class="tl">Purchases</span></button>
+      <button type="button" data-tab="clock" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.2"/><path d="M12 9.6v4.2l2.6 1.6M9.5 2.8h5M12 2.8v3.5M18.7 6.2l1.3-1.3"/></svg></span><span class="tl">Time clock</span></button>
+      <button type="button" data-tab="docs" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2.5 2.5 0 012.5-2.5h3.6l2.2 2.4H18a2.5 2.5 0 012.5 2.5v7.6a2.5 2.5 0 01-2.5 2.5H6a2.5 2.5 0 01-2.5-2.5z"/><path d="M3.8 10.5h16.4"/></svg></span><span class="tl">Documents</span></button>
+      <button type="button" data-tab="staff" aria-selected="false" id="tab-staff"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.4 12.4L20 3.8M16.2 7.6l2.4 2.4M18.6 5.2l1.8 1.8"/><circle cx="7" cy="16.4" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="tl">Accounts</span></button>
+      <button type="button" data-tab="help" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 17.6h5.6M10 20.5h4M12 3.2a6 6 0 00-3.6 10.8c.7.6 1.1 1.3 1.1 2.2v.4h5v-.4c0-.9.4-1.6 1.1-2.2A6 6 0 0012 3.2z"/></svg></span><span class="tl">Help</span></button>
     </nav>
 
     <section id="p-today" class="panel on">
