@@ -2170,7 +2170,19 @@ function noteAnswers(ans) {
       renderGym(); return;
     }
     gymOn = true; if (/not switched on|Could not load the play/.test(msg.textContent)) msg.textContent = "";
-    gymRows = r[0].data || []; gymReqs = (r[1] && r[1].data) || []; renderGym();
+    gymRows = r[0].data || []; gymReqs = (r[1] && r[1].data) || [];
+    try {   // look up what was bought, from the matching purchase
+      var pids = [], oids = [];
+      gymRows.forEach(function (g) { if (g.status === "ready") { if (g.purchase_id) pids.push(g.purchase_id); if (g.square_order_id) oids.push(g.square_order_id); } });
+      var found = [];
+      if (pids.length) { var a = await sb.from("purchases").select("id,square_order_id,items,total_cents").in("id", pids); found = found.concat(a.data || []); }
+      if (oids.length) { var b = await sb.from("purchases").select("id,square_order_id,items,total_cents").in("square_order_id", oids); found = found.concat(b.data || []); }
+      gymRows.forEach(function (g) {
+        var m = found.filter(function (x) { return (g.purchase_id && x.id === g.purchase_id) || (g.square_order_id && x.square_order_id === g.square_order_id); })[0];
+        if (m) g.items = m.items || [];
+      });
+    } catch (e) { /* items are a nicety: carry on without */ }
+    renderGym();
   }
   async function gymDo(btn, fn, args) {
     btn.disabled = true; var m = $("gym-msg"); m.style.color = "var(--bad)"; m.textContent = "";
@@ -2223,7 +2235,8 @@ function noteAnswers(ans) {
         var tc = el("td"); tc.setAttribute("data-l", "Customer"); add(tc, el("div", "gwho", gymWho(g)));
         if (g.owner_email && g.owner_name) add(tc, el("div", "muted", g.owner_email));
         var ts = el("td"); ts.setAttribute("data-l", "Sale"); add(ts, typeBadge(saleType(g)));
-        var note = (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim(); if (note && !g.owner_email) add(ts, el("div", "muted", note));
+        var note = (g.items && g.items.length) ? g.items.map(function (i) { return i.qty + " \u00d7 " + i.name + (i.variation ? " (" + i.variation + ")" : ""); }).join(", ") : (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim();
+        if (note && !(g.owner_email && !(g.items && g.items.length))) add(ts, el("div", null, note));
         var td = el("td"); td.setAttribute("data-l", "Dog"); add(td, dog);
         var ta = el("td", "ract"); add(ta, st, no);
         add(tr, tw, tc, ts, td, ta); add(rb, tr);
