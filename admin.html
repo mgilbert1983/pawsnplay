@@ -161,9 +161,26 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <div id="vax-pending"></div>
       <div id="pw-wrap" class="hidden">
         <h2 style="margin-top:1.5rem">Waivers signed online, no account yet</h2>
-        <p class="muted">These people filled in the waiver on the website before creating an account. Each one attaches itself automatically when they sign up with the same email.</p>
+        <p class="muted">These people filled in the waiver on the website before having an account. Press <em>Create profile &amp; attach</em> to make their profile (with their dog and details from the waiver) and file the waiver on it. They get a confirmation email and can set their own password with <em>Forgot your password?</em> on the sign-in page. If they sign up themselves first, it attaches on its own.</p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:.5rem 0">
+          <button type="button" class="act" id="pw-all">Create profiles for everyone waiting</button>
+          <label style="display:inline-flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="pw-auto"> Create profiles automatically while this screen is open</label>
+        </div>
+        <p class="msg" id="pw-msg" role="status"></p>
         <div id="pw-list"></div>
       </div>
+      <details id="vx-add" class="card" style="margin-top:1.5rem">
+        <summary><strong>Add a vaccination record</strong> (emailed, paper or photo copy)</summary>
+        <p class="muted">Use this when a customer emails or hands over a vet record. Check the dog, vaccine and expiry date against the document first. It is saved as approved under your name.</p>
+        <div style="display:grid;gap:10px;max-width:520px">
+          <label>Dog <select id="vx-dog"></select></label>
+          <label>Vaccine <select id="vx-type"><option value="rabies">Rabies</option><option value="bordetella">Kennel cough (Bordetella)</option></select></label>
+          <label>Expiry date <input type="date" id="vx-exp"></label>
+          <label>File (photo or PDF, up to 5 MB) <input type="file" id="vx-file" accept="image/*,application/pdf"></label>
+          <div><button type="button" class="act" id="vx-go">Save record</button></div>
+          <p class="msg" id="vx-msg" role="status"></p>
+        </div>
+      </details>
       <h2 style="margin-top:1.5rem">Every dog's status</h2>
       <label class="muted"><input type="checkbox" id="only-problems"> Show only dogs that need attention</label>
       <div class="scroll"><table id="dog-status"></table></div>
@@ -696,7 +713,13 @@ function noteAnswers(ans) {
       var pw = await sb.from("pending_waivers").select("id,email,signed_name,waiver_version,signed_at,answers").is("claimed_at", null).order("signed_at", { ascending: false });
       D.pending = pw.error ? [] : (pw.data || []);
     } catch (_) { D.pending = []; }
+        try {
+      var st = await sb.from("app_settings").select("key,value").eq("key", "auto_profiles").maybeSingle();
+      D.auto = !!(st.data && st.data.value === "on");
+    } catch (_) { D.auto = false; }
+    $("pw-auto").checked = !!D.auto;
     renderToday(); renderCustomers(); renderGallery(); renderRecords(); renderStaff();
+    if (D.auto && !pwBusy && (D.pending || []).some(function (w) { return !pwTried[w.id]; })) createAllWaiting(true);
     if (weekStartYmd) loadWeek($("wl-date").value || weekStartYmd);
   }
 
@@ -947,6 +970,11 @@ function noteAnswers(ans) {
   /* ---- Waivers & vaccinations ---- */
   function renderRecords() {
     var today = ymdIn(new Date(), TZ), pend = $("vax-pending"); pend.innerHTML = "";
+    var vsel = $("vx-dog"), keep = vsel.value; vsel.innerHTML = "";
+    D.dogs.slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name)); }).forEach(function (d) {
+      var ow = D.profiles.filter(function (p) { return p.id === d.owner_id; })[0] || {}, o = el("option", null, d.name + " (" + (ow.full_name || ow.email || "owner") + ")"); o.value = d.id; add(vsel, o);
+    });
+    if (keep) vsel.value = keep;
     var pending = D.vax.filter(function (v) { return v.status === "pending"; });
     if (!pending.length) add(pend, el("p", "muted", "Nothing waiting for review."));
     pending.forEach(function (v) {
@@ -969,12 +997,13 @@ function noteAnswers(ans) {
     var pl = $("pw-list"); pl.innerHTML = "";
     $("pw-wrap").classList.toggle("hidden", !(D.pending && D.pending.length));
     (D.pending || []).forEach(function (w) {
-      var a = w.answers || {}, c = el("div", "card"), row = el("div", "row-flex"), left = el("div"), btn = el("button", "act", "View signed waiver");
-      btn.type = "button";
+      var a = w.answers || {}, c = el("div", "card"), row = el("div", "row-flex"), left = el("div"), btns = el("div"), btn = el("button", "act", "View signed waiver"), mk = el("button", "act", "Create profile & attach");
+      btn.type = mk.type = "button"; mk.dataset.pw = w.id;
       btn.onclick = function () { openWaiver(w, { full_name: w.signed_name, email: w.email }, a["Dog Name"]); };
+      mk.onclick = async function () { mk.disabled = true; await createProfileFor(w, true); };
       add(left, el("strong", null, (a["Dog Name"] || "Dog") + " – " + w.signed_name));
       add(left, el("div", "muted", w.email + " • signed " + fmtDay(w.signed_at)));
-      add(row, left, btn); add(c, row); add(pl, c);
+      add(btns, btn, mk); add(row, left, btns); add(c, row); add(pl, c);
     });
     var t = $("dog-status"); t.innerHTML = "";
     var head = el("tr"); ["Dog", "Owner", "Waiver", "Rabies", "Kennel cough"].forEach(function (h) { add(head, el("th", null, h)); }); add(t, head);
@@ -999,6 +1028,72 @@ function noteAnswers(ans) {
     if (r.error || !r.data || !r.data.length) { fail("Could not save that review. Please refresh and try again."); btns.forEach(function (b) { b.disabled = false; }); return; }
     await load();
   }
+
+  /* ---- Create a profile from a website waiver (reception) ---- */
+  var pwBusy = false, pwTried = {};
+  function pwMsg(t, bad) { var m = $("pw-msg"); m.style.color = bad ? "var(--bad)" : "var(--ok)"; m.textContent = t; }
+  async function createProfileFor(w, manual) {
+    var a = w.answers || {}, email = String(w.email || "").toLowerCase(), name = a["Owner / Handler Name"] || w.signed_name || "";
+    pwTried[w.id] = true;
+    try {
+      // A separate, temporary connection so this person's own sign-in is never touched.
+      var tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pnp-add-customer" } });
+      var su = await tmp.auth.signUp({ email: email, password: genPassword(), options: { emailRedirectTo: accountUrl(), data: { full_name: name } } });
+      if (su.error) throw su.error;
+      var prof = null;
+      for (var i = 0; i < 8 && !prof; i++) {
+        var q = await sb.from("profiles").select("id,email").eq("email", email).maybeSingle();
+        if (q.data) prof = q.data; else await sleep(600);
+      }
+      if (!prof) throw new Error("The login was created but the profile did not appear yet. Press Refresh and try again.");
+      var r = await sb.rpc("staff_attach_pending", { p_pending: w.id, p_user: prof.id });
+      if (r.error) throw r.error;
+      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.reason) || "Could not attach the waiver.");
+      return true;
+    } catch (e) {
+      var msg = String((e && e.message) || e);
+      if (/rate limit|too many/i.test(msg)) msg = "The email service is limiting sign-ups for a few minutes. Please try again shortly.";
+      if (manual) { pwMsg(w.signed_name + ": " + msg, true); var b = document.querySelector('button[data-pw="' + w.id + '"]'); if (b) b.disabled = false; }
+      return false;
+    } finally { if (manual) { await load(); } }
+  }
+  async function createAllWaiting(auto) {
+    if (pwBusy) return; var list = (D.pending || []).filter(function (w) { return !auto || !pwTried[w.id]; }).slice(0, 5);
+    if (!list.length) { if (!auto) pwMsg("Nobody is waiting.", false); return; }
+    pwBusy = true; var ok = 0, bad = 0;
+    for (var i = 0; i < list.length; i++) { pwMsg("Creating profile " + (i + 1) + " of " + list.length + "\u2026", false); if (await createProfileFor(list[i], false)) ok++; else bad++; }
+    pwBusy = false; await load();
+    pwMsg(ok + " profile" + (ok === 1 ? "" : "s") + " created and waiver" + (ok === 1 ? "" : "s") + " attached." + (bad ? " " + bad + " could not be done. Use the button on each one to see why." : ""), bad > 0);
+  }
+  $("pw-all").onclick = function () { createAllWaiting(false); };
+  $("pw-auto").onchange = async function () {
+    var on = this.checked, r = await sb.rpc("staff_set_setting", { p_key: "auto_profiles", p_value: on ? "on" : "off" });
+    if (r.error) { this.checked = !on; pwMsg("Could not save that setting. Ask Mike to run staff-profiles.sql.", true); return; }
+    D.auto = on; pwMsg(on ? "Automatic mode is on. New website waivers become profiles while this screen is open." : "Automatic mode is off.", false);
+    if (on) createAllWaiting(true);
+  };
+
+  /* ---- Add a vaccination record on a customer's behalf ---- */
+  $("vx-go").onclick = async function () {
+    var m = $("vx-msg"), btn = this; m.style.color = "var(--bad)"; m.textContent = "";
+    var dogId = $("vx-dog").value, dog = D.dogs.filter(function (d) { return d.id === dogId; })[0], exp = $("vx-exp").value, f = $("vx-file").files[0];
+    if (!dog) { m.textContent = "Choose the dog first."; return; }
+    if (!exp) { m.textContent = "Enter the expiry date from the record."; return; }
+    if (!f) { m.textContent = "Attach the photo or PDF of the record."; return; }
+    if (f.size > 5 * 1024 * 1024) { m.textContent = "That file is over 5 MB. Please use a smaller photo or PDF."; return; }
+    if (!/^(image\/|application\/pdf)/.test(f.type)) { m.textContent = "Please use a photo or a PDF."; return; }
+    btn.disabled = true; m.style.color = "var(--ok)"; m.textContent = "Saving\u2026";
+    try {
+      var safe = f.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60), path = dog.owner_id + "/" + Date.now() + "-" + safe;
+      var up = await sb.storage.from("vaccination-records").upload(path, f, { contentType: f.type, upsert: false });
+      if (up.error) throw up.error;
+      var ins = await sb.from("vaccination_records").insert({ dog_id: dog.id, owner_id: dog.owner_id, vaccine: $("vx-type").value, expiry_date: exp, file_path: path, status: "approved", reviewed_by: me.id, reviewed_at: new Date().toISOString() }).select("id");
+      if (ins.error || !ins.data || !ins.data.length) { await sb.storage.from("vaccination-records").remove([path]); throw (ins.error || new Error("not saved")); }
+      m.textContent = "Saved for " + dog.name + ". It shows as approved."; $("vx-file").value = ""; $("vx-exp").value = "";
+      await load();
+    } catch (e) { m.style.color = "var(--bad)"; m.textContent = /policy|permission|denied/i.test(String((e && e.message) || e)) ? "Not allowed yet. Ask Mike to run staff-profiles.sql." : "Could not save that record. Please try again."; }
+    btn.disabled = false;
+  };
 
   /* ---- Staff accounts (admin only) ---- */
   function renderStaff() {
