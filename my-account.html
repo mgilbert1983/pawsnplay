@@ -76,6 +76,7 @@
     <div class="menu">
       <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><span></span><span></span><span></span></button>
       <nav class="menu-panel" id="menuPanel" aria-label="Menu">
+      <div class="menu-profile" id="menuProfile"></div>
       
       <a href="index.html#cafe">Café</a>
       <a href="index.html#shop">Shop</a>
@@ -169,6 +170,7 @@
   <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
   <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
 </footer>
+<script src="pnp-menu.js?v=2"></script>
 
 <script src="pnp-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -299,6 +301,7 @@ function joinNames(names) {
     $("signed-as").textContent = "Signed in as " + me.email;
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
     try { await sb.rpc("claim_my_pending_waivers"); } catch (_) {}   // attach any waiver signed before this account existed (ignored if not set up yet)
+    if (window.pnpMenuProfile) pnpMenuProfile(sb, me, "");
     await load();
     loadBookings(); loadPurchases(); loadGym();
     setInterval(function () { if (!document.hidden) { loadBookings(); loadPurchases(); } }, 60000);
@@ -668,6 +671,5 @@ function joinNames(names) {
   paint();
 })();
 </script>
-<script src="pnp-menu.js?v=1"></script>
 </body>
 </html>

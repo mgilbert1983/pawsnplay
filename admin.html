@@ -174,8 +174,8 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
     <div class="menu">
       <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><span></span><span></span><span></span></button>
       <nav class="menu-panel" id="menuPanel" aria-label="Menu">
-      <div class="menu-who" id="who"></div>
-      <a href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gcal-icon"/></svg> Google Calendar</a>
+      <div class="menu-profile" id="menuProfile"></div>
+      <span id="who" class="hidden"></span>
       <button type="button" class="menu-item" id="refresh">&#8635; Refresh</button>
       <div class="menu-sep"></div>
       <a href="index.html#cafe">Café</a>
@@ -558,6 +558,7 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
   <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
   <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
 </footer>
+<script src="pnp-menu.js?v=2"></script>
 
 <script src="pnp-config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -852,7 +853,7 @@ function noteAnswers(ans) {
     var p = await sb.from("profiles").select("role").eq("id", me.id).maybeSingle();
     role = p.data && p.data.role;
     if (role !== "staff" && role !== "admin") { $("gate").textContent = "This area is for Paws n' Play staff only."; return; }
-    $("who").textContent = me.email + " (" + role + ")";
+    $("who").textContent = me.email + " (" + role + ")"; if (window.pnpMenuProfile) pnpMenuProfile(sb, me, role === "admin" ? "Admin" : "Staff");
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); fitTabs();
     if (role !== "admin") $("tab-staff").classList.add("hidden");
     document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 9 : 8);
@@ -2344,6 +2345,5 @@ function noteAnswers(ans) {
   paint();
 })();
 </script>
-<script src="pnp-menu.js?v=1"></script>
 </body>
 </html>

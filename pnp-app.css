@@ -306,6 +306,16 @@ code.pw { padding: 2px 10px; border: 2px dashed var(--purple); border-radius: 8p
 .menu-panel a, .menu-panel .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; margin: 0; padding: 12px 22px; border: 0; border-radius: 0; background: transparent; color: var(--purple); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; box-shadow: none; transition: background-color .2s, color .2s; }
 .menu-panel a:hover, .menu-panel a:focus-visible, .menu-panel .menu-item:hover:not(:disabled), .menu-panel .menu-item:focus-visible { background: var(--pink); color: var(--deep); outline: none; transform: none; }
 .menu-panel svg { width: 22px; height: 22px; flex: none; }
+.menu-profile { padding: 6px 14px 4px; }
+.mp-top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 6px; }
+.menu-pic.dogpic { flex: none; width: 56px; height: 56px; border-width: 3px; margin: 0; }
+.mp-txt { min-width: 0; }
+.mp-name { font-weight: 800; color: var(--deep); line-height: 1.2; overflow-wrap: anywhere; }
+.mp-mail { font-size: .8rem; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; line-height: 1.25; margin-top: 2px; }
+.mp-role { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 999px; background: var(--pink); color: var(--deep); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.menu-panel .mp-change { padding: 8px 8px; font-size: .85rem; border-radius: 8px; }
+.mp-msg { padding: 0 8px; font-size: .78rem; color: var(--muted); }
+.mp-msg:empty { display: none; }
 .menu-who { padding: 8px 22px 4px; font-size: .82rem; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
 .menu-sep { height: 1px; margin: 6px 0; background: var(--line); }
 @media (max-width: 600px) { .header-right { gap: 8px; } .hdr-link { padding: 9px 11px; } .hdr-link span { display: none; } .menu-panel { position: fixed; top: 84px; right: 12px; left: auto; max-height: calc(100vh - 100px); overflow: auto; } }
