@@ -107,6 +107,12 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pnav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; } .pnav strong { flex: 1 1 180px; text-align: center; }
 .ptot { margin: 6px 0 10px; } .ptot .big { font-size: 1.7rem; font-weight: 800; color: var(--deep); }
 @media (max-width: 520px) { .pgrid { grid-template-columns: 1fr; } .pcard .badge { display: none; } .phead { gap: 12px; } }
+
+.to-list { display: grid; gap: 10px; }
+.to-item { padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; }
+.to-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.to-item .muted { margin: 4px 0 0; overflow-wrap: anywhere; }
+.to-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .to-act input { flex: 1 1 180px; min-width: 0; }
 </style>
 
 </head>
@@ -341,6 +347,26 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
         <details class="card" style="margin-top:16px"><summary><strong>Change log</strong> (every edit, add and delete)</summary>
           <div class="scroll"><table id="tc-audit"></table></div>
         </details>
+      </div>
+
+
+      <h2 style="margin-top:1.8rem" id="to-h">Request time off</h2>
+      <p class="muted">Pick the days you need off and a manager will approve or decline them. Please ask as early as you can.</p>
+      <div class="card" id="to-card">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+          <div><label for="to-from">First day off</label><input type="date" id="to-from"></div>
+          <div><label for="to-to">Last day off</label><input type="date" id="to-to"></div>
+        </div>
+        <label for="to-why" style="margin-top:10px;display:block">Reason (optional)</label>
+        <input id="to-why" maxlength="300" style="width:100%" placeholder="e.g. dentist appointment, family trip">
+        <p class="msg" id="to-msg" role="status"></p>
+        <button type="button" id="to-go">Send request</button>
+      </div>
+      <h3>My requests</h3>
+      <div id="to-mine" class="to-list"></div>
+      <div id="to-admin" class="hidden">
+        <h3>Requests from the team</h3>
+        <div id="to-all" class="to-list"></div>
       </div>
 
       <dialog id="tc-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:480px;width:92%">
@@ -1575,6 +1601,7 @@ function noteAnswers(ans) {
   }
   async function loadClock() {
     if (!me) return;
+    loadTimeOff();
     $("tc-msg").textContent = ""; $("tc-msg").style.color = "";
     var since = new Date(Date.now() - 14 * 86400000).toISOString();
     var r = await Promise.all([
@@ -1620,6 +1647,79 @@ function noteAnswers(ans) {
     if (r.error) { if (!tcSetupMsg(r.error)) { msg.style.color = "var(--bad)"; msg.textContent = r.error.message || "Could not save. Please try again."; btn.disabled = false; } await loadClock(); return; }
     $("tc-note").value = ""; msg.textContent = tcOpen ? "Clocked out. Thank you!" : "Clocked in. Have a great shift!";
     await loadClock();
+  };
+
+  /* ---------- Time off requests ---------- */
+  var toRows = [];
+  function toDays(r) { return Math.round((new Date(r.end_date + "T12:00:00Z") - new Date(r.start_date + "T12:00:00Z")) / 86400000) + 1; }
+  function toRange(r) { return r.start_date === r.end_date ? fmtYmd(r.start_date) : fmtYmd(r.start_date) + " \u2013 " + fmtYmd(r.end_date); }
+  function toBadge(st) { return badge({ pending: "Waiting", approved: "Approved", declined: "Declined", cancelled: "Cancelled" }[st] || st, st === "approved" ? "ok" : st === "pending" ? "warn" : "bad"); }
+  async function loadTimeOff() {
+    if (!me) return;
+    var today = ymdIn(new Date(), TZ); $("to-from").min = $("to-to").min = today;
+    var r = await sb.from("time_off_requests").select("id,user_id,start_date,end_date,reason,status,manager_note,decided_at,created_at").order("start_date", { ascending: false }).limit(200);
+    if (r.error) {
+      toRows = []; $("to-go").disabled = true; $("to-admin").classList.add("hidden");
+      $("to-mine").textContent = /schema cache|does not exist|time_off|42P01|PGRST20/i.test(r.error.message || "") ? "Time off requests are not switched on yet. An admin needs to run the time-off.sql script in Supabase." : "Could not load your requests. Please refresh.";
+      return;
+    }
+    toRows = r.data || []; $("to-go").disabled = false; renderTimeOff();
+  }
+  function toItem(r, mode) {
+    var today = ymdIn(new Date(), TZ), c = el("div", "to-item"), top = el("div", "to-top");
+    var left = el("div"); add(left, el("strong", null, (mode === "all" ? who(r.user_id) + ": " : "") + toRange(r)), el("span", "muted", "  (" + toDays(r) + " day" + (toDays(r) === 1 ? "" : "s") + ")"));
+    add(top, left, toBadge(r.status)); add(c, top);
+    if (r.reason) add(c, el("p", "muted", "Reason: " + r.reason));
+    if (r.manager_note) add(c, el("p", "muted", "Manager note: " + r.manager_note));
+    var act = el("div", "to-act");
+    if (mode === "all" && r.status !== "cancelled") {
+      var note = el("input"); note.placeholder = "Note to " + (who(r.user_id).split(" ")[0] || "them") + " (optional)"; note.maxLength = 200; note.value = r.manager_note || ""; note.setAttribute("aria-label", "Manager note");
+      function decide(st, b) { return async function () {
+        b.disabled = true; var x = await sb.rpc("admin_decide_time_off", { p_id: r.id, p_status: st, p_note: note.value });
+        if (x.error) { fail(x.error.message || "Could not save that decision."); b.disabled = false; return; }
+        await loadTimeOff(); }; }
+      var ap = el("button", "act sm", "Approve"), dc = el("button", "alt sm", "Decline"), un = el("button", "alt sm", "Back to waiting");
+      [ap, dc, un].forEach(function (b) { b.type = "button"; });
+      ap.onclick = decide("approved", ap); dc.onclick = decide("declined", dc); un.onclick = decide("pending", un);
+      if (r.status === "pending") add(act, note, ap, dc); else add(act, note, r.status === "approved" ? dc : ap, un);
+    }
+    if (mode === "mine" && (r.status === "pending" || r.status === "approved") && r.end_date >= today) {
+      var cx = el("button", "alt sm", "Cancel request"); cx.type = "button";
+      cx.onclick = async function () {
+        cx.disabled = true; var x = await sb.rpc("cancel_time_off", { p_id: r.id });
+        if (x.error) { fail(x.error.message || "Could not cancel that."); cx.disabled = false; return; }
+        await loadTimeOff(); };
+      add(act, cx);
+    }
+    if (act.children.length) add(c, act);
+    return c;
+  }
+  function renderTimeOff() {
+    var mine = $("to-mine"); mine.innerHTML = "";
+    var my = toRows.filter(function (r) { return r.user_id === me.id; });
+    if (!my.length) add(mine, el("p", "muted", "You have not asked for any time off yet."));
+    my.forEach(function (r) { add(mine, toItem(r, "mine")); });
+    var isAdmin = role === "admin"; $("to-admin").classList.toggle("hidden", !isAdmin);
+    if (!isAdmin) return;
+    var box = $("to-all"); box.innerHTML = "";
+    var rank = { pending: 0, approved: 1, declined: 2, cancelled: 3 };
+    var all = toRows.slice().sort(function (a, b) { return (rank[a.status] - rank[b.status]) || (a.status === "pending" ? a.start_date.localeCompare(b.start_date) : b.start_date.localeCompare(a.start_date)); });
+    var shown = all.filter(function (r) { return r.status !== "cancelled"; }).slice(0, 40);
+    var waiting = all.filter(function (r) { return r.status === "pending"; }).length;
+    $("to-h").textContent = "Request time off" + (isAdmin && waiting ? " (" + waiting + " waiting for you)" : "");
+    if (!shown.length) add(box, el("p", "muted", "No requests from the team yet."));
+    shown.forEach(function (r) { add(box, toItem(r, "all")); });
+  }
+  $("to-go").onclick = async function () {
+    var m = $("to-msg"), f = $("to-from").value, t = $("to-to").value || f;
+    m.style.color = "var(--bad)";
+    if (!f) { m.textContent = "Please pick the first day off."; return; }
+    this.disabled = true; m.style.color = ""; m.textContent = "Sending\u2026";
+    var r = await sb.rpc("request_time_off", { p_start: f, p_end: t, p_reason: $("to-why").value });
+    this.disabled = false;
+    if (r.error) { m.style.color = "var(--bad)"; m.textContent = r.error.message || "Could not send that. Please try again."; return; }
+    m.textContent = "Request sent. A manager will review it."; $("to-from").value = $("to-to").value = $("to-why").value = "";
+    await loadTimeOff();
   };
 
   /* ---- Clock Station PINs (admin) ---- */
