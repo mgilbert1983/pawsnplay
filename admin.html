@@ -861,7 +861,7 @@ function noteAnswers(ans) {
       try { j = JSON.parse(txt); } catch (e) { throw new Error("The booking system gave an unexpected reply. It probably needs the latest version deployed or its permissions approved again (Apps Script > Deploy > Manage deployments > New version)."); }
       if (!j.ok) throw new Error(j.error || "The booking system refused the request.");
       hiddenAppts[a.id] = true; renderToday();
-      $("appt-msg").textContent = "Cancelled. It has been removed from Google Calendar" + (j.emailed ? " and the customer was emailed." : ".");
+      $("appt-msg").textContent = (j.alreadyGone ? "It was already gone from Google Calendar, so it has been cleared from this list." : "Cancelled. It has been removed from Google Calendar" + (j.emailed ? " and the customer was emailed." : "."));
     } catch (e) {
       btns.forEach(function (b) { b.disabled = false; });
       say("Could not cancel: " + (e && e.message ? e.message : "please try again, or delete it in Google Calendar."), true);
