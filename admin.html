@@ -223,6 +223,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .dr-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .dogrow > summary .chev { margin-left: 0; }
 @media (max-width: 640px) { .dogrow > summary { flex-wrap: wrap; } .dr-tags { order: 5; width: 100%; justify-content: flex-start; margin-left: 0; } .dogrow > summary > div { flex: 1 1 120px; white-space: normal; } }
+.howto { margin: 4px 0 14px; max-width: 46rem; }
+.howto p { margin: 8px 0 4px; } .howto ol, .howto ul { margin: 4px 0 8px; padding-left: 1.3rem; } .howto li { margin: 3px 0; }
 </style>
 
 </head>
@@ -312,6 +314,21 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <p class="msg" id="gym-msg" role="status"></p>
       <div id="gym-running" class="gym-grid"></div>
       <h3>Free time waiting to start</h3>
+      <div class="howto">
+        <p><b>What is this?</b> Every sale (at the counter or on the website) earns the customer <b>30 free minutes in the play gym</b>. Each sale shows up here as a card, so you can see who has free time they haven't used yet.</p>
+        <p><b>What do I do?</b></p>
+        <ol>
+          <li>When the customer's dog goes into the play gym, find their card. Search by name, email, or look for the sale they just made.</li>
+          <li>Type the dog's name if you like (optional), then tap <b>Start 30 min</b>.</li>
+          <li>The card moves up to <b>Play gym timers</b> and the clock starts counting down. When it reaches 0, the time is up.</li>
+        </ol>
+        <p><b>Good to know:</b></p>
+        <ul>
+          <li>Free time is only good <b>on the day of the sale</b>. Anything not used by midnight disappears by itself.</li>
+          <li>Counter sales are listed as "Counter sale" with what they bought. Tap <b>Remove</b> only if the time shouldn't count (a mistake, or a refund).</li>
+          <li>If a card isn't here, use <b>Start a timer now</b> above, or <b>Add free time by hand</b> below.</li>
+        </ul>
+      </div>
       <input id="gym-q" type="search" placeholder="Search name or email" aria-label="Search waiting free time" style="max-width:22rem;width:100%;margin-bottom:8px">
       <div id="gym-ready" class="gym-grid"></div>
       <details class="card" id="gym-add"><summary><b>Add free time by hand</b> (in-store sale, or a gift)</summary>
