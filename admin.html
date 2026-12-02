@@ -1681,7 +1681,7 @@ function noteAnswers(ans) {
     if (!me) return;
     if (Date.now() - gymTidied > 60000) { gymTidied = Date.now(); try { await sb.rpc("play_tidy"); } catch (e) { /* not set up yet: fine */ } }   // closes forgotten sessions, cancels refunded gifts
     var r = await Promise.all([
-      sb.from("play_sessions").select("id,owner_email,owner_name,dog_name,base_minutes,extra_minutes,status,started_at,ends_at,created_at").in("status", ["ready", "running"]).order("created_at", { ascending: false }).limit(200),
+      sb.from("play_sessions").select("id,owner_email,owner_name,dog_name,base_minutes,extra_minutes,status,started_at,ends_at,created_at,note").in("status", ["ready", "running"]).order("created_at", { ascending: false }).limit(200),
       sb.from("play_requests").select("id,session_id,minutes,created_at").eq("status", "pending").order("created_at")
     ]);
     var msg = $("gym-msg");
@@ -1705,7 +1705,7 @@ function noteAnswers(ans) {
     run.innerHTML = ""; rdy.innerHTML = ""; clearInterval(gymTick);
     var running = gymRows.filter(function (g) { return g.status === "running"; }).sort(function (a, b) { return Date.parse(a.ends_at) - Date.parse(b.ends_at); });
     var q = ($("gym-q").value || "").toLowerCase().trim();
-    var ready = gymRows.filter(function (g) { return g.status === "ready" && (!q || (gymWho(g) + " " + (g.owner_email || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
+    var ready = gymRows.filter(function (g) { return g.status === "ready" && (!q || (gymWho(g) + " " + (g.owner_email || "") + " " + (g.note || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
     var attn = 0;
     if (!running.length) add(run, el("p", "muted", "Nobody is in the play gym right now."));
     running.forEach(function (g) {
@@ -1736,7 +1736,7 @@ function noteAnswers(ans) {
       st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
       no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
       var act = el("div", "gact"); add(act, st, no);
-      add(c, el("div", "gwho", gymWho(g)), el("div", "muted", (g.owner_email && g.owner_name ? g.owner_email + " \u2022 " : "") + "earned " + fmtDay(g.created_at)), dog, act); add(rdy, c);
+      add(c, el("div", "gwho", gymWho(g)), el("div", "muted", (g.owner_email && g.owner_name ? g.owner_email + " \u2022 " : "") + (g.note && !g.owner_email ? g.note.replace(/\s*Counter sale:\s*/, "").trim() + " \u2022 " : "") + fmtDay(g.created_at) + " " + fmtTime(g.created_at)), dog, act); add(rdy, c);
     });
     paintGym();
     gymTick = setInterval(paintGym, 1000);
