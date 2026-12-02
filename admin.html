@@ -121,6 +121,8 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 /* ===== Staff Area look: icon-tile menu, white and pink bands, pink buttons that swap on hover ===== */
 body.staff { background: #fff; }
 .tabs { --pad: 8px; --tile-r: 18px; display: grid !important; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 6px; margin-top: 8px !important; padding: 14px 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative; isolation: isolate; }
+.timer-panel { margin-top: 8px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: #fff; }
+.timer-panel select { margin: 6px 0 8px; max-width: 12rem; }
 .tabs::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: var(--pink); }
 body.staff { overflow-x: clip; }
 .tabs button { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; margin: 0 !important; padding: 8px 4px !important; border: 0 !important; border-radius: var(--tile-r) !important; background: transparent !important; color: var(--deep) !important; font-size: .8rem !important; font-weight: 700 !important; line-height: 1.12; white-space: normal !important; text-align: center; transition: background-color .2s, color .2s, transform .15s, box-shadow .2s; }
@@ -1040,6 +1042,25 @@ function noteAnswers(ans) {
     add(panel, yes, keep, status); add(box, go, panel); return box;
   }
 
+  function timerBlock(a) {
+    var box = el("div"), go = el("button", "act", "⏱ Start play timer"), panel = el("div", "timer-panel hidden");
+    go.type = "button"; box.style.marginBottom = "10px";
+    var sel = el("select"); sel.setAttribute("aria-label", "Minutes");
+    [30, 15, 45, 60, 90, 120].forEach(function (m) { var o = el("option", null, m + " min"); o.value = m; add(sel, o); });
+    var yes = el("button", "act", "Start"), no = el("button", "act", "Close"), st = el("p", "msg"); yes.type = no.type = "button"; st.setAttribute("role", "status");
+    add(panel, el("strong", null, "Start a play timer for " + (a.dog_name || "this dog") + (a.owner_name ? " (" + a.owner_name + ")" : "")), el("p", "muted", "It starts counting right away and shows under Play gym timers."), sel, yes, no, st);
+    go.onclick = function () { panel.classList.toggle("hidden"); };
+    no.onclick = function () { panel.classList.add("hidden"); };
+    yes.onclick = async function () {
+      yes.disabled = true; st.style.color = ""; st.textContent = "Starting…";
+      var x = await sb.rpc("staff_start_timer_now", { p_name: a.owner_name || "", p_dog: a.dog_name || "", p_minutes: Number(sel.value) });
+      yes.disabled = false;
+      if (x.error) { st.style.color = "var(--bad)"; st.textContent = /staff_start_timer_now|schema cache|does not exist/i.test(x.error.message || "") ? "Starting by hand is not switched on yet. Run play-gym-manual-timer.sql in Supabase." : (x.error.message || "Could not start that."); return; }
+      st.textContent = "Timer started. See Play gym timers at the top."; yes.classList.add("hidden"); loadGym();
+    };
+    add(box, go, panel); return box;
+  }
+
   function apptCard(a, ov) {
     var d = findDogForAppt(a), dog = d || { name: a.dog_name }, owner = ownerOfAppt(a);
     var c = el("details", "card appt"), sum = el("summary"), body = el("div");
@@ -1059,6 +1080,7 @@ function noteAnswers(ans) {
     }
     if (a.notes) { var nb = el("div", "notebox"); add(nb, el("h4", null, "Notes the customer left with this booking"), el("div", null, a.notes)); add(panel, nb); }
     else if (!notesOn) add(panel, el("p", "muted", "Booking notes are not switched on yet (see 06_booking_notes.sql)."));
+    if (!/groom|walk|party/i.test(a.service || "")) add(panel, timerBlock(a));
     add(panel, cancelBlock(a)); add(c, panel);
     return c;
   }
