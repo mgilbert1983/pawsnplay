@@ -130,6 +130,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
   <a class="logo" href="index.html#top" aria-label="Paws n' Play, back to the website"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
   <nav class="app-nav" aria-label="Staff area">
     <span id="who" class="who"></span>
+    <a class="pill" href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener">📅 Google Calendar</a>
     <button id="refresh" type="button" class="pill">↻ Refresh</button>
     <button id="signout" type="button" class="pill solid">Sign out</button>
   </nav>
@@ -156,7 +157,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <button type="button" data-tab="records" aria-selected="false">📋 Waivers &amp; vaccinations</button>
       <button type="button" data-tab="purchases" aria-selected="false">🛒 Purchases</button>
       <button type="button" data-tab="clock" aria-selected="false">⏱️ Time clock</button>
-      <button type="button" data-tab="staff" aria-selected="false" id="tab-staff">🔑 Staff accounts</button>
+      <button type="button" data-tab="staff" aria-selected="false" id="tab-staff">🔑 Accounts</button>
       <button type="button" data-tab="help" aria-selected="false">💡 Help</button>
     </nav>
 
@@ -284,7 +285,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
     </section>
 
     <section id="p-staff" class="panel">
-      <h2>Staff accounts</h2>
+      <h2>Accounts</h2>
       <h3>Add a team member</h3>
       <form id="add-form" class="card" novalidate>
         <div class="form-grid">
@@ -338,7 +339,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
         <h3 style="margin-top:1.4rem">Clock Station (shared tablet with PINs)</h3>
         <div class="card" id="pin-card">
           <p class="muted" style="margin-top:0">A tablet at the counter where each person taps their name and enters their own 4-digit PIN. There are 10 PINs. Each can be given to one person. PINs are stored scrambled, so you cannot look one up later: if someone forgets theirs, press <em>New PIN</em>.</p>
-          <p class="note">One-time setup: add a person in <em>Staff accounts</em> named "Clock Station" with the role <em>Store display</em> and a password. Open <a href="clock.html" target="_blank" rel="noopener">clock.html</a> on the tablet and sign in with that account.</p>
+          <p class="note">One-time setup: add a person in <em>Accounts</em> named "Clock Station" with the role <em>Store display</em> and a password. Open <a href="clock.html" target="_blank" rel="noopener">clock.html</a> on the tablet and sign in with that account.</p>
           <p class="msg" id="pin-msg2" role="status"></p>
           <button type="button" id="pin-gen" class="hidden">Create the 10 PINs</button>
           <div class="scroll"><table id="pin-table"></table></div>
@@ -431,9 +432,9 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       </div>
       <h3>Common questions</h3>
       <div class="card">
-        <p><strong>How do I add a team member?</strong> Open the <em>Staff accounts</em> tab (admins only), fill in <em>Add a team member</em>, and press <em>Add person</em>. Give them the temporary password shown on screen. They must also click the confirmation link emailed to them once.</p>
-        <p><strong>Someone on the team forgot their password.</strong> In <em>Staff accounts</em>, press <em>Send password reset</em> next to their name.</p>
-        <p><strong>Someone has left the team.</strong> In <em>Staff accounts</em>, change their role to <em>customer</em> and press <em>Save</em>. They lose staff access straight away.</p>
+        <p><strong>How do I add a team member?</strong> Open the <em>Accounts</em> tab (admins only), fill in <em>Add a team member</em>, and press <em>Add person</em>. Give them the temporary password shown on screen. They must also click the confirmation link emailed to them once.</p>
+        <p><strong>Someone on the team forgot their password.</strong> In <em>Accounts</em>, press <em>Send password reset</em> next to their name.</p>
+        <p><strong>Someone has left the team.</strong> In <em>Accounts</em>, change their role to <em>customer</em> and press <em>Save</em>. They lose staff access straight away.</p>
         <p><strong>Where can I see a dog's photo?</strong> In the <em>Dog gallery</em> tab, and next to each dog in <em>Customers &amp; dogs</em> and in today's bookings. Customers add and change their dog's photo from their own account page.</p>
         <p><strong>A customer forgot their password.</strong> Ask them to open the sign-in page and click &ldquo;Forgot your password?&rdquo;.</p>
         <p><strong>A customer says their upload failed.</strong> Files must be a PDF or photo (JPG, PNG, WEBP, HEIC) of 5 MB or less. They can also bring the record to the store.</p>
@@ -445,7 +446,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
         <div class="card">
           <p><strong>Waiver: legal review.</strong> It is recommended that a lawyer licensed in British Columbia reviews the waiver before you rely on it.</p>
           <p><strong>Electronic signature.</strong> Customers sign by typing their full name. Confirm with your legal adviser that this method meets your operational and legal requirements.</p>
-          <p><strong>Backups.</strong> The free database has no automatic backups. Download the CSV from the Staff accounts tab regularly, and keep it somewhere private.</p>
+          <p><strong>Backups.</strong> The free database has no automatic backups. Download the CSV from the Accounts tab regularly, and keep it somewhere private.</p>
           <p><strong>Keep the database awake.</strong> Free Supabase projects pause after about a week of very low activity. The calendar sync that runs every 5 minutes helps prevent this. If you ever receive a &ldquo;project will be paused&rdquo; email, open the Supabase dashboard once.</p>
           <p><strong>Secrets.</strong> The Supabase secret key lives only in the Apps Script project&rsquo;s Script properties. Never put it on GitHub or send it to anyone.</p>
           <p><strong>Practice data.</strong> Fake &ldquo;Training&rdquo; customers can be removed with the 04_remove_training_data.sql script.</p>
