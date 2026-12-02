@@ -125,6 +125,12 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .to-item .muted { margin: 4px 0 0; overflow-wrap: anywhere; }
 .to-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .to-act input { flex: 1 1 180px; min-width: 0; }
 
+.stype { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-top: 3px; }
+.st-online { background: #e3f8ea; color: #1d6b3a; }
+.st-store { background: #ffe0f1; color: var(--deep); }
+.st-hand { background: #eee; color: #555; }
+.rtable td { vertical-align: middle; } .rtable td input { width: 100%; min-width: 150px; box-sizing: border-box; } .rtable .ract { white-space: nowrap; text-align: right; } .rtable .ract button { margin-left: 6px; }
+@media (max-width: 700px) { .rtable thead { display: none; } .rtable tr { display: block; padding: 10px 0; border-bottom: 2px solid #f3d3ea; } .rtable td { display: block; border: 0; padding: 3px 0; } .rtable td[data-l]::before { content: attr(data-l) ": "; color: #777; font-size: .8rem; } .rtable td[data-l="Dog"]::before, .rtable td[data-l="Customer"]::before { display: none; } .rtable .ract { text-align: left; } .rtable .ract button { margin: 4px 6px 0 0; } }
 .gym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .gcard { padding: 14px 16px; background: #fff; border: 2px solid var(--line); border-radius: 18px; min-width: 0; }
 .gcard.warn { border-color: #e0a526; background: #fffaf0; } .gcard.over { border-color: var(--bad); background: #fdf3f1; }
@@ -321,7 +327,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       <input id="gym-q" type="search" placeholder="Search name or email" aria-label="Search waiting free time" style="max-width:22rem;width:100%;margin-bottom:8px">
       <div class="rule" aria-hidden="true"></div>
-      <div id="gym-ready" class="gym-grid"></div>
+      <div id="gym-ready"></div>
       <details class="card" id="gym-add"><summary><b>Add free time by hand</b> (in-store sale, or a gift)</summary>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
           <input id="gym-n" placeholder="Name" maxlength="80" aria-label="Name" style="flex:1 1 160px;min-width:0">
@@ -2007,7 +2013,7 @@ function noteAnswers(ans) {
     rows.forEach(function (p) {
       var tr = el("tr");
       add(tr, el("td", null, new Date(p.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })));
-      var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.source === "counter" ? "In-store sale" : (p.buyer_email || "(no email)"))); add(tr, c);
+      var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.source === "counter" ? "" : (p.buyer_email || "(no email)")), typeBadge(p.source === "counter" ? "store" : "online")); add(tr, c);
       var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", null, i.qty + " × " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
       var tc = el("td"); add(tc, el("div", null, purMoney.format((p.total_cents || 0) / 100)));
       if (p.refunded_cents > 0) { var rl = el("div", "muted", (p.refunded_cents >= p.total_cents ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)); rl.style.color = "var(--bad)"; add(tc, rl); }
@@ -2144,11 +2150,18 @@ function noteAnswers(ans) {
   var gymRows = [], gymReqs = [], gymTick = null, gymOn = true;
   function gymWho(g) { return g.owner_name || g.owner_email || "Guest"; }
   var gymTidied = 0;
+  async function gymSelect(cols) {
+    var x = await sb.from("play_sessions").select(cols).in("status", ["ready", "running"]).order("created_at", { ascending: false }).limit(200);
+    if (x.error && /purchase_id|square_order_id/.test(x.error.message || "")) return gymSelect(cols.replace(",purchase_id,square_order_id", ""));
+    return x;
+  }
+  function saleType(r) { return r.purchase_id ? "online" : (r.square_order_id || /counter sale/i.test(r.note || "") ? "store" : "hand"); }
+  function typeBadge(k) { return el("span", "stype st-" + k, k === "online" ? "Online" : k === "store" ? "In-store" : "Added by hand"); }
   async function loadGym() {
     if (!me) return;
     if (Date.now() - gymTidied > 60000) { gymTidied = Date.now(); try { await sb.rpc("play_tidy"); } catch (e) { /* not set up yet: fine */ } }   // closes forgotten sessions, cancels refunded gifts
     var r = await Promise.all([
-      sb.from("play_sessions").select("id,owner_email,owner_name,dog_name,base_minutes,extra_minutes,status,started_at,ends_at,created_at,note").in("status", ["ready", "running"]).order("created_at", { ascending: false }).limit(200),
+      gymSelect("id,owner_email,owner_name,dog_name,base_minutes,extra_minutes,status,started_at,ends_at,created_at,note,purchase_id,square_order_id"),
       sb.from("play_requests").select("id,session_id,minutes,created_at").eq("status", "pending").order("created_at")
     ]);
     var msg = $("gym-msg");
@@ -2197,15 +2210,27 @@ function noteAnswers(ans) {
       add(act, a15, a30, end); add(c, act); add(run, c);
     });
     if (!ready.length) add(rdy, el("p", "muted", q ? "Nobody matches that." : "No free time waiting."));
-    ready.slice(0, 40).forEach(function (g) {
-      var c = el("div", "gcard"), dog = el("input"), st = el("button", "act sm", "Start " + g.base_minutes + " min"), no = el("button", "alt sm", "Remove");
-      dog.placeholder = "Dog's name (optional)"; dog.maxLength = 60; dog.setAttribute("aria-label", "Dog name"); dog.style.cssText = "width:100%;min-width:0;box-sizing:border-box;margin-top:6px";
-      st.type = no.type = "button";
-      st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
-      no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
-      var act = el("div", "gact"); add(act, st, no);
-      add(c, el("div", "gwho", gymWho(g)), el("div", "muted", (g.owner_email && g.owner_name ? g.owner_email + " \u2022 " : "") + (g.note && !g.owner_email ? g.note.replace(/\s*Counter sale:\s*/, "").trim() + " \u2022 " : "") + fmtDay(g.created_at) + " " + fmtTime(g.created_at)), dog, act); add(rdy, c);
-    });
+    if (ready.length) {
+      var rt = el("table", "rtable"), rh = el("thead"), rhr = el("tr");
+      ["When", "Customer", "Sale", "Dog", ""].forEach(function (x) { add(rhr, el("th", null, x)); }); add(rh, rhr); add(rt, rh);
+      var rb = el("tbody");
+      ready.slice(0, 40).forEach(function (g) {
+        var tr = el("tr"), dog = el("input"), st = el("button", "act sm", "Start " + g.base_minutes + " min"), no = el("button", "alt sm", "Remove");
+        dog.placeholder = "Dog's name (optional)"; dog.maxLength = 60; dog.setAttribute("aria-label", "Dog name");
+        st.type = no.type = "button";
+        st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
+        no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
+        var tw = el("td", null, fmtTime(g.created_at)); tw.setAttribute("data-l", "When");
+        var tc = el("td"); tc.setAttribute("data-l", "Customer"); add(tc, el("div", "gwho", gymWho(g)));
+        if (g.owner_email && g.owner_name) add(tc, el("div", "muted", g.owner_email));
+        var ts = el("td"); ts.setAttribute("data-l", "Sale"); add(ts, typeBadge(saleType(g)));
+        var note = (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim(); if (note && !g.owner_email) add(ts, el("div", "muted", note));
+        var td = el("td"); td.setAttribute("data-l", "Dog"); add(td, dog);
+        var ta = el("td", "ract"); add(ta, st, no);
+        add(tr, tw, tc, ts, td, ta); add(rb, tr);
+      });
+      add(rt, rb); var sc = el("div", "scroll"); add(sc, rt); add(rdy, sc);
+    }
     paintGym();
     gymTick = setInterval(paintGym, 1000);
   }
