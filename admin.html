@@ -2197,7 +2197,7 @@ function noteAnswers(ans) {
     var running = gymRows.filter(function (g) { return g.status === "running"; }).sort(function (a, b) { return Date.parse(a.ends_at) - Date.parse(b.ends_at); });
     var q = ($("gym-q").value || "").toLowerCase().trim();
     var todayY = ymdIn(new Date(), TZ);
-    var ready = gymRows.filter(function (g) { return g.status === "ready" && ymdIn(new Date(g.created_at), TZ) === todayY && (!q || (gymWho(g) + " " + (g.owner_email || "") + " " + (g.note || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
+    var ready = gymRows.filter(function (g) { return g.status === "ready" && (!("purchase_id" in g) || g.purchase_id || g.square_order_id) && ymdIn(new Date(g.created_at), TZ) === todayY && (!q || (gymWho(g) + " " + (g.owner_email || "") + " " + (g.note || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
     var attn = 0;
     if (!running.length) add(run, el("p", "muted", "Nobody is in the play gym right now."));
     running.forEach(function (g) {
