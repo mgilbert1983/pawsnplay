@@ -1522,13 +1522,13 @@ function noteAnswers(ans) {
   }
 
   /* ---- Documents library ---- */
-  var DOC_SEC = [["tutorials", "Tutorials"], ["manuals", "Staff manuals"], ["forms", "Printable forms"], ["signs", "Signs & marketing"], ["other", "Other"]];
+  var DOC_SEC = [["tutorials", "Tutorials & staff manuals"], ["forms", "Printable forms"], ["signs", "Signs & marketing"], ["other", "Other"]];
   var docs = [], docSec = "all", docQueue = [];
   function guessSection(n) {
     n = n.toLowerCase();
     if (/form|waiver|incident|checklist|log\b|release|acknowledg|feedback|booking|refund/.test(n)) return "forms";
     if (/sign|brochure|price|menu|poster|flyer/.test(n)) return "signs";
-    if (/training|manual|register|orders|policy|handbook/.test(n)) return "manuals";
+    if (/training|manual|register|orders|policy|handbook/.test(n)) return "tutorials";
     if (/guide|how|clock|tutorial/.test(n)) return "tutorials";
     return "other";
   }
@@ -1537,7 +1537,7 @@ function noteAnswers(ans) {
   async function loadDocs() {
     var r = await sb.from("documents").select("id,title,section,note,kind,file_path,file_name,cover_path,link_url,sort_order,created_at").order("sort_order").order("title");
     if (r.error) { $("doc-list").textContent = ""; add($("doc-list"), el("p", "muted", "The Documents library is not switched on yet. Ask Mike to run documents.sql.")); return; }
-    docs = r.data || []; await loadCovers(); renderDocs();
+    docs = (r.data || []).map(function (d) { if (d.section === "manuals") d.section = "tutorials"; return d; }); await loadCovers(); renderDocs();
   }
   var coverUrls = {};
   async function loadCovers() {
