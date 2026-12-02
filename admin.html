@@ -161,7 +161,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <div id="vax-pending"></div>
       <div id="pw-wrap" class="hidden">
         <h2 style="margin-top:1.5rem">Waivers signed online, no account yet</h2>
-        <p class="muted">These people filled in the waiver on the website before having an account. Press <em>Create profile &amp; attach</em> to make their profile (with their dog and details from the waiver) and file the waiver on it. They get a confirmation email and can set their own password with <em>Forgot your password?</em> on the sign-in page. If they sign up themselves first, it attaches on its own.</p>
+        <p class="muted">These people filled in the waiver on the website before having an account. Press <em>Create profile &amp; attach</em> to make their profile (with their dog and details from the waiver) and file the waiver on it. They are emailed a link to set their own password. Once invitations are switched on, new waivers do this by themselves and this list stays empty.</p>
         <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:.5rem 0">
           <button type="button" class="act" id="pw-all">Create profiles for everyone waiting</button>
           <label style="display:inline-flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="pw-auto"> Create profiles automatically while this screen is open</label>
@@ -239,7 +239,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
           <div><label for="a-pw">Temporary password</label>
             <div style="display:flex;gap:.4rem"><input id="a-pw" type="text" readonly style="flex:1"><button type="button" class="act" id="a-newpw" style="margin:0">New</button></div></div>
         </div>
-        <p class="muted">The person gets a confirmation email and must click its link once. Then they sign in with the temporary password (they can choose their own any time using &ldquo;Forgot your password?&rdquo; on the sign-in page).</p>
+        <p class="muted">The person gets an invitation email with a <strong>Set my password</strong> button. They choose their own password and sign in with their email. No password is shown or shared. (If invitations are not switched on yet, the older method below is used: a temporary password and a confirmation email.)</p>
         <button class="act" type="submit" id="a-go">Add person</button>
         <p class="msg" id="a-msg" role="status"></p>
         <div id="a-result"></div>
@@ -1036,6 +1036,9 @@ function noteAnswers(ans) {
     var a = w.answers || {}, email = String(w.email || "").toLowerCase(), name = a["Owner / Handler Name"] || w.signed_name || "";
     pwTried[w.id] = true;
     try {
+      var inv = await acctCall({ action: "invite_customer", pendingId: w.id });   // preferred: profile + set-your-password email
+      if (inv) { if (!inv.ok) throw new Error(inv.error || "Could not create the profile."); return true; }
+      // Fallback (invitations not switched on yet): create the login here.
       // A separate, temporary connection so this person's own sign-in is never touched.
       var tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pnp-add-customer" } });
       var su = await tmp.auth.signUp({ email: email, password: genPassword(), options: { emailRedirectTo: accountUrl(), data: { full_name: name } } });
@@ -1120,12 +1123,32 @@ function noteAnswers(ans) {
         if (r.error) { fail("Could not send the reset email. Please try again in a few minutes."); reset.disabled = false; return; }
         reset.textContent = "Email sent";
       };
+      var inviteBtn = el("button", "act", "Send invite"); inviteBtn.type = "button"; inviteBtn.style.marginLeft = ".4rem";
+      if (!p.email || !BOOKING_API) inviteBtn.disabled = true;
+      inviteBtn.onclick = async function () {
+        inviteBtn.disabled = true; inviteBtn.textContent = "Sending\u2026";
+        var j = await acctCall({ action: "resend_invite", email: p.email });
+        if (j && j.ok) { inviteBtn.textContent = "Sent"; return; }
+        fail(j && j.error ? j.error : "Invitations are not switched on yet. Use Send password reset instead."); inviteBtn.textContent = "Send invite"; inviteBtn.disabled = false;
+      };
       var td = function (n) { var x = el("td"); add(x, n); return x; };
-      add(tr, td(el("span", null, p.full_name || "")), td(el("span", null, (p.email || "") + (self ? " (you)" : ""))), td(sel), td(save), td(reset));
+      var tdLast = td(reset); add(tdLast, inviteBtn);
+      add(tr, td(el("span", null, p.full_name || "")), td(el("span", null, (p.email || "") + (self ? " (you)" : ""))), td(sel), td(save), tdLast);
       add(t, tr);
     });
   }
   function accountUrl() { return new URL("account.html", location.href).href; }
+  // Asks the booking web app (Accounts.gs) to create/invite an account. Returns its reply, or null if it is not set up yet.
+  async function acctCall(payload) {
+    if (!BOOKING_API) return null;
+    try {
+      var sess = (await sb.auth.getSession()).data.session; if (!sess) return null;
+      payload.token = sess.access_token;
+      var res = await fetch(BOOKING_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) });
+      var j = JSON.parse(await res.text());
+      return j && j.accounts ? j : null;
+    } catch (e) { return null; }
+  }
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function newTempPassword() { $("a-pw").value = genPassword(); }
   $("a-newpw").onclick = newTempPassword;
@@ -1140,6 +1163,17 @@ function noteAnswers(ans) {
     if (r === "admin" && !confirm("Admins can add people and change roles. Make " + name + " an admin?")) return;
     var go = $("a-go"); go.disabled = true; msg.style.color = "var(--ok)"; msg.textContent = "Adding\u2026";
     try {
+      // Preferred: send an invitation. The person chooses their own password from the link in the email.
+      var inv = await acctCall({ action: "invite_staff", name: name, email: email, role: r });
+      if (inv) {
+        if (!inv.ok) { msg.style.color = "var(--bad)"; msg.textContent = inv.error || "Could not send the invitation."; go.disabled = false; return; }
+        msg.textContent = "Invitation sent.";
+        var ibox = el("div", "okbox");
+        add(ibox, el("strong", null, name + " has been invited as " + r + "."));
+        add(ibox, el("div", null, "An email is on its way to " + email + ". They press Set my password, choose their own password, then sign in with this email. If the link expires, you can press Send invite again in the list below."));
+        add(res, ibox); $("a-name").value = ""; $("a-email").value = ""; await load(); go.disabled = false; return;
+      }
+      // Fallback (invitations not switched on yet): the older temporary-password method.
       // A separate, temporary connection so the admin's own sign-in is never touched.
       var tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pnp-add-person" } });
       var su = await tmp.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: accountUrl(), data: { full_name: name } } });

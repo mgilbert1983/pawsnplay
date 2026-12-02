@@ -212,6 +212,8 @@
   // waiver in their account. This is best-effort. It runs only AFTER the email has been sent successfully,
   // and any problem here is ignored so it can never stop the normal email waiver from working.
   const WAIVER_VERSION = "2026-11-bylaw9150";
+  // The café's booking web app (same address the booking form uses). Creates the profile and emails the set-password link.
+  const ACCOUNTS_API = "https://script.google.com/macros/s/AKfycbxiA1QCnQxvCxcX52oUKwqWyR7QCeuqzTxVgOubOClVQloZcRQr9dTSVxuNjQjkQ-r1/exec";
   const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js";
   let sbPromise = null;
   function loadScript(src) {
@@ -359,20 +361,35 @@
       } catch (_) { savedToAccount = false; }
       // Not signed in (or the account copy failed): file it by email address instead. It attaches itself
       // to the account as soon as that email signs up and is confirmed. Best effort, never blocks the waiver.
-      let filedByEmail = false;
+      let filedByEmail = false, accountNote = "";
       if (!savedToAccount) {
+        // 1. Best: the café's booking web app creates the profile from the waiver and emails a "set your password" link.
         try {
-          filedByEmail = await Promise.race([
-            getSupabase().then(async (sb) => {
-              if (!sb) return false;
-              const r = await sb.rpc("submit_pending_waiver", { p_answers: snapshot });
-              return !r.error;
-            }),
-            new Promise((resolve) => setTimeout(() => resolve(false), 8000))
+          const res = await Promise.race([
+            fetch(ACCOUNTS_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "customer_waiver", answers: snapshot }) }).then((r) => r.json()),
+            new Promise((resolve) => setTimeout(() => resolve(null), 20000))
           ]);
+          if (res && res.accounts && res.ok) {
+            filedByEmail = true;
+            accountNote = res.emailed ? " We have created your Paws N Play account from this waiver and emailed you a link to set your own password. Please check your inbox (and spam)."
+              : res.attached ? " It has been added to your Paws N Play account." : "";
+          }
         } catch (_) { filedByEmail = false; }
+        // 2. Fallback: file it by email address in the database. It joins the account when that email signs up.
+        if (!filedByEmail) {
+          try {
+            filedByEmail = await Promise.race([
+              getSupabase().then(async (sb) => {
+                if (!sb) return false;
+                const r = await sb.rpc("submit_pending_waiver", { p_answers: snapshot });
+                return !r.error;
+              }),
+              new Promise((resolve) => setTimeout(() => resolve(false), 8000))
+            ]);
+          } catch (_) { filedByEmail = false; }
+        }
       }
-      status.textContent = "Thank you. Your waiver has been submitted." + (savedToAccount ? " A copy has also been saved to your account." : (filedByEmail ? " It is on file under your email address and will join your Paws N Play account automatically when you sign up with that email." : "")) + " If you do not receive confirmation from Paws N Play, please contact the business directly.";
+      status.textContent = "Thank you. Your waiver has been submitted." + (savedToAccount ? " A copy has also been saved to your account." : (accountNote || (filedByEmail ? " It is on file under your email address and will join your Paws N Play account automatically when you sign up with that email." : ""))) + " If you do not receive confirmation from Paws N Play, please contact the business directly.";
       form.reset();
       root.querySelector("#pnp-date").value = localToday;
       dogConfirm.dataset.userEdited = "";
