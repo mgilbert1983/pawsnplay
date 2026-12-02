@@ -19,9 +19,18 @@
     display: "'League Spartan', system-ui, sans-serif", body: "'Josefin Sans', system-ui, sans-serif",
     logo: "paws-dog-email.png", site: "pawsnplay.ca"
   };
+  /* brand graphics that can be placed on the picture (files in the repo root) */
+  var GRAPHICS = [
+    { id: "badge", label: "Logo badge (pawsnplay.ca)", src: "paws-dog-email.png", on: true, badge: true },
+    { id: "poodle", label: "Orange poodle", src: "paws-dog-email.png" },
+    { id: "blue", label: "Blue dog", src: "BLUE_DOG.png" },
+    { id: "red", label: "Red dog", src: "RED_DOG.png" },
+    { id: "green", label: "Green dogs", src: "GREEN_DOGS.png" }
+  ];
+  var MAX_DOGS = 2, MAX_REFS = 3;
   var SIZES = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920] };
 
-  var sb = null, cur = null, rejected = [], busy = false, logoImg = null;
+  var sb = null, cur = null, rejected = [], busy = false, logoImg = null, refs = [], gImgs = {};
   function client() { if (!sb && window.supabase && cfg.SUPABASE_URL) sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY); return sb; }
   function say(t, bad) { var m = $("so-msg"); m.textContent = t || ""; m.style.color = bad ? "var(--bad)" : ""; }
   function setBusy(b) { busy = b; ["so-go", "so-yes", "so-no"].forEach(function (id) { $(id).disabled = b; }); }
@@ -89,8 +98,20 @@
     head.lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += lh; });
     if (sub) { y += 18; ctx.fillStyle = BRAND.sun; ctx.font = "700 " + sub.size + "px " + BRAND.body; sub.lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += sh; }); }
 
+    // chosen dog graphics, bottom corners (drawn before the badge so the badge sits on top)
+    var bottom = fmt === "story" ? 200 : 48;
+    var dogs = GRAPHICS.filter(function (g) { return !g.badge && g.on && gImgs[g.id]; });
+    dogs.forEach(function (g, i) {
+      var im = gImgs[g.id], h = Math.round(H * (fmt === "story" ? 0.2 : 0.26)), w = im.width * h / im.height;
+      if (w > W * 0.38) { w = W * 0.38; h = im.height * w / im.width; }
+      var x = i === 0 ? 24 : W - w - 24;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+      ctx.drawImage(im, x, H - bottom - h + 30, w, h); ctx.restore();
+    });
+    var badge = GRAPHICS[0];
+    if (!badge.on) return;
     // logo badge, bottom centre
-    var bH = 112, bottom = fmt === "story" ? 200 : 48;
+    var bH = 112;
     ctx.font = "800 46px " + BRAND.display;
     var tw = ctx.measureText(BRAND.site).width, bW = 24 + 88 + 18 + tw + 34, bx = (W - bW) / 2, by = H - bottom - bH;
     ctx.fillStyle = BRAND.white; roundRect(ctx, bx, by, bW, bH, bH / 2); ctx.fill();
@@ -110,9 +131,11 @@
     setBusy(true); $("so-review").classList.add("hidden");
     say(rejected.length ? "Scrapped. Making a different version… (about 30 seconds)" : "Making your post… (about 30 seconds)");
     try {
-      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected });
+      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected,
+        refs: refs.map(function (r) { return { mime: r.mime, data: r.data }; }), refMode: $("so-refmode").value });
       await fontsReady();
       if (!logoImg) { try { logoImg = await loadImage(BRAND.logo); } catch (e) { logoImg = null; } }
+      await loadGraphics();
       var bg = await loadImage("data:" + (j.imageMime || "image/png") + ";base64," + j.imageBase64);
       cur = { bg: bg, headline: j.headline, subline: j.subline, scene: j.scene };
       $("so-head").value = j.headline || ""; $("so-sub").value = j.subline || "";
@@ -139,7 +162,7 @@
         instagram: $("so-ig").checked, facebook: $("so-fb").checked
       });
       $("so-review").classList.add("hidden"); cur = null; rejected = [];
-      $("so-topic").value = ""; $("so-notes").value = ""; $("so-when").value = "";
+      $("so-topic").value = ""; $("so-notes").value = ""; $("so-when").value = ""; refs = []; renderThumbs();
       $("so-msg").style.color = ""; $("so-msg").textContent = "";
       var a = document.createElement("a"); a.href = j.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "see it in GitHub";
       $("so-msg").append("Saved! It will go out " + (when ? "at the time you picked" : "within a few minutes") + " (", a, ").");
@@ -153,6 +176,61 @@
     cur = null;
     generate();
   }
+
+  /* ----- reference pictures: shrunk in the browser to 1024px JPEG before sending ----- */
+  function shrink(file) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var d = c.toDataURL("image/jpeg", 0.85); ok({ mime: "image/jpeg", data: d.split(",")[1], url: d, name: file.name });
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); bad(new Error(file.name + " could not be opened. Try a JPG or PNG.")); };
+      im.src = url;
+    });
+  }
+  function renderThumbs() {
+    var box = $("so-thumbs"); box.textContent = "";
+    refs.forEach(function (r, i) {
+      var f = document.createElement("div"); f.style.cssText = "position:relative;width:72px;height:72px";
+      var im = document.createElement("img"); im.src = r.url; im.alt = r.name; im.style.cssText = "width:72px;height:72px;object-fit:cover;border-radius:10px";
+      var x = document.createElement("button"); x.type = "button"; x.className = "link"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove " + r.name);
+      x.style.cssText = "position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--deep);border:2px solid var(--purple);padding:0;line-height:18px;font-weight:700";
+      x.onclick = function () { refs.splice(i, 1); renderThumbs(); };
+      f.append(im, x); box.append(f);
+    });
+    $("so-refmode-row").classList.toggle("hidden", !refs.length);
+  }
+  $("so-files").addEventListener("change", async function () {
+    var files = Array.prototype.slice.call(this.files || []); this.value = "";
+    for (var i = 0; i < files.length; i++) {
+      if (refs.length >= MAX_REFS) { say("Up to " + MAX_REFS + " reference pictures.", true); break; }
+      try { refs.push(await shrink(files[i])); } catch (e) { say(e.message, true); }
+    }
+    renderThumbs();
+  });
+
+  /* ----- brand graphics picker ----- */
+  async function loadGraphics() {
+    await Promise.all(GRAPHICS.map(async function (g) { if (!gImgs[g.id]) { try { gImgs[g.id] = await loadImage(g.src); } catch (e) { /* skip */ } } }));
+  }
+  function renderGraphics() {
+    var box = $("so-glist"); box.textContent = "";
+    GRAPHICS.forEach(function (g) {
+      var l = document.createElement("label"); l.style.cssText = "display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 10px";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!g.on;
+      var im = document.createElement("img"); im.src = g.src; im.alt = ""; im.style.cssText = "width:34px;height:34px;object-fit:contain";
+      cb.onchange = function () {
+        if (cb.checked && !g.badge && GRAPHICS.filter(function (x) { return !x.badge && x.on; }).length >= MAX_DOGS) { cb.checked = false; say("Pick up to " + MAX_DOGS + " dogs.", true); return; }
+        g.on = cb.checked; say(""); draw();
+      };
+      l.append(cb, im, document.createTextNode(g.label)); box.append(l);
+    });
+  }
+  renderGraphics();
 
   $("so-go").onclick = function () { rejected = []; generate(); };
   $("so-yes").onclick = approve;

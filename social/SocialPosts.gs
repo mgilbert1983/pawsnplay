@@ -72,8 +72,9 @@ function generate_(b) {
   var topic = clip_(b.topic, 400), notes = clip_(b.notes, 400);
   if (!topic) throw new Error("Type a topic first.");
   var avoid = (b.avoid || []).slice(-6).map(function (x) { return clip_(x, 200); });
-  var copy = writeCopy_(topic, notes, avoid);
-  var art = makeArt_(copy.scene, b.format || "portrait");
+  var refs = cleanRefs_(b.refs), mode = b.refMode === "keep" ? "keep" : "inspire";
+  var copy = writeCopy_(topic, notes, avoid, refs);
+  var art = makeArt_(copy.scene, b.format || "portrait", refs, mode);
   return {
     ok: true,
     headline: copy.headline, subline: copy.subline,
@@ -82,7 +83,7 @@ function generate_(b) {
   };
 }
 
-function writeCopy_(topic, notes, avoid) {
+function writeCopy_(topic, notes, avoid, refs) {
   var prompt = [
     "You write social media posts for " + BRAND.name + ", a business in " + BRAND.city + " offering: " + BRAND.services + ".",
     "Address: " + BRAND.address + ". Website: " + BRAND.website + ".",
@@ -101,10 +102,13 @@ function writeCopy_(topic, notes, avoid) {
     "- Hashtags: 4 to 6, include #PawsNPlay and #VancouverDogs.",
     "- Scene: one paragraph describing artwork for the post. It must contain NO text, letters, numbers, signs or logos.",
     "",
+    refs.length ? "The owner attached " + refs.length + " reference picture(s). Look at them and make the caption and scene fit what they show (for example the real dog, room or product)." : "",
     "Reply as JSON: {\"headline\":\"\",\"subline\":\"\",\"caption\":\"\",\"hashtags\":[\"\"],\"scene\":\"\"}"
   ].filter(String).join("\n");
+  var parts = [{ text: prompt }];
+  refs.forEach(function (r) { parts.push({ inlineData: r }); });
   var res = gemini_(prop_("GEMINI_TEXT_MODEL") || "gemini-flash-latest", {
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [{ role: "user", parts: parts }],
     generationConfig: { temperature: 1.1, responseMimeType: "application/json" }
   });
   var text = partsOf_(res).filter(function (p) { return p.text; }).map(function (p) { return p.text; }).join("");
@@ -117,17 +121,24 @@ function writeCopy_(topic, notes, avoid) {
   };
 }
 
-function makeArt_(scene, format) {
+function makeArt_(scene, format, refs, mode) {
+  refs = refs || [];
   var ratio = { square: "1:1", portrait: "4:5", story: "9:16" }[format] || "4:5";
+  var how = !refs.length
+    ? "The attached pictures are the brand's own dog illustrations: use them as a guide for the brand's look and colours, while taking creative liberties with the scene."
+    : mode === "keep"
+      ? "The FIRST attached picture is the owner's real photo. Keep its main subject (the dog, person, room or product) recognisable and true to life: do not change breeds, faces, markings or products. Improve and restyle the lighting, background and mood to fit the brand palette. Any further attached pictures are extra references."
+      : "The first " + refs.length + " attached picture(s) are the owner's references. Use what they show (subjects, setting, products) as inspiration for new artwork, taking creative liberties. If a real dog is shown, keep its breed and colouring.";
   var parts = [{ text: [
     "Create advertising artwork for a playful dog café brand.",
     "Scene: " + scene,
     "Colour palette to lean on: " + BRAND.colours + ".",
-    "Style: bright, friendly, clean, high quality. The attached pictures are the brand's own dog illustrations: use them as a guide for the brand's look and colours, while taking creative liberties with the scene.",
+    "Style: bright, friendly, clean, high quality. " + how,
     "Composition: aspect ratio " + ratio + ". Keep the top fifth and the bottom sixth calm and uncluttered, because a headline and a logo will be placed there later.",
     "IMPORTANT: absolutely no text, letters, numbers, words, watermarks, signs or logos anywhere in the image."
   ].join("\n") }];
-  styleRefs_().forEach(function (r) { parts.push({ inlineData: r }); });
+  refs.forEach(function (r) { parts.push({ inlineData: r }); });
+  if (!refs.length) styleRefs_().forEach(function (r) { parts.push({ inlineData: r }); });
   var res = gemini_(prop_("GEMINI_IMAGE_MODEL") || "gemini-3.1-flash-image", {
     contents: [{ role: "user", parts: parts }],
     generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } }
@@ -135,6 +146,13 @@ function makeArt_(scene, format) {
   var img = partsOf_(res).filter(function (p) { return p.inlineData && p.inlineData.data; })[0];
   if (!img) throw new Error("Gemini did not return a picture this time. Press Generate again.");
   return { data: img.inlineData.data, mime: img.inlineData.mimeType || "image/png" };
+}
+
+/* owner's uploaded reference pictures: max 3, JPEG/PNG/WEBP, about 1.5 MB each */
+function cleanRefs_(list) {
+  return (Array.isArray(list) ? list : []).slice(0, 3).filter(function (r) {
+    return r && /^image\/(jpeg|png|webp)$/.test(r.mime) && typeof r.data === "string" && r.data.length < 2e6 && /^[A-Za-z0-9+\/=]+$/.test(r.data);
+  }).map(function (r) { return { mimeType: r.mime, data: r.data }; });
 }
 
 /* one or two of the brand's dog drawings, picked at random, as a style guide */

@@ -613,6 +613,16 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <textarea id="so-topic" rows="2" maxlength="400" placeholder="e.g. Holiday grooming appointments are open" style="width:100%;margin:6px 0 10px"></textarea>
         <label for="so-notes"><strong>Anything to include or change?</strong> <span class="muted">(optional: prices, dates, mood)</span></label>
         <input id="so-notes" maxlength="400" placeholder="e.g. cozy winter feel, mention walk-ins welcome" style="width:100%;margin:6px 0 10px">
+        <label for="so-files"><strong>Reference pictures</strong> <span class="muted">(optional, up to 3: your dog, the café, a product)</span></label>
+        <input id="so-files" type="file" accept="image/*" multiple style="display:block;margin:6px 0 8px">
+        <div id="so-thumbs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+        <div id="so-refmode-row" class="hidden" style="margin-bottom:10px">
+          <label for="so-refmode"><strong>How should Gemini use them?</strong></label>
+          <select id="so-refmode" style="display:block;margin-top:6px">
+            <option value="inspire">As inspiration for new artwork</option>
+            <option value="keep">Keep my photo, just style it up</option>
+          </select>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <select id="so-format" aria-label="Picture shape">
             <option value="portrait">Feed post, tall (4:5)</option>
@@ -631,6 +641,10 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <input id="so-sub" maxlength="90" style="width:100%;margin:6px 0 10px">
         <label for="so-cap"><strong>Caption</strong></label>
         <textarea id="so-cap" rows="6" maxlength="2200" style="width:100%;margin:6px 0 10px"></textarea>
+        <fieldset id="so-graphics" style="border:0;padding:0;margin:0 0 12px">
+          <legend><strong>Brand graphics on the picture</strong> <span class="muted">(logo badge plus up to 2 dogs)</span></legend>
+          <div id="so-glist" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"></div>
+        </fieldset>
         <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px">
           <label><input type="checkbox" id="so-ig" checked> Instagram</label>
           <label><input type="checkbox" id="so-fb" checked> Facebook</label>
@@ -2597,7 +2611,7 @@ function noteAnswers(ans) {
   start();
 })();
 </script>
-<script src="pnp-social.js?v=1"></script>
+<script src="pnp-social.js?v=2"></script>
 <script>
 /* Banner picture glides at its own speed while you scroll (same idea as the photo banners on the home page) */
 (function () {

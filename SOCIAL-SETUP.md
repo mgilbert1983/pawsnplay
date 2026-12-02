@@ -2,9 +2,9 @@
 
 The **Social posts** tab in the Staff Area (admins only) makes Instagram and Facebook posts:
 
-1. An admin types a topic and presses **Generate**.
+1. An admin types a topic and presses **Generate**. They can attach up to 3 reference pictures, used either as inspiration or kept as the real photo and styled up.
 2. Gemini writes the headline and caption and paints the artwork (no text in the picture).
-3. The page adds the real logo, the brand colours (`#5b47cf`, `#7b68ee`, `#ffd23f`, `#fad4fc`) and the brand fonts (League Spartan, Josefin Sans).
+3. The page adds the real logo badge and up to 2 of the brand dog drawings (picked with checkboxes), the brand colours (`#5b47cf`, `#7b68ee`, `#ffd23f`, `#fad4fc`) and the brand fonts (League Spartan, Josefin Sans).
 4. **Yes** saves `image.jpg` and `post.json` into `posts/<date-time-topic>/` in this repository. **No** scraps it and makes a different version.
 5. The GitHub Action **Publish social posts** sends it to Instagram and the Facebook Page, then writes `published.json` next to it.
 
@@ -85,4 +85,4 @@ Optional variable (Variables tab): `META_GRAPH_VERSION`, for example `v23.0`.
 - **Failures:** if neither platform accepted a post, it is retried on the next hourly run. GitHub emails you when a run fails.
 - **Undo:** to stop a scheduled post, delete its folder in `posts/` before its time. To remove one that is already live, delete it in Instagram or Facebook.
 - **Cost:** each Generate (and each No) is one Gemini text call plus one image call.
-- **Brand look:** colours, fonts and the logo are set at the top of `pnp-social.js`. The facts Gemini may use (address, services, voice) are at the top of `social/SocialPosts.gs`. Gemini is told never to claim "first", "only" or "licensed", and never to invent prices, dates or hours.
+- **Brand look:** colours, fonts, the logo and the list of brand graphics (`GRAPHICS`) are set at the top of `pnp-social.js`. To add a new graphic, upload a PNG with a transparent background to the repo and add a line to that list. The facts Gemini may use (address, services, voice) are at the top of `social/SocialPosts.gs`. Gemini is told never to claim "first", "only" or "licensed", and never to invent prices, dates or hours.
