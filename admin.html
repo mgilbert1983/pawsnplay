@@ -182,6 +182,22 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 .tabs button[aria-selected="true"], .tabs button:hover { box-shadow: none !important; }
 body.staff .dogpic { box-shadow: none !important; }
 body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
+
+/* customer cards: name and waiver on one line, dogs as compact rows */
+.custcard { padding: 16px 18px !important; margin: 0 0 12px; }
+.cc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 14px; flex-wrap: wrap; }
+.cc-info { min-width: 0; } .cc-info .muted { margin-top: 2px; overflow-wrap: anywhere; }
+.cc-name { font-size: 1.1rem; }
+.cc-dogs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.dogrow { border-radius: 16px; background: #fff; }
+.dogrow > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
+.dogrow > summary::-webkit-details-marker { display: none; }
+.dogrow > summary .dogpic { width: 44px; height: 44px; border-width: 2px; margin: 0; flex: none; }
+.dogrow > summary > div { flex: 1 1 0; min-width: 0; }
+.dogrow > summary .chev { margin-left: auto; color: var(--deep); transition: transform .2s; }
+.dogrow[open] > summary .chev { transform: rotate(180deg); }
+.dogrow > .appt-body { padding: 4px 16px 16px; }
+body.staff .band.pink .dogrow { background: #fdf1fe; }
 </style>
 
 </head>
@@ -1017,11 +1033,11 @@ function noteAnswers(ans) {
     return row;
   }
   // everything staff want to know about a dog, in one block
-  function dogInfo(d, owner) {
+  function dogInfo(d, owner, compact) {
     var wrap = el("div"), today = ymdIn(new Date(), TZ);
-    add(wrap, kv([["Dog", d.name + (d.breed ? " (" + d.breed + ")" : "")], ["Licence tag", d.licence_tag || "not given"],
-      ["Vet", d.vet_name ? d.vet_name + (d.vet_phone ? " " + d.vet_phone : "") : "not given"]]));
-    if (owner) add(wrap, kv([["Owner", owner.full_name || "(no name yet)"], ["Email", owner.email], ["Phone", owner.phone],
+    add(wrap, kv((compact ? [] : [["Dog", d.name + (d.breed ? " (" + d.breed + ")" : "")]]).concat([["Licence tag", d.licence_tag || "not given"],
+      ["Vet", d.vet_name ? d.vet_name + (d.vet_phone ? " " + d.vet_phone : "") : "not given"]])));
+    if (owner && !compact) add(wrap, kv([["Owner", owner.full_name || "(no name yet)"], ["Email", owner.email], ["Phone", owner.phone],
       ["Emergency", [owner.emergency_name, owner.emergency_phone].filter(Boolean).join(" ")]]));
     var vb = el("div");
     ["rabies", "bordetella"].forEach(function (v) {
@@ -1158,10 +1174,10 @@ function noteAnswers(ans) {
 
   /* ---- Customers & dogs ---- */
   function dogLine(d, owner) {
-    var line = el("details", "card appt"), sum = el("summary"), body = el("div");
+    var line = el("details", "dogrow"), sum = el("summary"), body = el("div");
     add(body, el("strong", null, d.name), el("span", "muted", d.breed ? "  " + d.breed : ""));
     add(sum, dogAvatar(d, true), body, el("span", "chev", "▾")); add(line, sum);
-    add(line, add(el("div", "appt-body"), dogInfo(d, owner)));
+    add(line, add(el("div", "appt-body"), dogInfo(d, owner, true)));
     return line;
   }
   function renderCustomers() {
@@ -1173,13 +1189,15 @@ function noteAnswers(ans) {
       var hay = [p.full_name, p.email, p.phone].concat(dogs.map(function (d) { return d.name; })).join(" ").toLowerCase();
       if (q && hay.indexOf(q) < 0) return;
       shown++;
-      var c = el("div", "card");
-      add(c, el("strong", null, p.full_name || "(no name yet)"), el("div", "muted", [p.email, p.phone].filter(Boolean).join(" • ")));
-      if (p.emergency_name || p.emergency_phone) add(c, el("div", "muted", "Emergency: " + [p.emergency_name, p.emergency_phone].filter(Boolean).join(" ")));
+      var c = el("div", "card custcard"), head = el("div", "cc-head"), info = el("div", "cc-info");
       var w = D.waivers.filter(function (x) { return x.owner_id === p.id; })[0];
-      add(c, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad"));
-      dogs.forEach(function (d) { add(c, dogLine(d, p)); });
-      if (!dogs.length) add(c, el("div", "muted", "No dogs added yet."));
+      add(info, el("strong", "cc-name", p.full_name || "(no name yet)"), el("div", "muted", [p.email, p.phone].filter(Boolean).join(" • ")));
+      if (p.emergency_name || p.emergency_phone) add(info, el("div", "muted", "Emergency: " + [p.emergency_name, p.emergency_phone].filter(Boolean).join(" ")));
+      add(head, info, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad")); add(c, head);
+      var dl = el("div", "cc-dogs");
+      dogs.forEach(function (d) { add(dl, dogLine(d, p)); });
+      if (!dogs.length) add(dl, el("div", "muted", "No dogs added yet."));
+      add(c, dl);
       add(list, c);
     });
     if (!shown) add(list, el("p", "muted", people.length ? "No matches." : "No customer accounts yet."));
