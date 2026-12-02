@@ -185,7 +185,9 @@ body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 
 /* customer cards: name and waiver on one line, dogs as compact rows */
 .custcard { padding: 16px 18px !important; margin: 0 0 12px; }
-.cc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 14px; flex-wrap: wrap; }
+.cc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.custcard { display: flex; flex-direction: column; }
+.cc-dogs { margin-top: auto !important; padding-top: 12px; }
 .cc-info { min-width: 0; } .cc-info .muted { margin-top: 2px; overflow-wrap: anywhere; }
 .cc-name { font-size: 1.1rem; }
 .cc-dogs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -200,7 +202,7 @@ body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 body.staff .band.pink .dogrow { background: #fdf1fe; }
 #p-customers h2 { margin-bottom: 14px !important; }
 #q { margin-bottom: 18px; }
-#cust-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; align-items: start; }
+#cust-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; align-items: stretch; }
 #cust-list .custcard { margin: 0; }
 .cc-head .badge { flex: none; margin-top: 2px; }
 .cc-name { display: block; color: var(--deep); }
