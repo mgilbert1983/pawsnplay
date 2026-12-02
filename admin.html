@@ -56,10 +56,17 @@ details.appt { padding: 0; }
 details.appt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
 details.appt > summary::-webkit-details-marker { display: none; }
 details.appt > summary .chev { margin-left: auto; font-size: 1.1rem; color: var(--deep); transition: transform .2s; }
+#gym-running .gcard, #gym-running .gcard.warn, #gym-running .gcard.over { background: var(--pink); border: 0; box-shadow: none; color: var(--deep); }
+#gym-running .gcard .gwho, #gym-running .gcard .muted { color: var(--deep); }
+#gym-running .gcard .clock { display: inline-block; margin: 8px 0; padding: 2px 22px 4px; border-radius: 18px; background: #fff; color: var(--deep); font-variant-numeric: tabular-nums; }
+#gym-running .gcard.over .clock { color: var(--bad); }
+body.staff #gym-running .gcard button:not(.danger):not(.no):not(.link) { background: var(--purple); color: #fff; border: 2px solid var(--purple); }
+body.staff #gym-running .gcard button:not(.danger):not(.no):not(.link):hover:not(:disabled) { background: #fff; color: var(--deep); }
+#gym-running .gcard .greq { background: #fff; }
+.appt-timer, .appt-timer.soon, .appt-timer.over { background: var(--pink); color: var(--deep); }
+.appt-timer.over { color: var(--bad, #b91c1c); }
 .appt-side { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
-.appt-timer { padding: 8px 14px; border-radius: 999px; background: var(--purple); color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.appt-timer.soon { background: #b45309; }
-.appt-timer.over { background: var(--bad, #b91c1c); }
+.appt-timer { padding: 8px 14px; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 details.appt > summary .appt-side + .chev { margin-left: 0; }
 details.appt > summary > div:not(.dogpic) { flex: 1 1 0; min-width: 0; }
 @media (max-width: 560px) { details.appt > summary { flex-wrap: wrap; } .appt-side { margin-left: 0; width: 100%; order: 3; justify-content: flex-start; } details.appt > summary .chev { order: 2; } }
