@@ -71,7 +71,26 @@
 <body>
 <header class="app-header">
   <a class="logo" href="index.html#top" aria-label="Paws n' Play, back to the website"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
-  <nav class="app-nav" aria-label="Main"><a class="pill" href="index.html#top">Back to the website</a></nav>
+  <div class="header-right">
+    <div class="menu">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><span></span><span></span><span></span></button>
+      <nav class="menu-panel" id="menuPanel" aria-label="Menu">
+      
+      <a href="index.html#cafe">Café</a>
+      <a href="index.html#shop">Shop</a>
+      <a href="index.html#walking">Dog Walking</a>
+      <a href="index.html#grooming">Grooming &amp; Spa</a>
+      <a href="index.html#birthdays">Birthday Parties</a>
+      <a href="index.html#team">In Good Paws</a>
+      <a href="index.html#booking">Book a Visit</a>
+      <a href="index.html#waiver">Dog Owner Waiver</a>
+      <a href="index.html#contact">Get in Touch</a>
+      <div class="menu-sep"></div>
+      <a href="index.html#top">Back to the website</a>
+      
+      </nav>
+    </div>
+  </div>
 </header>
 
 <section class="hero">
@@ -125,7 +144,9 @@
 </main>
 
 <footer class="app-footer">
-  <p style="margin:0">Paws n' Play &middot; <a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
+  <img src="https://iili.io/KUgdDrB.md.png" alt="Paws n' Play" width="200" loading="lazy" decoding="async">
+  <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
+  <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
 </footer>
 
 <script src="pnp-config.js"></script>
@@ -248,5 +269,6 @@
   paint();
 })();
 </script>
+<script src="pnp-menu.js?v=1"></script>
 </body>
 </html>

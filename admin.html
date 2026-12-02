@@ -132,13 +132,13 @@ body.staff { background: #fff; }
 .band > h2:first-child, .band > h3:first-child { margin-top: 0; }
 .band.pink .card, .band.pink details.card { background: #fff; }
 .band.pink .muted { color: var(--deep); }
-body.staff button:not(.danger):not(.no):not(.link):not([aria-selected]), body.staff .pill { background: var(--pink); color: var(--deep); border: 2px solid var(--purple); }
-body.staff button:not(.danger):not(.no):not(.link):not([aria-selected]):hover:not(:disabled), body.staff .pill:hover { background: var(--purple); color: var(--pink); transform: scale(1.03); }
+body.staff button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item), body.staff .pill { background: var(--pink); color: var(--deep); border: 2px solid var(--purple); }
+body.staff button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item):hover:not(:disabled), body.staff .pill:hover { background: var(--purple); color: var(--pink); transform: scale(1.03); }
 .tabs button:not([aria-selected="true"]):hover { background: var(--purple) !important; color: var(--pink) !important; border-color: var(--purple) !important; }
 body.staff .pfilters button:not(.alt), body.staff #doc-tabs button:not(.alt) { background: var(--purple); color: #fff; }
 body.staff .pfilters button:not(.alt):hover:not(:disabled), body.staff #doc-tabs button:not(.alt):hover:not(:disabled) { background: var(--deep); color: var(--pink); }
-body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected]) { background: #fff; }
-body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected]):hover:not(:disabled) { background: var(--purple); }
+body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item) { background: #fff; }
+body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item):hover:not(:disabled) { background: var(--purple); }
 .dcover { display: block; width: 100%; aspect-ratio: 8.5 / 11; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 10px; background: #fff; margin-bottom: 10px; cursor: pointer; }
 .dcover.none { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; font-size: 2.4rem; color: var(--deep); background: #fdf5fe; }
 .dcover.none small { font-size: .8rem; font-weight: 700; letter-spacing: .12em; }
@@ -150,14 +150,47 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
 
 </head>
 <body class="staff">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <clipPath id="gcal-clip"><rect x="5" y="5" width="38" height="38" rx="5"/></clipPath>
+  <symbol id="gcal-icon" viewBox="0 0 48 48">
+    <g clip-path="url(#gcal-clip)">
+      <rect x="5" y="5" width="38" height="38" fill="#fff"/>
+      <path d="M5 5h38v9H14v29H5z" fill="#4285f4"/>
+      <rect x="34" y="5" width="9" height="9" fill="#1967d2"/>
+      <rect x="34" y="14" width="9" height="20" fill="#fbbc04"/>
+      <rect x="14" y="34" width="20" height="9" fill="#34a853"/>
+      <rect x="5" y="34" width="9" height="9" fill="#188038"/>
+      <path d="M34 34h9L34 43z" fill="#ea4335"/>
+      <path d="M43 34v9h-9z" fill="#c5221f" opacity=".0"/>
+    </g>
+    <text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" fill="#4285f4">31</text>
+  </symbol></defs></svg>
 <header class="app-header">
   <a class="logo" href="index.html#top" aria-label="Paws n' Play, back to the website"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
-  <nav class="app-nav" aria-label="Staff area">
-    <span id="who" class="who"></span>
-    <a class="pill" href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener" aria-label="Google Calendar">📅<span class="pill-txt">&nbsp;Google Calendar</span></a>
-    <button id="refresh" type="button" class="pill">↻ Refresh</button>
-    <button id="signout" type="button" class="pill solid">Sign out</button>
-  </nav>
+  <div class="header-right">
+    <a class="hdr-link" href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener" aria-label="Open Google Calendar"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gcal-icon"/></svg><span>Calendar</span></a>
+    <div class="menu">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><span></span><span></span><span></span></button>
+      <nav class="menu-panel" id="menuPanel" aria-label="Menu">
+      <div class="menu-who" id="who"></div>
+      <a href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gcal-icon"/></svg> Google Calendar</a>
+      <button type="button" class="menu-item" id="refresh">&#8635; Refresh</button>
+      <div class="menu-sep"></div>
+      <a href="index.html#cafe">Café</a>
+      <a href="index.html#shop">Shop</a>
+      <a href="index.html#walking">Dog Walking</a>
+      <a href="index.html#grooming">Grooming &amp; Spa</a>
+      <a href="index.html#birthdays">Birthday Parties</a>
+      <a href="index.html#team">In Good Paws</a>
+      <a href="index.html#booking">Book a Visit</a>
+      <a href="index.html#waiver">Dog Owner Waiver</a>
+      <a href="index.html#contact">Get in Touch</a>
+      <div class="menu-sep"></div>
+      <a href="index.html#top">Back to the website</a>
+      <button type="button" class="menu-item" id="signout">Sign out</button>
+      </nav>
+    </div>
+  </div>
 </header>
 
 <section class="hero">
@@ -519,7 +552,9 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
 </div>
 
 <footer class="app-footer">
-  <p style="margin:0">Paws n' Play &middot; <a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
+  <img src="https://iili.io/KUgdDrB.md.png" alt="Paws n' Play" width="200" loading="lazy" decoding="async">
+  <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
+  <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
 </footer>
 
 <script src="pnp-config.js?v=2"></script>
@@ -2299,5 +2334,6 @@ function noteAnswers(ans) {
   paint();
 })();
 </script>
+<script src="pnp-menu.js?v=1"></script>
 </body>
 </html>

@@ -48,12 +48,13 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--deep); margin: 0; li
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  height: 80px;
-  padding: 0 clamp(16px, 4vw, 40px);
+  height: 100px;
+  padding: 0 40px;
   background: var(--pink);
   box-shadow: 0 2px 8px rgba(91, 71, 207, 0.18);
 }
-.app-header img { height: 30px; width: auto; display: block; }
+.app-header img { height: 30px; width: auto; display: block; transition: transform .3s ease; }
+.app-header .logo:hover img { transform: scale(1.05); }
 .app-header .logo { display: inline-flex; align-items: center; min-height: 44px; }
 .app-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .app-nav .who { color: var(--deep); font-weight: 700; font-size: 0.92rem; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -285,14 +286,43 @@ code.pw { padding: 2px 10px; border: 2px dashed var(--purple); border-radius: 8p
 .lightbox figcaption { margin-top: 12px; color: var(--white); font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; }
 .lightbox button { position: absolute; top: 18px; right: 18px; margin: 0; background: var(--white); color: var(--deep); }
 
-/* ---------- footer (same pink as the website) ---------- */
-.app-footer { padding: 30px 10%; text-align: center; background: var(--pink); color: var(--deep); font-size: 0.95rem; box-shadow: 0 -2px 8px rgba(91, 71, 207, 0.12); }
+/* ---------- footer ---------- */
 .app-footer a { color: var(--deep); }
+/* ---------- header menu (same as the website: Account / Calendar buttons + hamburger) ---------- */
+.header-right { display: flex; align-items: center; gap: 14px; }
+.hdr-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--white); color: var(--purple); font-weight: 700; font-size: .95rem; text-decoration: none; transition: background-color .2s, color .2s; }
+.hdr-link:hover, .hdr-link:focus-visible { background: var(--purple); color: var(--white); outline: none; }
+.hdr-link svg { width: 24px; height: 24px; flex: none; }
+.menu { position: relative; }
+.app-header .menu-toggle { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
+.app-header .menu-toggle:hover:not(:disabled) { background: transparent; transform: none; }
+.app-header .menu-toggle span { display: block; height: 3px; width: 100%; background: var(--purple); border-radius: 2px; transition: transform .3s ease, opacity .3s ease, background-color .3s ease; }
+.app-header .menu-toggle:hover span { background: var(--deep); }
+.app-header .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.app-header .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.app-header .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+.menu-panel { position: absolute; top: calc(100% + 12px); right: 0; z-index: 300; min-width: 230px; display: none; flex-direction: column; background: var(--white); border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.18); padding: 8px 0; text-align: left; }
+.menu-panel.open { display: flex; }
+.menu-panel a, .menu-panel .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; margin: 0; padding: 12px 22px; border: 0; border-radius: 0; background: transparent; color: var(--purple); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; box-shadow: none; transition: background-color .2s, color .2s; }
+.menu-panel a:hover, .menu-panel a:focus-visible, .menu-panel .menu-item:hover:not(:disabled), .menu-panel .menu-item:focus-visible { background: var(--pink); color: var(--deep); outline: none; transform: none; }
+.menu-panel svg { width: 22px; height: 22px; flex: none; }
+.menu-who { padding: 8px 22px 4px; font-size: .82rem; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
+.menu-sep { height: 1px; margin: 6px 0; background: var(--line); }
+@media (max-width: 600px) { .header-right { gap: 8px; } .hdr-link { padding: 9px 11px; } .hdr-link span { display: none; } .menu-panel { position: fixed; top: 84px; right: 12px; left: auto; max-height: calc(100vh - 100px); overflow: auto; } }
+
+/* ---------- footer: same as the website (logo, address, hours) ---------- */
+.app-footer { padding: 40px 10%; text-align: center; background: var(--pink); color: var(--deep); font-size: .95rem; box-shadow: 0 -4px 12px rgba(0,0,0,.12); }
+.app-footer img { display: block; width: 200px; max-width: 60%; height: auto; margin: 0 auto 14px; transition: transform .3s ease; }
+.app-footer img:hover { transform: scale(1.1); }
+.app-footer p { margin: 8px auto 0; }
+@media (prefers-reduced-motion: reduce) { .app-footer img, .app-header img { transition: none; } }
+
 
 /* ---------- phones ---------- */
 @media (max-width: 700px) {
   body { font-size: 16px; }
-  .app-header { height: 70px; }
+  .app-header { height: 80px; padding: 0 20px; }
+  .app-header img { height: 25px; }
   .app-nav .who { display: none; }
   .pill { padding: 7px 14px; font-size: 0.88rem; }
   .wrap { padding: 0 12px; }
