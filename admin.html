@@ -624,17 +624,18 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           </select>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-          <select id="so-format" aria-label="Picture shape">
-            <option value="portrait">Feed post, tall (4:5)</option>
-            <option value="square">Feed post, square</option>
-            <option value="story">Story (9:16)</option>
-          </select>
+          <span class="muted">Makes 3 sizes: portrait 1080&times;1440 (posted), square 1080&times;1080, highlight cover 400&times;400</span>
           <button type="button" id="so-go" class="act">Generate</button>
         </div>
       </div>
       <p class="msg" id="so-msg" role="status"></p>
       <div id="so-review" class="card hidden">
-        <canvas id="so-canvas" width="1080" height="1350" style="width:100%;max-width:420px;height:auto;display:block;margin:0 auto 12px;border-radius:12px" aria-label="Post preview"></canvas>
+        <canvas id="so-canvas" width="1080" height="1440" style="width:100%;max-width:420px;height:auto;display:block;margin:0 auto 8px;border-radius:12px" aria-label="Portrait post preview (this one is posted)"></canvas>
+        <p class="muted" style="text-align:center;margin:0 0 8px">Portrait 3:4, posted to Instagram and Facebook</p>
+        <div style="display:flex;gap:12px;justify-content:center;align-items:flex-end;margin-bottom:12px">
+          <figure style="margin:0;text-align:center"><canvas id="so-canvas-sq" width="1080" height="1080" style="width:150px;height:150px;border-radius:8px" aria-label="Square version preview"></canvas><figcaption class="muted">Square 1:1</figcaption></figure>
+          <figure style="margin:0;text-align:center"><canvas id="so-canvas-hl" width="400" height="400" style="width:100px;height:100px;border-radius:50%" aria-label="Highlight cover preview"></canvas><figcaption class="muted">Highlight cover</figcaption></figure>
+        </div>
         <label for="so-head"><strong>Headline on the picture</strong></label>
         <input id="so-head" maxlength="60" style="width:100%;margin:6px 0 10px">
         <label for="so-sub"><strong>Small line under it</strong></label>
@@ -2611,7 +2612,7 @@ function noteAnswers(ans) {
   start();
 })();
 </script>
-<script src="pnp-social.js?v=2"></script>
+<script src="pnp-social.js?v=3"></script>
 <script>
 /* Banner picture glides at its own speed while you scroll (same idea as the photo banners on the home page) */
 (function () {

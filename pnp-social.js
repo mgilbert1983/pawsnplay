@@ -28,7 +28,6 @@
     { id: "green", label: "Green dogs", src: "GREEN_DOGS.png" }
   ];
   var MAX_DOGS = 2, MAX_REFS = 3;
-  var SIZES = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920] };
 
   var sb = null, cur = null, rejected = [], busy = false, logoImg = null, refs = [], gImgs = {};
   function client() { if (!sb && window.supabase && cfg.SUPABASE_URL) sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY); return sb; }
@@ -76,49 +75,75 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
+  /* every approved post is saved in all of these sizes; "posted" is the one sent to the feeds */
+  var OUTPUTS = [
+    { id: "portrait", canvas: "so-canvas", w: 1080, h: 1440, file: "image.jpg", label: "Portrait 3:4 (posted)" },
+    { id: "square", canvas: "so-canvas-sq", w: 1080, h: 1080, file: "image-square.jpg", label: "Square 1:1" },
+    { id: "highlight", canvas: "so-canvas-hl", w: 400, h: 400, file: "image-highlight.jpg", label: "Highlight cover 400\u00d7400" }
+  ];
+
   function draw() {
     if (!cur || !cur.bg) return;
-    var fmt = $("so-format").value, W = SIZES[fmt][0], H = SIZES[fmt][1];
-    var c = $("so-canvas"), ctx = c.getContext("2d");
+    OUTPUTS.forEach(function (o) { var c = $(o.canvas); if (!c) return; if (o.id === "highlight") drawHighlight(c, o.w, o.h); else drawPost(c, o.w, o.h); });
+  }
+
+  function drawPost(c, W, H) {
+    var ctx = c.getContext("2d");
     c.width = W; c.height = H;
+    var k = W / 1080;                                           // everything is laid out for 1080 wide
     // artwork, cover-fit
     var bg = cur.bg, s = Math.max(W / bg.width, H / bg.height), bw = bg.width * s, bh = bg.height * s;
     ctx.drawImage(bg, (W - bw) / 2, (H - bh) / 2, bw, bh);
 
-    var pad = 56, top = fmt === "story" ? 150 : 56, boxW = W - pad * 2;
-    // headline + subline on a deep purple card
-    var head = fitText(ctx, $("so-head").value.trim().toUpperCase(), BRAND.display, 900, boxW - 80, 2, 104, 56);
-    var sub = $("so-sub").value.trim() ? fitText(ctx, $("so-sub").value.trim(), BRAND.body, 700, boxW - 80, 2, 46, 30) : null;
+    var pad = 56 * k, top = 56 * k, boxW = W - pad * 2, tall = H / W > 1.1;
+    // headline + subline on a deep purple card (a little smaller on the square)
+    var head = fitText(ctx, $("so-head").value.trim().toUpperCase(), BRAND.display, 900, boxW - 80 * k, 2, Math.round((tall ? 104 : 92) * k), Math.round(52 * k));
+    var sub = $("so-sub").value.trim() ? fitText(ctx, $("so-sub").value.trim(), BRAND.body, 700, boxW - 80 * k, 2, Math.round((tall ? 46 : 40) * k), Math.round(28 * k)) : null;
     var lh = head.size * 1.02, sh = sub ? sub.size * 1.2 : 0;
-    var boxH = 44 + head.lines.length * lh + (sub ? 18 + sub.lines.length * sh : 0) + 36;
-    ctx.save(); ctx.globalAlpha = 0.92; ctx.fillStyle = BRAND.deep; roundRect(ctx, pad, top, boxW, boxH, 36); ctx.fill(); ctx.restore();
+    var boxH = 40 * k + head.lines.length * lh + (sub ? 16 * k + sub.lines.length * sh : 0) + 32 * k;
+    ctx.save(); ctx.globalAlpha = 0.92; ctx.fillStyle = BRAND.deep; roundRect(ctx, pad, top, boxW, boxH, 36 * k); ctx.fill(); ctx.restore();
     ctx.textAlign = "center"; ctx.textBaseline = "top";
-    var y = top + 44;
+    var y = top + 40 * k;
     ctx.fillStyle = BRAND.white; ctx.font = "900 " + head.size + "px " + BRAND.display;
     head.lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += lh; });
-    if (sub) { y += 18; ctx.fillStyle = BRAND.sun; ctx.font = "700 " + sub.size + "px " + BRAND.body; sub.lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += sh; }); }
+    if (sub) { y += 16 * k; ctx.fillStyle = BRAND.sun; ctx.font = "700 " + sub.size + "px " + BRAND.body; sub.lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += sh; }); }
 
     // chosen dog graphics, bottom corners (drawn before the badge so the badge sits on top)
-    var bottom = fmt === "story" ? 200 : 48;
+    var bottom = 48 * k;
     var dogs = GRAPHICS.filter(function (g) { return !g.badge && g.on && gImgs[g.id]; });
     dogs.forEach(function (g, i) {
-      var im = gImgs[g.id], h = Math.round(H * (fmt === "story" ? 0.2 : 0.26)), w = im.width * h / im.height;
-      if (w > W * 0.38) { w = W * 0.38; h = im.height * w / im.width; }
-      var x = i === 0 ? 24 : W - w - 24;
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-      ctx.drawImage(im, x, H - bottom - h + 30, w, h); ctx.restore();
+      var im = gImgs[g.id], h = Math.round(H * (tall ? 0.25 : 0.27)), w = im.width * h / im.height;
+      if (w > W * 0.36) { w = W * 0.36; h = im.height * w / im.width; }
+      var x = i === 0 ? 24 * k : W - w - 24 * k;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 18 * k; ctx.shadowOffsetY = 6 * k;
+      ctx.drawImage(im, x, H - bottom - h + 30 * k, w, h); ctx.restore();
     });
-    var badge = GRAPHICS[0];
-    if (!badge.on) return;
+    if (!GRAPHICS[0].on) return;
     // logo badge, bottom centre
-    var bH = 112;
-    ctx.font = "800 46px " + BRAND.display;
-    var tw = ctx.measureText(BRAND.site).width, bW = 24 + 88 + 18 + tw + 34, bx = (W - bW) / 2, by = H - bottom - bH;
+    var bH = 112 * k, lg = 88 * k;
+    ctx.font = "800 " + Math.round(46 * k) + "px " + BRAND.display;
+    var tw = ctx.measureText(BRAND.site).width, bW = 24 * k + lg + 18 * k + tw + 34 * k, bx = (W - bW) / 2, by = H - bottom - bH;
     ctx.fillStyle = BRAND.white; roundRect(ctx, bx, by, bW, bH, bH / 2); ctx.fill();
-    ctx.lineWidth = 6; ctx.strokeStyle = BRAND.sun; ctx.stroke();
-    if (logoImg) ctx.drawImage(logoImg, bx + 24, by + 12, 88, 88);
+    ctx.lineWidth = 6 * k; ctx.strokeStyle = BRAND.sun; ctx.stroke();
+    if (logoImg) ctx.drawImage(logoImg, bx + 24 * k, by + 12 * k, lg, lg);
     ctx.fillStyle = BRAND.deep; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(BRAND.site, bx + 24 + 88 + 18, by + bH / 2 + 3);
+    ctx.fillText(BRAND.site, bx + 24 * k + lg + 18 * k, by + bH / 2 + 3 * k);
+  }
+
+  /* Instagram highlight cover: shown in a circle, so logo + short headline on brand purple, nothing near the edges */
+  function drawHighlight(c, W, H) {
+    var ctx = c.getContext("2d");
+    c.width = W; c.height = H;
+    var g = ctx.createRadialGradient(W / 2, H / 2, W * 0.1, W / 2, H / 2, W * 0.72);
+    g.addColorStop(0, BRAND.purple); g.addColorStop(1, BRAND.deep);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = BRAND.pink; ctx.beginPath(); ctx.arc(W / 2, H * 0.4, W * 0.2, 0, Math.PI * 2); ctx.fill();
+    if (logoImg) { var L = W * 0.32; ctx.drawImage(logoImg, (W - L) / 2, H * 0.4 - L / 2, L, L); }
+    var word = ($("so-head").value.trim().split(/\s+/).slice(0, 2).join(" ") || "Paws n' Play").toUpperCase();
+    var t = fitText(ctx, word, BRAND.display, 900, W * 0.6, 2, 52, 28), y0 = H * 0.71 - (t.lines.length - 1) * t.size * 0.52;
+    ctx.fillStyle = BRAND.sun; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "900 " + t.size + "px " + BRAND.display;
+    t.lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y0 + i * t.size * 1.04); });
   }
 
   function fullCaption() { return $("so-cap").value.trim(); }
@@ -131,7 +156,7 @@
     setBusy(true); $("so-review").classList.add("hidden");
     say(rejected.length ? "Scrapped. Making a different version… (about 30 seconds)" : "Making your post… (about 30 seconds)");
     try {
-      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected,
+      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: "portrait", avoid: rejected,
         refs: refs.map(function (r) { return { mime: r.mime, data: r.data }; }), refMode: $("so-refmode").value });
       await fontsReady();
       if (!logoImg) { try { logoImg = await loadImage(BRAND.logo); } catch (e) { logoImg = null; } }
@@ -157,8 +182,9 @@
       var when = $("so-when").value ? new Date($("so-when").value).toISOString() : "";
       var j = await call({
         action: "approve", imageJpegBase64: $("so-canvas").toDataURL("image/jpeg", 0.9),
+        extraImages: OUTPUTS.slice(1).map(function (o) { return { size: o.id, file: o.file, data: $(o.canvas).toDataURL("image/jpeg", 0.92) }; }),
         caption: fullCaption(), headline: $("so-head").value.trim(), subline: $("so-sub").value.trim(),
-        topic: $("so-topic").value.trim(), format: $("so-format").value, publishAt: when,
+        topic: $("so-topic").value.trim(), format: "portrait", publishAt: when,
         instagram: $("so-ig").checked, facebook: $("so-fb").checked
       });
       $("so-review").classList.add("hidden"); cur = null; rejected = [];
@@ -236,6 +262,5 @@
   $("so-yes").onclick = approve;
   $("so-no").onclick = decline;
   ["so-head", "so-sub"].forEach(function (id) { $(id).addEventListener("input", draw); });
-  $("so-format").addEventListener("change", function () { if (cur) draw(); });
   if (!API) say("Not switched on yet: an admin needs to finish SOCIAL-SETUP.md (add SOCIAL_API to pnp-config.js).", true);
 })();

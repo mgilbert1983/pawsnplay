@@ -123,7 +123,7 @@ function writeCopy_(topic, notes, avoid, refs) {
 
 function makeArt_(scene, format, refs, mode) {
   refs = refs || [];
-  var ratio = { square: "1:1", portrait: "4:5", story: "9:16" }[format] || "4:5";
+  var ratio = { square: "1:1", portrait: "3:4", story: "9:16" }[format] || "3:4";
   var how = !refs.length
     ? "The attached pictures are the brand's own dog illustrations: use them as a guide for the brand's look and colours, while taking creative liberties with the scene."
     : mode === "keep"
@@ -199,12 +199,19 @@ function approve_(b, user) {
   if (isNaN(publishAt.getTime())) publishAt = now;
   var post = {
     topic: clip_(b.topic, 400), headline: clip_(b.headline, 60), subline: clip_(b.subline, 90),
-    caption: caption, format: b.format || "portrait", image: "image.jpg",
+    caption: caption, format: b.format || "portrait", image: "image.jpg", sizes: { portrait: "image.jpg" },
     platforms: { instagram: b.instagram !== false, facebook: b.facebook !== false },
     approvedBy: user.email, approvedAt: now.toISOString(), publishAt: publishAt.toISOString()
   };
-  // picture first, post.json last: the publisher only wakes up for post.json
+  // pictures first, post.json last: the publisher only wakes up for post.json
   putFile_(folder + "/image.jpg", img, "Social post image: " + post.headline);
+  var EXTRA = { square: "image-square.jpg", highlight: "image-highlight.jpg" };   // only these names are accepted
+  (Array.isArray(b.extraImages) ? b.extraImages : []).slice(0, 4).forEach(function (x) {
+    var name = x && EXTRA[x.size], data = String((x && x.data) || "").replace(/^data:image\/jpeg;base64,/, "");
+    if (!name || !data || data.length > 11 * 1024 * 1024 || !/^[A-Za-z0-9+\/=]+$/.test(data)) return;
+    putFile_(folder + "/" + name, data, "Social post image (" + x.size + "): " + post.headline);
+    post.sizes[x.size] = name;
+  });
   putFile_(folder + "/post.json", Utilities.base64Encode(JSON.stringify(post, null, 2) + "\n", Utilities.Charset.UTF_8), "Approved social post: " + post.headline);
   var repo = prop_("GITHUB_REPO") || "mgilbert1983/pawsnplay", branch = prop_("GITHUB_BRANCH") || "main";
   return { ok: true, folder: folder, url: "https://github.com/" + repo + "/tree/" + branch + "/" + folder };
