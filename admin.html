@@ -167,6 +167,21 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
 .dgrid .card { margin: 0; padding: 14px; display: flex; flex-direction: column; min-width: 0; }
 .dgrid .card strong { overflow-wrap: anywhere; }
 .dgrid .gact { margin-top: auto; }
+
+/* ===== flat, minimal look for the whole Staff Area: no outlines, no drop shadows ===== */
+body.staff .card, body.staff .gcard, body.staff .pcard, body.staff .dogcard, body.staff .to-item, body.staff .notebox, body.staff .timer-panel, body.staff .greq { border: 0 !important; box-shadow: none !important; background: #fdf1fe; }
+body.staff .band.pink .card, body.staff .band.pink .gcard, body.staff .band.pink .pcard, body.staff .band.pink .dogcard, body.staff .band.pink .to-item, body.staff .band.pink .notebox, body.staff .band.pink .timer-panel, body.staff .band.pink .greq { background: #fff; }
+body.staff #gym-running .gcard .greq { background: #fff; }
+body.staff .card:hover, body.staff .gcard:hover, body.staff .pcard:hover, body.staff .pcard:focus-visible { box-shadow: none !important; transform: none; }
+body.staff input:not([type=checkbox]):not([type=radio]):not([type=file]), body.staff select, body.staff textarea { border: 0 !important; box-shadow: none !important; background: #fdf1fe; }
+body.staff .band.pink input:not([type=checkbox]):not([type=radio]):not([type=file]), body.staff .band.pink select, body.staff .band.pink textarea { background: #fff; }
+body.staff .card input:not([type=checkbox]):not([type=radio]):not([type=file]), body.staff .card select, body.staff .card textarea { background: #fff; }
+body.staff .band.pink .card input:not([type=checkbox]):not([type=radio]):not([type=file]), body.staff .band.pink .card select, body.staff .band.pink .card textarea { background: #fdf1fe; }
+body.staff input:focus, body.staff select:focus, body.staff textarea:focus { outline: 2px solid var(--purple) !important; outline-offset: 0; box-shadow: none !important; }
+body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .gcard select, body.staff .band.pink .pcard input { background: #fdf1fe; }
+.tabs button[aria-selected="true"], .tabs button:hover { box-shadow: none !important; }
+body.staff .dogpic { box-shadow: none !important; }
+body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 </style>
 
 </head>
