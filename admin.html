@@ -129,7 +129,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .st-online { background: #e3f8ea; color: #1d6b3a; }
 .st-store { background: #ffb869; color: #5a2a00; }
 .st-hand { background: #eee; color: #555; }
-#gym-ready { margin-top: 18px; } .rtable td { vertical-align: middle; border-bottom: 2px solid var(--deep) !important; } .rtable tr:hover td { background: transparent !important; } .rtable th { background: var(--deep) !important; color: #fff !important; border-bottom: 0 !important; } body.staff .rtable .ract button { background: var(--deep) !important; color: #fff !important; border: 2px solid var(--deep) !important; } body.staff .rtable .ract button:hover:not(:disabled) { background: #fff !important; color: var(--deep) !important; } .rtable td input { width: 100%; min-width: 150px; box-sizing: border-box; } .rtable .ract { white-space: nowrap; text-align: right; } .rtable .ract button { margin-left: 6px; }
+#gym-ready { margin-top: 18px; } #past-box { margin-top: 14px; } #past-box summary { cursor: pointer; font-weight: 700; color: var(--deep); padding: 8px 0; } #past-box .appt { opacity: .8; } .rtable td { vertical-align: middle; border-bottom: 2px solid var(--deep) !important; } .rtable tr:hover td { background: transparent !important; } .rtable th { background: var(--deep) !important; color: #fff !important; border-bottom: 0 !important; } body.staff .rtable .ract button { background: var(--deep) !important; color: #fff !important; border: 2px solid var(--deep) !important; } body.staff .rtable .ract button:hover:not(:disabled) { background: #fff !important; color: var(--deep) !important; } .rtable td input { width: 100%; min-width: 150px; box-sizing: border-box; } .rtable .ract { white-space: nowrap; text-align: right; } .rtable .ract button { margin-left: 6px; }
 @media (max-width: 700px) { .rtable thead { display: none; } .rtable tr { display: block; padding: 10px 0; border-bottom: 2px solid var(--deep); } .rtable td { border-bottom: 0 !important; } .rtable td { display: block; border: 0; padding: 3px 0; } .rtable td[data-l]::before { content: attr(data-l) ": "; color: #777; font-size: .8rem; } .rtable td[data-l="Dog"]::before, .rtable td[data-l="Customer"]::before { display: none; } .rtable .ract { text-align: left; } .rtable .ract button { margin: 4px 6px 0 0; } }
 .gym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .gcard { padding: 14px 16px; background: #fff; border: 2px solid var(--line); border-radius: 18px; min-width: 0; }
@@ -340,6 +340,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <p class="muted" id="today-sub"></p>
       <p class="msg" id="appt-msg" role="status"></p>
       <div id="today-list"></div>
+      <details id="past-box" hidden><summary id="past-sum"></summary><div id="past-list"></div></details>
       <h3>Extra-time requests waiting</h3>
       <p class="note">When you approve a request, also extend that appointment in Google Calendar so the calendar stays correct.</p>
       <div id="treq-list"></div>
@@ -1182,6 +1183,8 @@ function noteAnswers(ans) {
     add(panel, cancelBlock(a)); add(c, panel);
     return c;
   }
+  var pastKey = "";
+  setInterval(function () { try { var n = Date.now(), k = D.appts.filter(function (a) { return !hiddenAppts[a.id] && new Date(a.start_time).getTime() < D.bounds.end.getTime() && new Date(a.end_time).getTime() <= n; }).map(function (a) { return a.id; }).join(","); if (k !== pastKey) renderToday(); } catch (e) { /* not loaded yet */ } }, 60000);
   function renderToday() {
     var visible = D.appts.filter(function (a) { return !hiddenAppts[a.id]; });
     var ov = overlapIds(visible), todayEnd = D.bounds.end.getTime();
@@ -1189,8 +1192,13 @@ function noteAnswers(ans) {
     var soon = visible.filter(function (a) { return new Date(a.start_time).getTime() >= todayEnd; });
     $("today-sub").textContent = new Date().toLocaleDateString("en-CA", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }) + " – " + today.length + " booking" + (today.length === 1 ? "" : "s");
     var tl = $("today-list"); tl.innerHTML = "";
-    if (!today.length) add(tl, el("p", "muted", "No bookings today."));
-    today.forEach(function (a) { add(tl, apptCard(a, ov)); });
+    var nowMs = Date.now(), pastToday = today.filter(function (a) { return new Date(a.end_time).getTime() <= nowMs; }), upToday = today.filter(function (a) { return new Date(a.end_time).getTime() > nowMs; });
+    tl.innerHTML = ""; if (!upToday.length) add(tl, el("p", "muted", today.length ? "No more bookings today." : "No bookings today."));
+    upToday.forEach(function (a) { add(tl, apptCard(a, ov)); });
+    var pl = $("past-list"), pb = $("past-box"); pl.innerHTML = ""; pb.hidden = !pastToday.length;
+    $("past-sum").textContent = "Earlier today (" + pastToday.length + " finished)";
+    pastToday.forEach(function (a) { add(pl, apptCard(a, ov)); });
+    pastKey = pastToday.map(function (a) { return a.id; }).join(",");
     var sl = $("soon-list"); sl.innerHTML = "";
     if (!soon.length) add(sl, el("p", "muted", "Nothing booked in the next 7 days."));
     var lastDay = "";
