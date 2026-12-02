@@ -1676,8 +1676,10 @@ function noteAnswers(ans) {
   /* ---------- Play gym timers (free 30 minutes per purchase) ---------- */
   var gymRows = [], gymReqs = [], gymTick = null, gymOn = true;
   function gymWho(g) { return g.owner_name || g.owner_email || "Guest"; }
+  var gymTidied = 0;
   async function loadGym() {
     if (!me) return;
+    if (Date.now() - gymTidied > 60000) { gymTidied = Date.now(); try { await sb.rpc("play_tidy"); } catch (e) { /* not set up yet: fine */ } }   // closes forgotten sessions, cancels refunded gifts
     var r = await Promise.all([
       sb.from("play_sessions").select("id,owner_email,owner_name,dog_name,base_minutes,extra_minutes,status,started_at,ends_at,created_at").in("status", ["ready", "running"]).order("created_at", { ascending: false }).limit(200),
       sb.from("play_requests").select("id,session_id,minutes,created_at").eq("status", "pending").order("created_at")
