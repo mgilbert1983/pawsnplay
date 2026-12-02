@@ -1,4 +1,4 @@
-# Paws n' Play - Vancouver's First Licensed Dog Café
+# Paws n' Play - Vancouver Dog Café
 
 A responsive website for Paws n' Play, featuring mobile-optimized design with parallax effects and interactive elements.
 
