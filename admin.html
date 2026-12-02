@@ -56,6 +56,13 @@ details.appt { padding: 0; }
 details.appt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
 details.appt > summary::-webkit-details-marker { display: none; }
 details.appt > summary .chev { margin-left: auto; font-size: 1.1rem; color: var(--deep); transition: transform .2s; }
+.appt-side { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.appt-timer { padding: 8px 14px; border-radius: 999px; background: var(--purple); color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.appt-timer.soon { background: #b45309; }
+.appt-timer.over { background: var(--bad, #b91c1c); }
+details.appt > summary .appt-side + .chev { margin-left: 0; }
+details.appt > summary > div:not(.dogpic) { flex: 1 1 0; min-width: 0; }
+@media (max-width: 560px) { details.appt > summary { flex-wrap: wrap; } .appt-side { margin-left: 0; width: 100%; order: 3; justify-content: flex-start; } details.appt > summary .chev { order: 2; } }
 details.appt[open] > summary .chev { transform: rotate(180deg); }
 .appt-body { padding: 0 20px 18px; border-top: 1px solid var(--line); }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 12px 0; }
@@ -1058,6 +1065,7 @@ function noteAnswers(ans) {
       if (x.error) { st.style.color = "var(--bad)"; st.textContent = /staff_start_timer_now|schema cache|does not exist/i.test(x.error.message || "") ? "Starting by hand is not switched on yet. Run play-gym-manual-timer.sql in Supabase." : (x.error.message || "Could not start that."); return; }
       st.textContent = "Timer started. See Play gym timers at the top."; yes.classList.add("hidden"); loadGym();
     };
+    box.openPanel = function () { panel.classList.remove("hidden"); };
     add(box, go, panel); return box;
   }
 
@@ -1070,7 +1078,14 @@ function noteAnswers(ans) {
     if (ov[a.id]) add(tags, badge("Overlaps another booking", "warn"));
     if (a.rescheduled) add(tags, badge("Time changed", "warn"));
     if (a.notes) add(tags, badge("Has notes", ""));
-    add(body, tags); add(sum, dogAvatar(dog, true), body, el("span", "chev", "▾")); add(c, sum);
+    var canTimer = !/groom|walk|party/i.test(a.service || ""), tb = canTimer ? timerBlock(a) : null, side = el("span", "appt-side");
+    if (canTimer) {
+      var chip = el("span", "appt-timer hidden"), qs = el("button", "act sm appt-tstart", "⏱ Start timer"); qs.type = "button";
+      chip.dataset.dog = String(a.dog_name || "").trim().toLowerCase(); chip.dataset.owner = String(a.owner_name || "").trim().toLowerCase();
+      qs.onclick = function (e) { e.preventDefault(); e.stopPropagation(); c.open = true; tb.openPanel(); };
+      add(side, chip, qs);
+    }
+    add(body, tags); add(sum, dogAvatar(dog, true), body, side, el("span", "chev", "▾")); add(c, sum);
     var panel = el("div", "appt-body");
     if (d) add(panel, dogInfo(d, owner));
     else {
@@ -1080,7 +1095,7 @@ function noteAnswers(ans) {
     }
     if (a.notes) { var nb = el("div", "notebox"); add(nb, el("h4", null, "Notes the customer left with this booking"), el("div", null, a.notes)); add(panel, nb); }
     else if (!notesOn) add(panel, el("p", "muted", "Booking notes are not switched on yet (see 06_booking_notes.sql)."));
-    if (!/groom|walk|party/i.test(a.service || "")) add(panel, timerBlock(a));
+    if (tb) add(panel, tb);
     add(panel, cancelBlock(a)); add(c, panel);
     return c;
   }
@@ -2100,6 +2115,19 @@ function noteAnswers(ans) {
     var s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
     return (ms < 0 ? "-" : "") + (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(sec).padStart(2, "0");
   }
+  /* live timer on each booking: shows the countdown if that dog is in the play gym, otherwise a quick Start button */
+  function tickApptTimers() {
+    var running = gymRows.filter(function (g) { return g.status === "running" && g.ends_at; });
+    document.querySelectorAll(".appt-timer").forEach(function (chip) {
+      var dog = chip.dataset.dog, owner = chip.dataset.owner, btn = chip.parentNode.querySelector(".appt-tstart");
+      var g = running.filter(function (r) { var rd = String(r.dog_name || "").trim().toLowerCase(), ro = String(r.owner_name || "").trim().toLowerCase(); return (dog && rd === dog) || (owner && ro === owner); })[0];
+      if (!g) { chip.classList.add("hidden"); if (btn) btn.classList.remove("hidden"); return; }
+      var left = Date.parse(g.ends_at) - Date.now();
+      chip.textContent = "⏱ " + fmtDurS(left) + (left < 0 ? " over" : " left"); chip.classList.toggle("over", left < 0); chip.classList.toggle("soon", left >= 0 && left < 15 * 60000);
+      chip.classList.remove("hidden"); if (btn) btn.classList.add("hidden");
+    });
+  }
+  setInterval(tickApptTimers, 1000);
   $("gym-q").addEventListener("input", renderGym);
   $("gym-go").onclick = async function () {
     var btn = this, name = $("gym-n").value.trim(), email = $("gym-e").value.trim();
