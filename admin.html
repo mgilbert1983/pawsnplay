@@ -1551,9 +1551,15 @@ function noteAnswers(ans) {
   async function getPdfLib() {
     if (pdfLib) return pdfLib;
     var base = window.__PDFJS_BASE || "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
-    pdfLib = await import(base + "pdf.min.mjs"); pdfLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs"; return pdfLib;
+    var lib = await import(base + "pdf.min.mjs");
+    /* browsers refuse a worker loaded straight from another website, so fetch it and run it from a same-site blob */
+    try { var wr = await fetch(base + "pdf.worker.min.mjs"); if (!wr.ok) throw new Error("worker " + wr.status); lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await wr.text()], { type: "text/javascript" })); }
+    catch (e) { lib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs"; }
+    pdfLib = lib; return pdfLib;
   }
+  var coverErr = "";
   async function makeCover(blob, name) {
+    coverErr = "";
     try {
       var ext = (name.split(".").pop() || "").toLowerCase(), canvas = document.createElement("canvas"), ctx;
       if (ext === "pdf") {
@@ -1571,8 +1577,9 @@ function noteAnswers(ans) {
       if (!out) return null;
       var path = "covers/" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)) + ".jpg";
       var up = await sb.storage.from("staff-documents").upload(path, out, { contentType: "image/jpeg", upsert: false });
-      return up.error ? null : path;
-    } catch (e) { return null; }
+      if (up.error) { coverErr = "upload: " + up.error.message; return null; }
+      return path;
+    } catch (e) { coverErr = String((e && e.message) || e); return null; }
   }
   function renderDocs() {
     var tabs = $("doc-tabs"); tabs.innerHTML = "";
@@ -1696,14 +1703,14 @@ function noteAnswers(ans) {
   $("doc-q").addEventListener("input", renderDocs);
   function missingCovers() { return docs.filter(function (d) { return d.kind === "file" && !d.cover_path && /\.(pdf|png|jpe?g)$/i.test(d.file_name || ""); }); }
   $("doc-covers").onclick = async function () {
-    var btn = this, list = missingCovers(), m = $("doc-msg"), ok = 0; btn.disabled = true; m.style.color = "";
+    var btn = this, list = missingCovers(), m = $("doc-msg"), ok = 0, lastErr = ""; btn.disabled = true; m.style.color = "";
     for (var i = 0; i < list.length; i++) {
       m.textContent = "Making covers… " + (i + 1) + " of " + list.length;
       var dl = await sb.storage.from("staff-documents").download(list[i].file_path); if (dl.error || !dl.data) continue;
-      var cp = await makeCover(dl.data, list[i].file_name); if (!cp) continue;
+      var cp = await makeCover(dl.data, list[i].file_name); if (!cp) { lastErr = coverErr; continue; }
       var u = await sb.from("documents").update({ cover_path: cp }).eq("id", list[i].id).select("id"); if (!u.error) ok++;
     }
-    btn.disabled = false; m.textContent = ok + " cover" + (ok === 1 ? "" : "s") + " made."; await loadDocs();
+    btn.disabled = false; m.textContent = ok + " cover" + (ok === 1 ? "" : "s") + " made." + (ok < list.length ? " Could not make " + (list.length - ok) + (lastErr ? " (" + lastErr + ")" : "") + "." : ""); await loadDocs();
   };
 
   /* ---- white / pink bands, like the website ---- */
