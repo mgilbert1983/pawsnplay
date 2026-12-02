@@ -209,6 +209,10 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .cc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .cc-name { display: block; color: var(--deep); }
 @media (max-width: 640px) { #cust-list { grid-template-columns: 1fr; } }
+.band.pink .pcard, .pcard { background: #fff !important; }
+.band.white .pcard { background: #fdf1fe !important; }
+.pcard .dogpic.sm { width: 52px; height: 52px; margin: 0; flex: none; }
+.phead .dogpic { width: 84px; height: 84px; margin: 0; flex: none; }
 .dr-slash { color: var(--deep); font-weight: 800; font-size: 1.4rem; line-height: 1; flex: none; }
 .dr-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .dogrow > summary .chev { margin-left: 0; }
@@ -946,7 +950,7 @@ function noteAnswers(ans) {
     var r = await Promise.all([
       sb.from("appointments").select("id,calendar_event_id,service,owner_name,dog_name,customer_email,start_time,end_time,rescheduled,notes").eq("status", "confirmed").gte("start_time", b.start.toISOString()).lt("start_time", week.end.toISOString()).order("start_time"),
       sb.from("time_requests").select("id,extra_minutes,created_at,appointments(service,owner_name,dog_name,start_time,end_time)").eq("status", "pending").order("created_at"),
-      sb.from("profiles").select("id,role,email,full_name,phone,emergency_name,emergency_phone,created_at").order("created_at"),
+      sb.from("profiles").select("id,role,email,full_name,phone,emergency_name,emergency_phone,created_at,avatar_path").order("created_at"),
       sb.from("dogs").select("id,owner_id,name,breed,licence_tag,vet_name,vet_phone,photo_path"),
       sb.from("waivers").select("id,owner_id,dog_id,signed_name,waiver_version,signed_at,answers").order("signed_at", { ascending: false }),
       sb.from("vaccination_records").select("id,dog_id,owner_id,vaccine,expiry_date,file_path,status,uploaded_at").order("uploaded_at", { ascending: false })
@@ -954,6 +958,9 @@ function noteAnswers(ans) {
     if (r[3].error && /photo_path/i.test(r[3].error.message || "")) {   // photo feature not switched on in the database yet
       photosOn = false;
       r[3] = await sb.from("dogs").select("id,owner_id,name,breed,licence_tag,vet_name,vet_phone");
+    }
+    if (r[2].error && /avatar_path/i.test(r[2].error.message || "")) {   // profile photos not switched on yet (profile-photo.sql)
+      r[2] = await sb.from("profiles").select("id,role,email,full_name,phone,emergency_name,emergency_phone,created_at").order("created_at");
     }
     if (r[0].error && /notes/i.test(r[0].error.message || "")) {   // booking-notes column not added to the database yet
       notesOn = false;
@@ -963,6 +970,11 @@ function noteAnswers(ans) {
     if (errs.length) { fail("Could not load some data. Please refresh. (" + errs[0].error.message + ")"); }
     D = { appts: r[0].data || [], treq: r[1].data || [], profiles: r[2].data || [], dogs: r[3].data || [], waivers: r[4].data || [], vax: r[5].data || [], bounds: b };
     if (photosOn) await loadPhotoUrls(); else D.photoUrls = {};
+    D.avatarUrls = {};
+    try {   // profile pictures: signed links, same private storage as the dog photos
+      var ap = D.profiles.map(function (p) { return p.avatar_path; }).filter(Boolean);
+      if (ap.length) { var su = await sb.storage.from("dog-photos").createSignedUrls(ap, 3600); ((su && su.data) || []).forEach(function (x) { if (x && x.path && x.signedUrl) D.avatarUrls[x.path] = x.signedUrl; }); }
+    } catch (e) { /* no pictures yet: the poodle stands in */ }
     try {   // waivers signed before the person had an account (table may not exist until pending-waivers.sql is run)
       var pw = await sb.from("pending_waivers").select("id,email,signed_name,waiver_version,signed_at,answers").is("claimed_at", null).order("signed_at", { ascending: false });
       D.pending = pw.error ? [] : (pw.data || []);
@@ -1403,6 +1415,12 @@ function noteAnswers(ans) {
     L.classList.toggle("hidden", !!profId); P.classList.toggle("hidden", !profId);
     if (profId) renderProfile(person); else renderStaffList();
   }
+  function personAvatar(p, big) {
+    var url = p.avatar_path && D.avatarUrls ? D.avatarUrls[p.avatar_path] : null, a = el("div", "dogpic" + (big ? "" : " sm") + (url ? "" : " nophoto"));
+    if (url) { var img = el("img"); img.src = url; img.alt = "Photo of " + (p.full_name || p.email || "this person"); img.loading = "lazy"; add(a, img); }
+    else { a.setAttribute("role", "img"); a.setAttribute("aria-label", "No photo yet"); }
+    return a;
+  }
   function renderStaffList() {
     var box = $("role-list"); box.innerHTML = "";
     var q = ($("staff-q").value || "").toLowerCase().trim(), order = { admin: 0, staff: 1, display: 2, customer: 3 };
@@ -1421,9 +1439,9 @@ function noteAnswers(ans) {
     shown.forEach(function (p) {
       if (roleFilter === "all") { var g = p.role === "customer" ? "Customers" : "Team"; if (g !== lastGroup) { lastGroup = g; add(box, el("h4", "pgrp", g)); } }
       var c = el("button", "pcard"); c.type = "button"; c.setAttribute("aria-label", "Open profile for " + (p.full_name || p.email));
-      var av = el("span", "pav av-" + p.role, initials(p)), tx = el("span", "ptx");
+      var av = personAvatar(p, false), tx = el("span", "ptx");
       add(tx, el("strong", null, p.full_name || "(no name yet)"), el("span", "pem", (p.email || "") + (p.id === me.id ? " (you)" : "")));
-      add(c, av, tx, roleBadge(p.role), el("span", "pgo", "›"));
+      add(c, av, el("span", "dr-slash", "/"), tx, roleBadge(p.role), el("span", "pgo", "›"));
       c.onclick = function () { profId = p.id; profWeek = mondayOf(ymdIn(new Date(), TZ)); renderStaff(true); window.scrollTo({ top: $("p-staff") ? $("p-staff").offsetTop : 0, behavior: "smooth" }); };
       add(box, c);
     });
@@ -1432,9 +1450,9 @@ function noteAnswers(ans) {
     var P = $("staff-profile"); P.innerHTML = "";
     var self = p.id === me.id;
     var back = el("button", "alt sm", "‹ Back to list"); back.type = "button"; back.onclick = function () { profId = null; renderStaff(true); };
-    var head = el("div", "phead"), av = el("span", "pav big av-" + p.role, initials(p)), ht = el("div");
+    var head = el("div", "phead"), av = personAvatar(p, true), ht = el("div");
     add(ht, el("h3", null, p.full_name || "(no name yet)"), roleBadge(p.role));
-    add(head, av, ht);
+    add(head, av, el("span", "dr-slash", "/"), ht);
     add(P, back, head);
 
     // --- contact ---
