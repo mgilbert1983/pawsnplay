@@ -62,6 +62,7 @@
           <select id="pnb-svc"><option value="">Select a service</option><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="groom">Dog Grooming</option><option value="walk">Dog Walking</option><option value="party">Birthday Party (request a quote)</option></select></div>
         <div class="f"><label for="pnb-date" id="pnb-datel">Date *</label><input id="pnb-date" type="date"></div>
       </div>
+      <p id="pnb-dropin" class="walkbox" style="margin-top:1rem;font-weight:600" hidden>Drop-ins are welcome! You don't need to book to visit the café. Booking just saves you a spot.</p>
       <div id="pnb-walkbox" class="walkbox" hidden>
         <div class="grid" style="margin-top:0">
           <div class="f"><label for="pnb-wtype">Type of walk *</label>
@@ -202,7 +203,7 @@
       });
     } catch (e) { if (id === reqId) slotsEl.textContent = "Could not load times. Please try again or call 778-737-7529."; }
   }
-  svc.onchange = () => { syncWalkUI(); loadSlots(); };
+  svc.onchange = () => { $("dropin").hidden = svc.value !== "cafe"; syncWalkUI(); loadSlots(); };
   dateEl.onchange = loadSlots;
   wtype.onchange = wextra.onchange = () => { syncWalkUI(); loadSlots(); };
   const onGroomChange = () => { groomMinutes = 0; syncWalkUI(); loadSlots(); };
