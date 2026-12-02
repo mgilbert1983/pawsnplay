@@ -458,6 +458,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-staff" class="panel">
       <h2>Accounts</h2>
+      <div id="staff-list-view">
+        <div class="pbar"><input id="staff-q" type="search" placeholder="Search name, email or phone" aria-label="Search accounts">
+          <div class="pfilters"><button type="button" id="sf-team" class="sm">Team</button><button type="button" id="sf-customer" class="alt sm">Customers</button><button type="button" id="sf-all" class="alt sm">Both</button></div></div>
+        <div id="role-list" class="pgrid"></div>
+      </div>
+      <div id="staff-profile" class="hidden"></div>
       <h3>Add a team member</h3>
       <form id="add-form" class="card" novalidate>
         <div class="form-grid">
@@ -478,13 +484,6 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <p class="msg" id="a-msg" role="status"></p>
         <div id="a-result"></div>
       </form>
-      <h3>Accounts</h3>
-      <div id="staff-list-view">
-        <div class="pbar"><input id="staff-q" type="search" placeholder="Search name, email or phone" aria-label="Search accounts">
-          <div class="pfilters"><button type="button" id="sf-team" class="sm">Team</button><button type="button" id="sf-customer" class="alt sm">Customers</button><button type="button" id="sf-all" class="alt sm">Both</button></div></div>
-        <div id="role-list" class="pgrid"></div>
-      </div>
-      <div id="staff-profile" class="hidden"></div>
       <h3>Backup</h3>
       <p class="muted">The free database has no automatic backups. Download this file regularly (for example every Friday) and keep it somewhere private.</p>
       <button class="act" id="backup" type="button">Download customers &amp; dogs backup (CSV)</button>
