@@ -1131,8 +1131,36 @@ function noteAnswers(ans) {
         if (j && j.ok) { inviteBtn.textContent = "Sent"; return; }
         fail(j && j.error ? j.error : "Invitations are not switched on yet. Use Send password reset instead."); inviteBtn.textContent = "Send invite"; inviteBtn.disabled = false;
       };
+      var delBtn = el("button", "act", "Delete"); delBtn.type = "button"; delBtn.style.marginLeft = ".4rem";
+      if (self) { delBtn.disabled = true; delBtn.title = "You cannot delete your own account."; }
+      var delNo = el("button", "act", "Cancel"); delNo.type = "button"; delNo.style.marginLeft = ".4rem"; delNo.hidden = true;
+      var delNote = el("div", null, ""); delNote.style.cssText = "font-size:.85rem;margin-top:.4rem;max-width:22rem"; delNote.hidden = true;
+      var delStage = 0, delHours = false;
+      function delReset() { delStage = 0; delHours = false; delBtn.textContent = "Delete"; delBtn.disabled = self; delNo.hidden = true; delNote.hidden = true; }
+      delNo.onclick = delReset;
+      delBtn.onclick = async function () {
+        if (delStage === 0) {
+          delStage = 1; delBtn.textContent = "Yes, delete " + (p.full_name || p.email || "this account"); delNo.hidden = false;
+          delNote.textContent = "This permanently removes the login, their dogs, waivers and vaccination records. It cannot be undone."; delNote.hidden = false; return;
+        }
+        delBtn.disabled = true; delNo.hidden = true; delBtn.textContent = "Deleting\u2026";
+        try {
+          // remove their uploaded vaccination files first (best effort)
+          var ls = await sb.storage.from("vaccination-records").list(p.id, { limit: 1000 });
+          if (ls && ls.data && ls.data.length) await sb.storage.from("vaccination-records").remove(ls.data.map(function (f) { return p.id + "/" + f.name; }));
+        } catch (e) { /* the account can still be deleted */ }
+        var r = await sb.rpc("admin_delete_account", { p_user: p.id, p_confirm_hours: delHours });
+        var d = r.data;
+        if (r.error || !d) { fail("Could not delete that account. Have you run the delete-account SQL in Supabase yet?"); delReset(); return; }
+        if (d.needs_confirm) {
+          delHours = true; delStage = 1; delBtn.disabled = false; delNo.hidden = false;
+          delBtn.textContent = "Delete anyway (" + d.hours + " clock-ins)"; delNote.textContent = d.reason; delNote.hidden = false; return;
+        }
+        if (!d.ok) { fail(d.reason || "Could not delete that account."); delReset(); return; }
+        await load();
+      };
       var td = function (n) { var x = el("td"); add(x, n); return x; };
-      var tdLast = td(reset); add(tdLast, inviteBtn);
+      var tdLast = td(reset); add(tdLast, inviteBtn); add(tdLast, delBtn); add(tdLast, delNo); add(tdLast, delNote);
       add(tr, td(el("span", null, p.full_name || "")), td(el("span", null, (p.email || "") + (self ? " (you)" : ""))), td(sel), td(save), tdLast);
       add(t, tr);
     });
