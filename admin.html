@@ -83,6 +83,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pbar input { flex: 1 1 220px; min-width: 0; }
 .pfilters { display: flex; flex-wrap: wrap; gap: 6px; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.pgrp { grid-column: 1 / -1; margin: 10px 0 0; }
 .pcard { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 18px; cursor: pointer; min-width: 0; }
 .pcard:hover, .pcard:focus-visible { border-color: #7b6ee6; box-shadow: 0 4px 14px rgba(123,110,230,.18); }
 .pav { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: #9a90e8; letter-spacing: .02em; }
@@ -304,10 +305,10 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
         <p class="msg" id="a-msg" role="status"></p>
         <div id="a-result"></div>
       </form>
-      <h3>Everyone with an account</h3>
+      <h3>Accounts</h3>
       <div id="staff-list-view">
         <div class="pbar"><input id="staff-q" type="search" placeholder="Search name, email or phone" aria-label="Search accounts">
-          <div class="pfilters"><button type="button" id="sf-all" class="sm">Everyone</button><button type="button" id="sf-team" class="alt sm">Team</button><button type="button" id="sf-customer" class="alt sm">Customers</button></div></div>
+          <div class="pfilters"><button type="button" id="sf-team" class="sm">Team</button><button type="button" id="sf-customer" class="alt sm">Customers</button><button type="button" id="sf-all" class="alt sm">Both</button></div></div>
         <div id="role-list" class="pgrid"></div>
       </div>
       <div id="staff-profile" class="hidden"></div>
@@ -1184,7 +1185,7 @@ function noteAnswers(ans) {
   };
 
   /* ---- Staff accounts (admin only): card list + profile page ---- */
-  var profId = null, profWeek = null, profRows = [], roleFilter = "all";
+  var profId = null, profWeek = null, profRows = [], roleFilter = "team";
   var ROLE_LABEL = { admin: "Admin", staff: "Staff", display: "Store display", customer: "Customer" };
   function initials(p) { var s = (p.full_name || p.email || "?").replace(/@.*/, "").trim().split(/[\s._-]+/).filter(Boolean); return ((s[0] || "?").charAt(0) + (s.length > 1 ? s[s.length - 1].charAt(0) : "")).toUpperCase(); }
   function roleBadge(r) { return badge(ROLE_LABEL[r] || r, r === "admin" ? "ok" : (r === "staff" ? "ok" : "")); }
@@ -1207,11 +1208,13 @@ function noteAnswers(ans) {
       return !q || [p.full_name, p.email, p.phone].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     var teamN = all.filter(function (p) { return p.role !== "customer"; }).length;
-    [["all", "Everyone (" + all.length + ")"], ["team", "Team (" + teamN + ")"], ["customer", "Customers (" + (all.length - teamN) + ")"]].forEach(function (f) {
+    [["team", "Team (" + teamN + ")"], ["customer", "Customers (" + (all.length - teamN) + ")"], ["all", "Both"]].forEach(function (f) {
       var b = $("sf-" + f[0]); b.textContent = f[1]; b.className = roleFilter === f[0] ? "sm" : "alt sm";
     });
     if (!shown.length) { add(box, el("p", "muted", "Nobody matches that.")); return; }
+    var lastGroup = null;
     shown.forEach(function (p) {
+      if (roleFilter === "all") { var g = p.role === "customer" ? "Customers" : "Team"; if (g !== lastGroup) { lastGroup = g; add(box, el("h4", "pgrp", g)); } }
       var c = el("button", "pcard"); c.type = "button"; c.setAttribute("aria-label", "Open profile for " + (p.full_name || p.email));
       var av = el("span", "pav av-" + p.role, initials(p)), tx = el("span", "ptx");
       add(tx, el("strong", null, p.full_name || "(no name yet)"), el("span", "pem", (p.email || "") + (p.id === me.id ? " (you)" : "")));
@@ -1223,7 +1226,7 @@ function noteAnswers(ans) {
   function renderProfile(p) {
     var P = $("staff-profile"); P.innerHTML = "";
     var self = p.id === me.id;
-    var back = el("button", "alt sm", "‹ Everyone"); back.type = "button"; back.onclick = function () { profId = null; renderStaff(true); };
+    var back = el("button", "alt sm", "‹ Back to list"); back.type = "button"; back.onclick = function () { profId = null; renderStaff(true); };
     var head = el("div", "phead"), av = el("span", "pav big av-" + p.role, initials(p)), ht = el("div");
     add(ht, el("h3", null, p.full_name || "(no name yet)"), roleBadge(p.role));
     add(head, av, ht);
