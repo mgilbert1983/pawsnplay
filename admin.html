@@ -83,6 +83,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pbar input { flex: 1 1 220px; min-width: 0; }
 .pfilters { display: flex; flex-wrap: wrap; gap: 6px; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .pill-txt { display: none; } .app-nav .pill { padding: 8px 14px; } }
 .pgrp { grid-column: 1 / -1; margin: 10px 0 0; }
 .pcard { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 18px; cursor: pointer; min-width: 0; }
 .pcard:hover, .pcard:focus-visible { border-color: #7b6ee6; box-shadow: 0 4px 14px rgba(123,110,230,.18); }
@@ -130,7 +131,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
   <a class="logo" href="index.html#top" aria-label="Paws n' Play, back to the website"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
   <nav class="app-nav" aria-label="Staff area">
     <span id="who" class="who"></span>
-    <a class="pill" href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener">📅 Google Calendar</a>
+    <a class="pill" href="https://calendar.google.com/calendar/u/1/r" target="_blank" rel="noopener" aria-label="Google Calendar">📅<span class="pill-txt">&nbsp;Google Calendar</span></a>
     <button id="refresh" type="button" class="pill">↻ Refresh</button>
     <button id="signout" type="button" class="pill solid">Sign out</button>
   </nav>
@@ -157,6 +158,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <button type="button" data-tab="records" aria-selected="false">📋 Waivers &amp; vaccinations</button>
       <button type="button" data-tab="purchases" aria-selected="false">🛒 Purchases</button>
       <button type="button" data-tab="clock" aria-selected="false">⏱️ Time clock</button>
+      <button type="button" data-tab="docs" aria-selected="false">📁 Documents</button>
       <button type="button" data-tab="staff" aria-selected="false" id="tab-staff">🔑 Accounts</button>
       <button type="button" data-tab="help" aria-selected="false">💡 Help</button>
     </nav>
@@ -282,6 +284,32 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
       <input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases">
       <p class="note" id="pur-sum"></p>
       <div class="scroll"><table id="pur-table"></table></div>
+    </section>
+
+    <section id="p-docs" class="panel">
+      <h2>Documents</h2>
+      <p class="muted">Guides, manuals and printable forms. Press <b>Open</b> to read a document, then print it from your browser if you need paper.</p>
+      <p class="msg" id="doc-msg" role="status"></p>
+      <input id="doc-q" type="search" placeholder="Search documents" aria-label="Search documents" style="max-width:24rem;width:100%">
+      <div class="pfilters" id="doc-tabs" style="margin:10px 0"></div>
+      <div id="doc-list"></div>
+      <div id="doc-admin" class="hidden">
+        <details class="card" id="doc-add" style="margin-top:16px"><summary><b>Add documents</b> (admins)</summary>
+          <p class="muted">Choose one or many files (PDF, Word, Excel or a photo, up to 15 MB each). Check the title and section on each line, then press <b>Upload</b>.</p>
+          <input type="file" id="doc-files" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,application/pdf,image/*">
+          <div id="doc-queue" style="margin-top:10px"></div>
+          <button type="button" class="act hidden" id="doc-up">Upload</button>
+        </details>
+        <details class="card" style="margin-top:12px"><summary><b>Add a link instead</b> (for example a Google Doc)</summary>
+          <p class="muted">The link must be shared so staff can open it ("Anyone with the link" in Google Drive).</p>
+          <div style="display:grid;gap:10px;max-width:520px">
+            <input id="dl-title" placeholder="Title" maxlength="120" aria-label="Title">
+            <select id="dl-sec" aria-label="Section"></select>
+            <input id="dl-url" type="url" placeholder="https://docs.google.com/..." maxlength="600" aria-label="Link">
+            <div><button type="button" class="act" id="dl-go">Add link</button></div>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section id="p-staff" class="panel">
@@ -770,7 +798,8 @@ function noteAnswers(ans) {
     if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); }
     await load();
     loadPurchases();
-    loadClock(); loadGym();
+    loadClock(); loadGym(); loadDocs();
+    if (role === "admin") $("doc-admin").classList.remove("hidden");
   }
 
   async function load() {
@@ -1431,6 +1460,135 @@ function noteAnswers(ans) {
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([doc.build()], { type: "application/pdf" }));
     a.download = "pawsnplay-hours-" + nm + "-" + f + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
   }
+
+  /* ---- Documents library ---- */
+  var DOC_SEC = [["tutorials", "Tutorials"], ["manuals", "Staff manuals"], ["forms", "Printable forms"], ["signs", "Signs & marketing"], ["other", "Other"]];
+  var docs = [], docSec = "all", docQueue = [];
+  function guessSection(n) {
+    n = n.toLowerCase();
+    if (/form|waiver|incident|checklist|log\b|release|acknowledg|feedback|booking|refund/.test(n)) return "forms";
+    if (/sign|brochure|price|menu|poster|flyer/.test(n)) return "signs";
+    if (/training|manual|register|orders|policy|handbook/.test(n)) return "manuals";
+    if (/guide|how|clock|tutorial/.test(n)) return "tutorials";
+    return "other";
+  }
+  function cleanTitle(f) { return f.replace(/\.[^.]+$/, "").replace(/^\d+[._\s-]+/, "").replace(/^Paws[-_ ]?n[-_ ]?Play[-_ ]?/i, "").replace(/[-_]+/g, " ").trim() || f; }
+  function secSelect(v) { var s = el("select"); DOC_SEC.forEach(function (x) { var o = el("option", null, x[1]); o.value = x[0]; if (x[0] === v) o.selected = true; add(s, o); }); return s; }
+  async function loadDocs() {
+    var r = await sb.from("documents").select("id,title,section,note,kind,file_path,file_name,link_url,sort_order,created_at").order("sort_order").order("title");
+    if (r.error) { $("doc-list").textContent = ""; add($("doc-list"), el("p", "muted", "The Documents library is not switched on yet. Ask Mike to run documents.sql.")); return; }
+    docs = r.data || []; renderDocs();
+  }
+  function renderDocs() {
+    var tabs = $("doc-tabs"); tabs.innerHTML = "";
+    [["all", "All (" + docs.length + ")"]].concat(DOC_SEC.map(function (x) { return [x[0], x[1] + " (" + docs.filter(function (d) { return d.section === x[0]; }).length + ")"]; })).forEach(function (f) {
+      var b = el("button", f[0] === docSec ? "sm" : "alt sm", f[1]); b.type = "button"; b.onclick = function () { docSec = f[0]; renderDocs(); }; add(tabs, b);
+    });
+    var box = $("doc-list"); box.innerHTML = "";
+    var q = ($("doc-q").value || "").toLowerCase().trim();
+    var shown = docs.filter(function (d) { return (docSec === "all" || d.section === docSec) && (!q || (d.title + " " + (d.note || "")).toLowerCase().indexOf(q) >= 0); });
+    if (!shown.length) { add(box, el("p", "muted", docs.length ? "Nothing matches that." : "No documents yet.")); return; }
+    DOC_SEC.forEach(function (sec) {
+      var list = shown.filter(function (d) { return d.section === sec[0]; }); if (!list.length) return;
+      add(box, el("h3", null, sec[1]));
+      var grid = el("div", "pgrid");
+      list.forEach(function (d) {
+        var c = el("div", "card"), ext = d.file_name ? (d.file_name.split(".").pop() || "").toUpperCase() : "LINK";
+        add(c, el("strong", null, d.title), el("div", "muted", (d.note ? d.note + " • " : "") + ext));
+        var row = el("div", "gact"), open = el("button", "act sm", "Open"); open.type = "button";
+        open.onclick = function () { openDoc(d, open); };
+        add(row, open);
+        if (role === "admin") {
+          var ed = el("button", "alt sm", "Edit"); ed.type = "button"; ed.onclick = function () { editDoc(d, c); };
+          add(row, ed);
+        }
+        add(c, row); add(grid, c);
+      });
+      add(box, grid);
+    });
+  }
+  async function openDoc(d, btn) {
+    var m = $("doc-msg"); m.textContent = ""; m.style.color = "";
+    if (d.kind === "link") { window.open(d.link_url, "_blank", "noopener"); return; }
+    var w = window.open("", "_blank");   // opened first so the browser does not block it
+    btn.disabled = true;
+    var r = await sb.storage.from("staff-documents").createSignedUrl(d.file_path, 300); btn.disabled = false;
+    if (r.error || !r.data) { if (w) w.close(); m.style.color = "var(--bad)"; m.textContent = "Could not open that document. Please try again."; return; }
+    if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl;
+  }
+  function editDoc(d, card) {
+    card.innerHTML = "";
+    var t = el("input"); t.value = d.title; t.maxLength = 120; t.setAttribute("aria-label", "Title");
+    var sec = secSelect(d.section); sec.setAttribute("aria-label", "Section");
+    var n = el("input"); n.value = d.note || ""; n.maxLength = 300; n.placeholder = "Short note (optional)"; n.setAttribute("aria-label", "Note");
+    var sv = el("button", "act sm", "Save"), cx = el("button", "alt sm", "Cancel"), del = el("button", "alt sm", "Delete");
+    [sv, cx, del].forEach(function (b) { b.type = "button"; });
+    var m = el("p", "msg"); m.setAttribute("role", "status");
+    sv.onclick = async function () {
+      if (!t.value.trim()) { m.textContent = "Add a title."; return; }
+      sv.disabled = true;
+      var r = await sb.from("documents").update({ title: t.value.trim(), section: sec.value, note: n.value.trim() || null }).eq("id", d.id).select("id");
+      if (r.error || !r.data || !r.data.length) { m.style.color = "var(--bad)"; m.textContent = "Could not save that."; sv.disabled = false; return; }
+      await loadDocs();
+    };
+    cx.onclick = renderDocs;
+    var armed = false;
+    del.onclick = async function () {
+      if (!armed) { armed = true; del.textContent = "Really delete?"; return; }
+      del.disabled = true;
+      var r = await sb.from("documents").delete().eq("id", d.id).select("id");
+      if (r.error || !r.data || !r.data.length) { m.style.color = "var(--bad)"; m.textContent = "Could not delete that."; del.disabled = false; return; }
+      if (d.kind === "file" && d.file_path) await sb.storage.from("staff-documents").remove([d.file_path]);
+      await loadDocs();
+    };
+    var row = el("div", "gact"); add(row, sv, cx, del);
+    add(card, t, sec, n, row, m); [t, sec, n].forEach(function (x) { x.style.cssText = "width:100%;min-width:0;box-sizing:border-box;margin-bottom:6px"; });
+  }
+  function renderQueue() {
+    var q = $("doc-queue"); q.innerHTML = ""; $("doc-up").classList.toggle("hidden", !docQueue.length);
+    docQueue.forEach(function (it, i) {
+      var row = el("div", "card"); row.style.cssText = "margin:6px 0;padding:10px";
+      var t = el("input"); t.value = it.title; t.maxLength = 120; t.setAttribute("aria-label", "Title"); t.style.cssText = "width:100%;min-width:0;box-sizing:border-box;margin-bottom:6px";
+      t.oninput = function () { it.title = t.value; };
+      var sec = secSelect(it.section); sec.setAttribute("aria-label", "Section"); sec.onchange = function () { it.section = sec.value; };
+      var rm = el("button", "alt sm", "Remove"); rm.type = "button"; rm.onclick = function () { docQueue.splice(i, 1); renderQueue(); };
+      var st = el("span", "muted", " " + it.file.name + " • " + (it.file.size / 1048576).toFixed(1) + " MB" + (it.state ? " • " + it.state : ""));
+      add(row, t, sec, rm, st); add(q, row);
+    });
+  }
+  $("doc-files").onchange = function () {
+    Array.prototype.forEach.call(this.files, function (f) { docQueue.push({ file: f, title: cleanTitle(f.name), section: guessSection(f.name), state: "" }); });
+    this.value = ""; renderQueue();
+  };
+  $("doc-up").onclick = async function () {
+    var btn = this, m = $("doc-msg"); btn.disabled = true; m.style.color = ""; m.textContent = "Uploading…";
+    var bad = 0, ok = 0, left = [];
+    for (var i = 0; i < docQueue.length; i++) {
+      var it = docQueue[i];
+      if (!it.title.trim()) { it.state = "needs a title"; bad++; left.push(it); continue; }
+      if (it.file.size > 15 * 1048576) { it.state = "over 15 MB"; bad++; left.push(it); continue; }
+      var ext = (it.file.name.split(".").pop() || "pdf").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "pdf";
+      var path = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + i) + "." + ext;
+      var up = await sb.storage.from("staff-documents").upload(path, it.file, { contentType: it.file.type || undefined, upsert: false });
+      if (up.error) { it.state = "upload failed"; bad++; left.push(it); continue; }
+      var ins = await sb.from("documents").insert({ title: it.title.trim(), section: it.section, kind: "file", file_path: path, file_name: it.file.name.slice(0, 200), sort_order: 100, created_by: me.id }).select("id");
+      if (ins.error || !ins.data || !ins.data.length) { await sb.storage.from("staff-documents").remove([path]); it.state = "not saved"; bad++; left.push(it); continue; }
+      ok++;
+    }
+    docQueue = left; renderQueue(); btn.disabled = false;
+    m.style.color = bad ? "var(--bad)" : "var(--ok, #0f7a3d)"; m.textContent = ok + " uploaded" + (bad ? ", " + bad + " need attention (see the lines below)." : ".");
+    await loadDocs();
+  };
+  $("dl-go").onclick = async function () {
+    var m = $("doc-msg"), t = $("dl-title").value.trim(), u = $("dl-url").value.trim(); m.style.color = "var(--bad)";
+    if (!t) { m.textContent = "Add a title for the link."; return; }
+    if (!/^https:\/\//i.test(u)) { m.textContent = "The link must start with https://"; return; }
+    var r = await sb.from("documents").insert({ title: t, section: $("dl-sec").value, kind: "link", link_url: u, created_by: me.id }).select("id");
+    if (r.error || !r.data || !r.data.length) { m.textContent = "Could not add that link."; return; }
+    $("dl-title").value = $("dl-url").value = ""; m.style.color = ""; m.textContent = "Link added."; await loadDocs();
+  };
+  DOC_SEC.forEach(function (x) { var o = el("option", null, x[1]); o.value = x[0]; add($("dl-sec"), o); });
+  $("doc-q").addEventListener("input", renderDocs);
   $("staff-q").addEventListener("input", function () { if (!profId) renderStaffList(); });
   ["all", "team", "customer"].forEach(function (k) { $("sf-" + k).onclick = function () { roleFilter = k; renderStaffList(); }; });
   function accountUrl() { return new URL("account.html", location.href).href; }
