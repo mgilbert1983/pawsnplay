@@ -127,9 +127,9 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 
 .stype { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-top: 3px; }
 .st-online { background: #e3f8ea; color: #1d6b3a; }
-.st-store { background: #ffe0f1; color: var(--deep); }
+.st-store { background: #ffb869; color: #5a2a00; }
 .st-hand { background: #eee; color: #555; }
-.rtable td { vertical-align: middle; border-bottom: 2px solid var(--deep) !important; } .rtable tr:hover td { background: transparent !important; } .rtable th { background: var(--deep) !important; color: #fff !important; border-bottom: 0 !important; } .rtable th:first-child { border-radius: 12px 0 0 0; } .rtable th:last-child { border-radius: 0 12px 0 0; } body.staff .rtable .ract button { background: var(--deep) !important; color: #fff !important; border: 2px solid var(--deep) !important; } body.staff .rtable .ract button:hover:not(:disabled) { background: #fff !important; color: var(--deep) !important; } .rtable td input { width: 100%; min-width: 150px; box-sizing: border-box; } .rtable .ract { white-space: nowrap; text-align: right; } .rtable .ract button { margin-left: 6px; }
+.rtable td { vertical-align: middle; border-bottom: 2px solid var(--deep) !important; } .rtable tr:hover td { background: transparent !important; } .rtable th { background: var(--deep) !important; color: #fff !important; border-bottom: 0 !important; } body.staff .rtable .ract button { background: var(--deep) !important; color: #fff !important; border: 2px solid var(--deep) !important; } body.staff .rtable .ract button:hover:not(:disabled) { background: #fff !important; color: var(--deep) !important; } .rtable td input { width: 100%; min-width: 150px; box-sizing: border-box; } .rtable .ract { white-space: nowrap; text-align: right; } .rtable .ract button { margin-left: 6px; }
 @media (max-width: 700px) { .rtable thead { display: none; } .rtable tr { display: block; padding: 10px 0; border-bottom: 2px solid var(--deep); } .rtable td { border-bottom: 0 !important; } .rtable td { display: block; border: 0; padding: 3px 0; } .rtable td[data-l]::before { content: attr(data-l) ": "; color: #777; font-size: .8rem; } .rtable td[data-l="Dog"]::before, .rtable td[data-l="Customer"]::before { display: none; } .rtable .ract { text-align: left; } .rtable .ract button { margin: 4px 6px 0 0; } }
 .gym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .gcard { padding: 14px 16px; background: #fff; border: 2px solid var(--line); border-radius: 18px; min-width: 0; }
@@ -326,8 +326,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <p>Every sale earns <b>30 free play gym minutes</b>, good <b>today only</b>. When the dog goes in, find the sale, then tap <b>Start 30 min</b>. Tap <b>Remove</b> only for a mistake or refund.</p>
       </div>
       <input id="gym-q" type="search" placeholder="Search name or email" aria-label="Search waiting free time" style="max-width:22rem;width:100%;margin-bottom:8px">
-      <div class="rule" aria-hidden="true"></div>
-      <div id="gym-ready"></div>
+            <div id="gym-ready"></div>
       <details class="card" id="gym-add"><summary><b>Add free time by hand</b> (in-store sale, or a gift)</summary>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
           <input id="gym-n" placeholder="Name" maxlength="80" aria-label="Name" style="flex:1 1 160px;min-width:0">
