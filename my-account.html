@@ -94,6 +94,11 @@
   <div id="app" class="hidden">
     <div class="card" id="waiver-card"></div>
 
+    <div id="gym-wrap" class="hidden">
+      <h2>Play gym time</h2>
+      <div id="gym-list"></div>
+    </div>
+
     <h2>My bookings</h2>
     <div id="timer-card" class="card hidden" aria-live="off"></div>
     <div id="bookings"></div>
@@ -276,8 +281,9 @@ function joinNames(names) {
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
     try { await sb.rpc("claim_my_pending_waivers"); } catch (_) {}   // attach any waiver signed before this account existed (ignored if not set up yet)
     await load();
-    loadBookings(); loadPurchases();
+    loadBookings(); loadPurchases(); loadGym();
     setInterval(function () { if (!document.hidden) { loadBookings(); loadPurchases(); } }, 60000);
+    setInterval(function () { if (!document.hidden) loadGym(); }, 15000);   // picks up "started" and "time added" by staff
   }
   async function load() {
     var r = await Promise.all([
@@ -542,6 +548,73 @@ function joinNames(names) {
       });
     }
     clearInterval(tickTimer); tickTimer = setInterval(function () { paintClock(first); }, 1000);
+  }
+
+  /* ---------- free play-gym time (30 minutes with a purchase) ---------- */
+  var gyms = [], greqs = [], gymTick = null, gymOpen = {};
+  async function loadGym() {
+    if (!me) return;
+    var r = await Promise.all([
+      sb.from("play_sessions").select("id,status,base_minutes,extra_minutes,started_at,ends_at,dog_name,created_at").in("status", ["ready", "running"]).order("created_at"),
+      sb.from("play_requests").select("id,session_id,minutes,status,created_at").order("created_at", { ascending: false }).limit(30)
+    ]);
+    if (r[0].error) { gyms = []; greqs = []; }          // not switched on yet: show nothing
+    else { gyms = r[0].data || []; greqs = (r[1] && r[1].data) || []; }
+    renderGym();
+  }
+  function renderGym() {
+    var wrap = $("gym-wrap"), box = $("gym-list"), now = Date.now();
+    clearInterval(gymTick);
+    if (!gyms.length) { wrap.classList.add("hidden"); box.innerHTML = ""; return; }
+    // do not rebuild a form while someone is choosing minutes
+    if (box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
+    wrap.classList.remove("hidden"); box.innerHTML = "";
+    var ready = gyms.filter(function (g) { return g.status === "ready"; }), running = gyms.filter(function (g) { return g.status === "running"; });
+    running.forEach(function (g) {
+      var c = el("div", "card"), clock = el("div", "clock"), sub = el("div", "muted"), extra = el("div");
+      clock.id = "gclock-" + g.id; sub.id = "gsub-" + g.id;
+      add(c, el("strong", null, "Play gym" + (g.dog_name ? " for " + g.dog_name : "")), clock, sub, extra);
+      var left = Date.parse(g.ends_at) - now;
+      if (left <= 15 * 60000) {
+        var pend = greqs.filter(function (q) { return q.session_id === g.id && q.status === "pending"; })[0];
+        var last = greqs.filter(function (q) { return q.session_id === g.id && q.status !== "pending"; })[0];
+        if (pend) add(extra, el("p", "msg", "Your request for " + pend.minutes + " more minutes has been sent. Staff will confirm it shortly."));
+        else {
+          if (last && last.status === "declined") add(extra, el("p", "muted", "Your last request was not approved. Please check with staff."));
+          var row = el("div", "req"), bx = el("div"), sel = el("select"), go = el("button", null, "Add more time"), msg = el("p", "msg");
+          sel.setAttribute("aria-label", "Minutes to add");
+          [15, 30, 45, 60].forEach(function (m) { var o = el("option", null, "+" + m + " minutes"); o.value = m; add(sel, o); });
+          go.type = "button"; msg.setAttribute("role", "status");
+          add(bx, el("label", null, "Want to stay longer?"), sel); add(row, bx, go); add(extra, row, msg);
+          go.onclick = async function () {
+            go.disabled = true; msg.style.color = "var(--bad)"; msg.textContent = "";
+            var x = await sb.rpc("request_play_time", { p_session: g.id, p_minutes: Number(sel.value) });
+            if (x.error) { msg.textContent = x.error.message || "Could not send your request. Please ask a staff member."; go.disabled = false; return; }
+            await loadGym();
+          };
+        }
+      }
+      add(box, c);
+    });
+    if (ready.length) {
+      var rc = el("div", "card");
+      add(rc, el("strong", null, ready.length === 1 ? "You have free play time waiting" : "You have " + ready.length + " free play times waiting"));
+      add(rc, el("p", "muted", "Every shop purchase includes " + (ready[0].base_minutes || 30) + " free minutes in the play gym. Show this page to a team member when your dog is ready to go in, and they will start the timer."));
+      add(box, rc);
+    }
+    paintGym();
+    gymTick = setInterval(paintGym, 1000);
+  }
+  function paintGym() {
+    var now = Date.now(), flip = false;
+    gyms.filter(function (g) { return g.status === "running"; }).forEach(function (g) {
+      var clock = $("gclock-" + g.id), sub = $("gsub-" + g.id); if (!clock) return;
+      var ms = Date.parse(g.ends_at) - now, was = gymOpen[g.id];
+      var open = ms <= 15 * 60000; if (was !== undefined && was !== open) flip = true; gymOpen[g.id] = open;
+      if (ms > 0) { clock.textContent = fmtDur(ms); clock.className = "clock" + (ms <= 15 * 60000 ? " warn" : ""); sub.textContent = ms <= 15 * 60000 ? "left. Your play time is almost up." : "left of your free play time"; }
+      else { clock.textContent = fmtDur(ms); clock.className = "clock over"; sub.textContent = "over your play time. Please check with staff."; }
+    });
+    if (flip) renderGym();
   }
 
   function paintClock(a) {

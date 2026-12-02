@@ -113,6 +113,14 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .to-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
 .to-item .muted { margin: 4px 0 0; overflow-wrap: anywhere; }
 .to-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .to-act input { flex: 1 1 180px; min-width: 0; }
+
+.gym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.gcard { padding: 14px 16px; background: #fff; border: 2px solid var(--line); border-radius: 18px; min-width: 0; }
+.gcard.warn { border-color: #e0a526; background: #fffaf0; } .gcard.over { border-color: var(--bad); background: #fdf3f1; }
+.gcard .clock { font-size: clamp(2.2rem, 7vw, 3rem); margin: 4px 0; }
+.gcard .gwho { font-weight: 800; overflow-wrap: anywhere; }
+.gcard .gact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.gcard .greq { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: #f0ecff; }
 </style>
 
 </head>
@@ -152,6 +160,22 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
     </nav>
 
     <section id="p-today" class="panel on">
+      <h2 id="gym-h">Play gym timers</h2>
+      <p class="muted">Every shop purchase earns 30 free minutes. Tap <b>Start</b> when the dog goes in. At 15 minutes left the customer can ask for more time and it shows up here.</p>
+      <p class="msg" id="gym-msg" role="status"></p>
+      <div id="gym-running" class="gym-grid"></div>
+      <h3>Free time waiting to start</h3>
+      <input id="gym-q" type="search" placeholder="Search name or email" aria-label="Search waiting free time" style="max-width:22rem;width:100%;margin-bottom:8px">
+      <div id="gym-ready" class="gym-grid"></div>
+      <details class="card" id="gym-add"><summary><b>Add free time by hand</b> (in-store sale, or a gift)</summary>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+          <input id="gym-n" placeholder="Name" maxlength="80" aria-label="Name" style="flex:1 1 160px;min-width:0">
+          <input id="gym-e" type="email" placeholder="Email (so it shows in their account)" maxlength="120" aria-label="Email" style="flex:2 1 220px;min-width:0">
+          <select id="gym-m" aria-label="Minutes"><option value="30">30 min</option><option value="15">15 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+          <button type="button" id="gym-go" class="act">Add</button>
+        </div>
+      </details>
+      <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
       <h2>Today's bookings</h2>
       <p class="muted" id="today-sub"></p>
       <p class="msg" id="appt-msg" role="status"></p>
@@ -744,7 +768,7 @@ function noteAnswers(ans) {
     if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); }
     await load();
     loadPurchases();
-    loadClock();
+    loadClock(); loadGym();
   }
 
   async function load() {
@@ -1648,6 +1672,101 @@ function noteAnswers(ans) {
     $("tc-note").value = ""; msg.textContent = tcOpen ? "Clocked out. Thank you!" : "Clocked in. Have a great shift!";
     await loadClock();
   };
+
+  /* ---------- Play gym timers (free 30 minutes per purchase) ---------- */
+  var gymRows = [], gymReqs = [], gymTick = null, gymOn = true;
+  function gymWho(g) { return g.owner_name || g.owner_email || "Guest"; }
+  async function loadGym() {
+    if (!me) return;
+    var r = await Promise.all([
+      sb.from("play_sessions").select("id,owner_email,owner_name,dog_name,base_minutes,extra_minutes,status,started_at,ends_at,created_at").in("status", ["ready", "running"]).order("created_at", { ascending: false }).limit(200),
+      sb.from("play_requests").select("id,session_id,minutes,created_at").eq("status", "pending").order("created_at")
+    ]);
+    var msg = $("gym-msg");
+    if (r[0].error) {
+      gymOn = false; gymRows = []; gymReqs = [];
+      msg.style.color = ""; msg.textContent = /schema cache|does not exist|play_sessions|42P01|PGRST20/i.test(r[0].error.message || "") ? "Play gym timers are not switched on yet. Run play-gym.sql in Supabase." : "Could not load the play gym timers.";
+      renderGym(); return;
+    }
+    gymOn = true; if (/not switched on|Could not load the play/.test(msg.textContent)) msg.textContent = "";
+    gymRows = r[0].data || []; gymReqs = (r[1] && r[1].data) || []; renderGym();
+  }
+  async function gymDo(btn, fn, args) {
+    btn.disabled = true; var m = $("gym-msg"); m.style.color = "var(--bad)"; m.textContent = "";
+    var x = await sb.rpc(fn, args);
+    if (x.error) { m.textContent = x.error.message || "That did not work. Please try again."; btn.disabled = false; return; }
+    await loadGym();
+  }
+  function renderGym() {
+    var run = $("gym-running"), rdy = $("gym-ready"), now = Date.now();
+    if (rdy.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;   // do not rebuild while typing a dog name
+    run.innerHTML = ""; rdy.innerHTML = ""; clearInterval(gymTick);
+    var running = gymRows.filter(function (g) { return g.status === "running"; }).sort(function (a, b) { return Date.parse(a.ends_at) - Date.parse(b.ends_at); });
+    var q = ($("gym-q").value || "").toLowerCase().trim();
+    var ready = gymRows.filter(function (g) { return g.status === "ready" && (!q || (gymWho(g) + " " + (g.owner_email || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
+    var attn = 0;
+    if (!running.length) add(run, el("p", "muted", "Nobody is in the play gym right now."));
+    running.forEach(function (g) {
+      var c = el("div", "gcard"); c.id = "gcard-" + g.id;
+      var clock = el("div", "clock"); clock.id = "gc-" + g.id; var sub = el("div", "muted"); sub.id = "gs-" + g.id;
+      add(c, el("div", "gwho", gymWho(g) + (g.dog_name ? " \u2022 " + g.dog_name : "")), clock, sub);
+      var rq = gymReqs.filter(function (x) { return x.session_id === g.id; })[0];
+      if (rq) {
+        var box = el("div", "greq"), ap = el("button", "act sm", "Approve"), no = el("button", "alt sm", "Decline");
+        ap.type = no.type = "button";
+        ap.onclick = function () { gymDo(ap, "staff_decide_play_request", { p_id: rq.id, p_status: "approved" }); };
+        no.onclick = function () { gymDo(no, "staff_decide_play_request", { p_id: rq.id, p_status: "declined" }); };
+        var ln = el("div", null, "Customer asks for +" + rq.minutes + " minutes"); ln.style.fontWeight = "700";
+        var bt = el("div", "gact"); add(bt, ap, no); add(box, ln, bt); add(c, box);
+      }
+      var act = el("div", "gact"), a15 = el("button", "alt sm", "+15 min"), a30 = el("button", "alt sm", "+30 min"), end = el("button", "alt sm", "End session");
+      [a15, a30, end].forEach(function (b) { b.type = "button"; });
+      a15.onclick = function () { gymDo(a15, "staff_add_play_time", { p_id: g.id, p_minutes: 15 }); };
+      a30.onclick = function () { gymDo(a30, "staff_add_play_time", { p_id: g.id, p_minutes: 30 }); };
+      end.onclick = function () { gymDo(end, "staff_end_play_session", { p_id: g.id }); };
+      add(act, a15, a30, end); add(c, act); add(run, c);
+    });
+    if (!ready.length) add(rdy, el("p", "muted", q ? "Nobody matches that." : "No free time waiting."));
+    ready.slice(0, 40).forEach(function (g) {
+      var c = el("div", "gcard"), dog = el("input"), st = el("button", "act sm", "Start " + g.base_minutes + " min"), no = el("button", "alt sm", "Remove");
+      dog.placeholder = "Dog's name (optional)"; dog.maxLength = 60; dog.setAttribute("aria-label", "Dog name"); dog.style.cssText = "width:100%;min-width:0;box-sizing:border-box;margin-top:6px";
+      st.type = no.type = "button";
+      st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
+      no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
+      var act = el("div", "gact"); add(act, st, no);
+      add(c, el("div", "gwho", gymWho(g)), el("div", "muted", (g.owner_email && g.owner_name ? g.owner_email + " \u2022 " : "") + "earned " + fmtDay(g.created_at)), dog, act); add(rdy, c);
+    });
+    paintGym();
+    gymTick = setInterval(paintGym, 1000);
+  }
+  function paintGym() {
+    var now = Date.now(), attn = 0;
+    gymRows.filter(function (g) { return g.status === "running"; }).forEach(function (g) {
+      var c = $("gcard-" + g.id), clock = $("gc-" + g.id), sub = $("gs-" + g.id); if (!c || !clock) return;
+      var ms = Date.parse(g.ends_at) - now;
+      clock.textContent = fmtDurS(ms);
+      c.className = "gcard" + (ms <= 0 ? " over" : ms <= 15 * 60000 ? " warn" : ""); clock.className = "clock" + (ms <= 0 ? " over" : ms <= 15 * 60000 ? " warn" : "");
+      sub.textContent = ms <= 0 ? "over time. Was due at " + fmtTime(g.ends_at) : "left \u2022 ends " + fmtTime(g.ends_at) + (g.extra_minutes ? " (+" + g.extra_minutes + " added)" : "");
+      if (ms <= 15 * 60000 || gymReqs.some(function (x) { return x.session_id === g.id; })) attn++;
+    });
+    var h = $("gym-h"); if (h) h.textContent = "Play gym timers" + (attn ? " (" + attn + " need attention)" : "");
+  }
+  function fmtDurS(ms) {
+    var s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    return (ms < 0 ? "-" : "") + (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(sec).padStart(2, "0");
+  }
+  $("gym-q").addEventListener("input", renderGym);
+  $("gym-go").onclick = async function () {
+    var btn = this, name = $("gym-n").value.trim(), email = $("gym-e").value.trim();
+    var m = $("gym-msg"); m.style.color = "var(--bad)";
+    if (!name && !email) { m.textContent = "Please add a name or an email."; return; }
+    btn.disabled = true; m.textContent = "";
+    var x = await sb.rpc("staff_create_play_gift", { p_email: email, p_name: name, p_minutes: Number($("gym-m").value) });
+    btn.disabled = false;
+    if (x.error) { m.textContent = x.error.message || "Could not add that."; return; }
+    $("gym-n").value = $("gym-e").value = ""; m.style.color = ""; m.textContent = "Added. It is in the waiting list below."; await loadGym();
+  };
+  setInterval(function () { if (!document.hidden && me && $("p-today").classList.contains("on") && gymOn) loadGym(); }, 15000);
 
   /* ---------- Time off requests ---------- */
   var toRows = [];
