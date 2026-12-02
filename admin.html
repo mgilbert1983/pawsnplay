@@ -643,7 +643,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
   <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
   <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
 </footer>
-<script src="pnp-menu.js?v=2"></script>
+<script src="pnp-menu.js?v=3"></script>
 
 <script src="pnp-config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -1459,6 +1459,22 @@ function noteAnswers(ans) {
     var back = el("button", "alt sm", "‹ Back to list"); back.type = "button"; back.onclick = function () { profId = null; renderStaff(true); };
     var head = el("div", "phead"), av = personAvatar(p, true), ht = el("div");
     add(ht, el("h3", null, p.full_name || "(no name yet)"), roleBadge(p.role));
+    if (self) {
+      var pf = el("input"), pb = el("button", "alt sm", "Change my photo"), pm = el("div", "muted");
+      pf.type = "file"; pf.accept = "image/jpeg,image/png,image/webp"; pf.hidden = true; pb.type = "button"; pb.style.marginTop = "8px";
+      pb.onclick = function () { pf.click(); };
+      pf.onchange = async function () {
+        var f = pf.files && pf.files[0]; if (!f) return; pm.style.color = ""; pm.textContent = "Saving…";
+        try {
+          p.avatar_path = await window.pnpSaveAvatar(sb, me, f, p.avatar_path);
+          var su = await sb.storage.from("dog-photos").createSignedUrl(p.avatar_path, 3600);
+          if (su.data && su.data.signedUrl) { D.avatarUrls = D.avatarUrls || {}; D.avatarUrls[p.avatar_path] = su.data.signedUrl; }
+          renderProfile(p);
+        } catch (e) { pm.style.color = "var(--bad)"; pm.textContent = window.pnpAvatarError(e); }
+        pf.value = "";
+      };
+      add(ht, pb, pf, pm);
+    }
     ht.classList.add("slashed"); add(head, av, ht);
     add(P, back, head);
 

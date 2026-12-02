@@ -38,17 +38,21 @@ window.pnpMenuProfile = async function (sb, user, roleLabel) {
   file.onclick = function (e) { e.stopPropagation(); };
   file.onchange = async function () {
     var f = file.files && file.files[0]; if (!f) return; msg.textContent = "Saving…";
-    try {
-      var bmp = await createImageBitmap(f), sc = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
-      c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-      var blob = await new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.85); });
-      var path = user.id + "/me-" + Date.now() + ".jpg", up = await sb.storage.from("dog-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
-      if (up.error) throw up.error;
-      var u = await sb.from("profiles").update({ avatar_path: path }).eq("id", user.id).select("id");
-      if (u.error || !u.data || !u.data.length) { await sb.storage.from("dog-photos").remove([path]); throw (u.error || new Error("not saved")); }
-      if (prof.avatar_path) await sb.storage.from("dog-photos").remove([prof.avatar_path]);
-      prof.avatar_path = path; msg.textContent = "Photo saved."; show(path);
-    } catch (e) { msg.textContent = /avatar_path/.test((e && e.message) || "") ? "Photos are not switched on yet. Run profile-photo.sql in Supabase." : "Could not save that photo. Try a different picture."; }
+    try { prof.avatar_path = await window.pnpSaveAvatar(sb, user, f, prof.avatar_path); msg.textContent = "Photo saved."; show(prof.avatar_path); }
+    catch (e) { msg.textContent = window.pnpAvatarError(e); }
     file.value = "";
   };
 };
+/* shrink a picture, store it in the person's own folder, point their profile at it; returns the new path */
+window.pnpSaveAvatar = async function (sb, user, f, oldPath) {
+  var bmp = await createImageBitmap(f), sc = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  var blob = await new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.85); });
+  var path = user.id + "/me-" + Date.now() + ".jpg", up = await sb.storage.from("dog-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (up.error) throw up.error;
+  var u = await sb.from("profiles").update({ avatar_path: path }).eq("id", user.id).select("id");
+  if (u.error || !u.data || !u.data.length) { await sb.storage.from("dog-photos").remove([path]); throw (u.error || new Error("not saved")); }
+  if (oldPath) await sb.storage.from("dog-photos").remove([oldPath]);
+  return path;
+};
+window.pnpAvatarError = function (e) { return /avatar_path/.test((e && e.message) || "") ? "Photos are not switched on yet. Run profile-photo.sql in Supabase." : "Could not save that photo. Try a different picture."; };
