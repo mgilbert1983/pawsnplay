@@ -223,8 +223,10 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .dr-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .dogrow > summary .chev { margin-left: 0; }
 @media (max-width: 640px) { .dogrow > summary { flex-wrap: wrap; } .dr-tags { order: 5; width: 100%; justify-content: flex-start; margin-left: 0; } .dogrow > summary > div { flex: 1 1 120px; white-space: normal; } }
-.howto { margin: 4px 0 14px; max-width: 46rem; }
-.howto p { margin: 8px 0 4px; } .howto ol, .howto ul { margin: 4px 0 8px; padding-left: 1.3rem; } .howto li { margin: 3px 0; }
+.howto { margin: 6px 0 18px; }
+.howto p { margin: 0 !important; max-width: 46rem; font-size: .98rem; line-height: 1.55; }
+.howto b { color: var(--deep); }
+.rule { height: 2px; width: 100%; margin: 16px 0 18px; background: var(--purple); border-radius: 2px; }
 </style>
 
 </head>
@@ -318,6 +320,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <p>Every sale earns <b>30 free play gym minutes</b>, good <b>today only</b>. When the dog goes in, find the sale, then tap <b>Start 30 min</b>. Tap <b>Remove</b> only for a mistake or refund.</p>
       </div>
       <input id="gym-q" type="search" placeholder="Search name or email" aria-label="Search waiting free time" style="max-width:22rem;width:100%;margin-bottom:8px">
+      <div class="rule" aria-hidden="true"></div>
       <div id="gym-ready" class="gym-grid"></div>
       <details class="card" id="gym-add"><summary><b>Add free time by hand</b> (in-store sale, or a gift)</summary>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
