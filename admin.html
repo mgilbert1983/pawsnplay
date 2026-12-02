@@ -120,12 +120,14 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 
 /* ===== Staff Area look: icon-tile menu, white and pink bands, pink buttons that swap on hover ===== */
 body.staff { background: #fff; }
-.tabs { --pad: 8px; --tile-r: 18px; display: grid !important; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 6px; padding: var(--pad) !important; border-radius: calc(var(--tile-r) + var(--pad)) !important; background: #fff; border: 1px solid var(--line) !important; box-shadow: 0 10px 28px rgba(123,104,238,.16); }
-.tabs button { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; margin: 0 !important; padding: 8px 4px !important; border: 0 !important; border-radius: var(--tile-r) !important; background: #fdf1fe !important; color: var(--deep) !important; font-size: .8rem !important; font-weight: 700 !important; line-height: 1.12; white-space: normal !important; text-align: center; transition: background-color .2s, color .2s, transform .15s, box-shadow .2s; }
+.tabs { --pad: 8px; --tile-r: 18px; display: grid !important; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 6px; margin-top: 8px !important; padding: 14px 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative; isolation: isolate; }
+.tabs::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: var(--pink); }
+body.staff { overflow-x: clip; }
+.tabs button { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; margin: 0 !important; padding: 8px 4px !important; border: 0 !important; border-radius: var(--tile-r) !important; background: transparent !important; color: var(--deep) !important; font-size: .8rem !important; font-weight: 700 !important; line-height: 1.12; white-space: normal !important; text-align: center; transition: background-color .2s, color .2s, transform .15s, box-shadow .2s; }
 .tabs .ti { font-size: 1.35rem; line-height: 1; }
 .tabs button[aria-selected="true"] { background: var(--purple) !important; color: #fff !important; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), 0 6px 14px rgba(123,104,238,.35); }
 .tabs button:not([aria-selected="true"]):hover { background: var(--purple) !important; color: var(--pink) !important; transform: translateY(-2px); }
-@media (max-width: 960px) { .tabs { --pad: 7px; --tile-r: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .tabs button { min-height: 62px; } .tabs button:last-child:nth-child(odd) { grid-column: auto !important; } }
+@media (max-width: 960px) { .tabs { --tile-r: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .tabs button { min-height: 62px; } .tabs button:last-child:nth-child(odd) { grid-column: auto !important; } }
 .band { margin: 0 calc(50% - 50vw); padding: 30px calc(50vw - 50%) 34px; }
 .band.white { background: #fff; } .band.pink { background: var(--pink); }
 .band:not(:has(> :not(.hidden))) { display: none; }
