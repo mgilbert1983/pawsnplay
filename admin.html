@@ -205,6 +205,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #cust-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; align-items: stretch; }
 #cust-list .custcard { margin: 0; }
 .cc-head .badge { flex: none; margin-top: 2px; }
+.cc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .cc-name { display: block; color: var(--deep); }
 @media (max-width: 520px) { #cust-list { grid-template-columns: 1fr; } }
 </style>
@@ -1202,7 +1203,15 @@ function noteAnswers(ans) {
       var w = D.waivers.filter(function (x) { return x.owner_id === p.id; })[0];
       add(info, el("strong", "cc-name", p.full_name || "(no name yet)"), el("div", "muted", [p.email, p.phone].filter(Boolean).join(" • ")));
       if (p.emergency_name || p.emergency_phone) add(info, el("div", "muted", "Emergency: " + [p.emergency_name, p.emergency_phone].filter(Boolean).join(" ")));
-      add(head, info, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad")); add(c, head);
+      var tags = el("div", "cc-tags"), today = ymdIn(new Date(), TZ);
+      add(tags, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad"));
+      dogs.forEach(function (d) {
+        ["rabies", "bordetella"].forEach(function (v) {
+          var st = vaxStatus(D.vax, d.id, v, today), label = (dogs.length > 1 ? d.name + ": " : "") + (v === "rabies" ? "Rabies" : "Kennel cough");
+          add(tags, badge(label + " " + ({ ok: "OK until " + st.d, expired: "EXPIRED " + st.d, pending: "awaiting review", missing: "missing" })[st.s], st.s === "ok" ? "ok" : st.s === "pending" ? "warn" : "bad"));
+        });
+      });
+      add(head, info, tags); add(c, head);
       var dl = el("div", "cc-dogs");
       dogs.forEach(function (d) { add(dl, dogLine(d, p)); });
       if (!dogs.length) add(dl, el("div", "muted", "No dogs added yet."));
