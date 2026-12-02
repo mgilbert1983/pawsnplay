@@ -613,24 +613,39 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <textarea id="so-topic" rows="2" maxlength="400" placeholder="e.g. Holiday grooming appointments are open" style="width:100%;margin:6px 0 10px"></textarea>
         <label for="so-notes"><strong>Anything to include or change?</strong> <span class="muted">(optional: prices, dates, mood)</span></label>
         <input id="so-notes" maxlength="400" placeholder="e.g. cozy winter feel, mention walk-ins welcome" style="width:100%;margin:6px 0 10px">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-          <select id="so-format" aria-label="Picture shape">
-            <option value="portrait">Feed post, tall (4:5)</option>
-            <option value="square">Feed post, square</option>
-            <option value="story">Story (9:16)</option>
+        <label for="so-files"><strong>Reference pictures</strong> <span class="muted">(optional, up to 3: your dog, the café, a product)</span></label>
+        <input id="so-files" type="file" accept="image/*" multiple style="display:block;margin:6px 0 8px">
+        <div id="so-thumbs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+        <div id="so-refmode-row" class="hidden" style="margin-bottom:10px">
+          <label for="so-refmode"><strong>How should Gemini use them?</strong></label>
+          <select id="so-refmode" style="display:block;margin-top:6px">
+            <option value="inspire">As inspiration for new artwork</option>
+            <option value="keep">Keep my photo, just style it up</option>
           </select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <span class="muted">Makes 3 sizes: portrait 1080&times;1440 (posted), square 1080&times;1080, highlight cover 400&times;400</span>
           <button type="button" id="so-go" class="act">Generate</button>
         </div>
       </div>
       <p class="msg" id="so-msg" role="status"></p>
       <div id="so-review" class="card hidden">
-        <canvas id="so-canvas" width="1080" height="1350" style="width:100%;max-width:420px;height:auto;display:block;margin:0 auto 12px;border-radius:12px" aria-label="Post preview"></canvas>
+        <canvas id="so-canvas" width="1080" height="1440" style="width:100%;max-width:420px;height:auto;display:block;margin:0 auto 8px;border-radius:12px" aria-label="Portrait post preview (this one is posted)"></canvas>
+        <p class="muted" style="text-align:center;margin:0 0 8px">Portrait 3:4, posted to Instagram and Facebook</p>
+        <div style="display:flex;gap:12px;justify-content:center;align-items:flex-end;margin-bottom:12px">
+          <figure style="margin:0;text-align:center"><canvas id="so-canvas-sq" width="1080" height="1080" style="width:150px;height:150px;border-radius:8px" aria-label="Square version preview"></canvas><figcaption class="muted">Square 1:1</figcaption></figure>
+          <figure style="margin:0;text-align:center"><canvas id="so-canvas-hl" width="400" height="400" style="width:100px;height:100px;border-radius:50%" aria-label="Highlight cover preview"></canvas><figcaption class="muted">Highlight cover</figcaption></figure>
+        </div>
         <label for="so-head"><strong>Headline on the picture</strong></label>
         <input id="so-head" maxlength="60" style="width:100%;margin:6px 0 10px">
         <label for="so-sub"><strong>Small line under it</strong></label>
         <input id="so-sub" maxlength="90" style="width:100%;margin:6px 0 10px">
         <label for="so-cap"><strong>Caption</strong></label>
         <textarea id="so-cap" rows="6" maxlength="2200" style="width:100%;margin:6px 0 10px"></textarea>
+        <fieldset id="so-graphics" style="border:0;padding:0;margin:0 0 12px">
+          <legend><strong>Brand graphics on the picture</strong> <span class="muted">(logo badge plus up to 2 dogs)</span></legend>
+          <div id="so-glist" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"></div>
+        </fieldset>
         <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px">
           <label><input type="checkbox" id="so-ig" checked> Instagram</label>
           <label><input type="checkbox" id="so-fb" checked> Facebook</label>
@@ -2597,7 +2612,7 @@ function noteAnswers(ans) {
   start();
 })();
 </script>
-<script src="pnp-social.js?v=1"></script>
+<script src="pnp-social.js?v=3"></script>
 <script>
 /* Banner picture glides at its own speed while you scroll (same idea as the photo banners on the home page) */
 (function () {
