@@ -69,6 +69,7 @@ body.staff #gym-running .gcard button:not(.danger):not(.no):not(.link):hover:not
 .appt-timer { padding: 8px 14px; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 details.appt > summary .appt-side + .chev { margin-left: 0; }
 details.appt > summary > div:not(.dogpic) { flex: 1 1 0; min-width: 0; }
+details.appt > summary .dr-slash { flex: none; }
 @media (max-width: 560px) { details.appt > summary { flex-wrap: wrap; } .appt-side { margin-left: 0; width: 100%; order: 3; justify-content: flex-start; } details.appt > summary .chev { order: 2; } }
 details.appt[open] > summary .chev { transform: rotate(180deg); }
 .appt-body { padding: 0 20px 18px; border-top: 1px solid var(--line); }
@@ -1137,7 +1138,7 @@ function noteAnswers(ans) {
       qs.onclick = function (e) { e.preventDefault(); e.stopPropagation(); c.open = true; tb.openPanel(); };
       add(side, chip, qs);
     }
-    add(body, tags); add(sum, dogAvatar(dog, true), body, side, el("span", "chev", "▾")); add(c, sum);
+    add(body, tags); add(sum, dogAvatar(dog, true), el("span", "dr-slash", "/"), body, side, el("span", "chev", "▾")); add(c, sum);
     var panel = el("div", "appt-body");
     if (d) add(panel, dogInfo(d, owner));
     else {
