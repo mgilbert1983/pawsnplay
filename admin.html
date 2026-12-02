@@ -227,6 +227,16 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
     <section id="p-today" class="panel on">
       <h2 id="gym-h">Play gym timers</h2>
       <p class="muted">Every shop purchase earns 30 free minutes, good <b>only on the day of the purchase</b>. Unused time is gone at the end of the day. Tap <b>Start</b> when the dog goes in. At 15 minutes left the customer can ask for more time and it shows up here.</p>
+      <div class="card" id="gym-now">
+        <strong>Start a timer now</strong>
+        <div class="muted" style="margin:2px 0 8px">For anyone in the play gym who doesn't have free time waiting: a cafe guest, a booking, a walk-in. Type their name and tap Start.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <input id="gn-n" placeholder="Name (e.g. Steve)" maxlength="80" aria-label="Person's name" style="flex:1 1 160px;min-width:0">
+          <input id="gn-d" placeholder="Dog's name (e.g. Pearl)" maxlength="60" aria-label="Dog's name" style="flex:1 1 160px;min-width:0">
+          <select id="gn-m" aria-label="Minutes"><option value="30">30 min</option><option value="15">15 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option></select>
+          <button type="button" id="gn-go" class="act">Start timer</button>
+        </div>
+      </div>
       <p class="msg" id="gym-msg" role="status"></p>
       <div id="gym-running" class="gym-grid"></div>
       <h3>Free time waiting to start</h3>
@@ -2078,6 +2088,15 @@ function noteAnswers(ans) {
     btn.disabled = false;
     if (x.error) { m.textContent = x.error.message || "Could not add that."; return; }
     $("gym-n").value = $("gym-e").value = ""; m.style.color = ""; m.textContent = "Added. It is in the waiting list below."; await loadGym();
+  };
+  $("gn-go").onclick = async function () {
+    var btn = this, n = $("gn-n").value.trim(), d = $("gn-d").value.trim(), m = $("gym-msg"); m.style.color = "var(--bad)";
+    if (!n && !d) { m.textContent = "Please type a name or the dog's name first."; return; }
+    btn.disabled = true; m.textContent = "";
+    var x = await sb.rpc("staff_start_timer_now", { p_name: n, p_dog: d, p_minutes: Number($("gn-m").value) });
+    btn.disabled = false;
+    if (x.error) { m.textContent = /staff_start_timer_now|schema cache|does not exist/i.test(x.error.message || "") ? "Starting by hand is not switched on yet. Run play-gym-manual-timer.sql in Supabase." : (x.error.message || "Could not start that."); return; }
+    $("gn-n").value = $("gn-d").value = ""; m.style.color = ""; m.textContent = "Timer started."; await loadGym();
   };
   setInterval(function () { if (!document.hidden && me && $("p-today").classList.contains("on") && gymOn) loadGym(); }, 15000);
 
