@@ -195,19 +195,23 @@ body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 .dogrow > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
 .dogrow > summary::-webkit-details-marker { display: none; }
 .dogrow > summary .dogpic { width: 44px; height: 44px; border-width: 2px; margin: 0; flex: none; }
-.dogrow > summary > div { flex: 1 1 0; min-width: 0; }
+.dogrow > summary > div { flex: 0 0 auto; min-width: 0; white-space: nowrap; }
 .dogrow > summary .chev { margin-left: auto; color: var(--deep); transition: transform .2s; }
 .dogrow[open] > summary .chev { transform: rotate(180deg); }
 .dogrow > .appt-body { padding: 4px 16px 16px; }
 body.staff .band.pink .dogrow { background: #fdf1fe; }
 #p-customers h2 { margin-bottom: 14px !important; }
 #q { margin-bottom: 18px; }
-#cust-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; align-items: stretch; }
+#cust-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 14px; align-items: stretch; }
 #cust-list .custcard { margin: 0; }
 .cc-head .badge { flex: none; margin-top: 2px; }
 .cc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .cc-name { display: block; color: var(--deep); }
-@media (max-width: 520px) { #cust-list { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { #cust-list { grid-template-columns: 1fr; } }
+.dr-slash { color: var(--deep); font-weight: 800; font-size: 1.4rem; line-height: 1; flex: none; }
+.dr-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.dogrow > summary .chev { margin-left: 0; }
+@media (max-width: 640px) { .dogrow > summary { flex-wrap: wrap; } .dr-tags { order: 5; width: 100%; justify-content: flex-start; margin-left: 0; } .dogrow > summary > div { flex: 1 1 120px; white-space: normal; } }
 </style>
 
 </head>
@@ -1186,7 +1190,12 @@ function noteAnswers(ans) {
   function dogLine(d, owner) {
     var line = el("details", "dogrow"), sum = el("summary"), body = el("div");
     add(body, el("strong", null, d.name), el("span", "muted", d.breed ? "  " + d.breed : ""));
-    add(sum, dogAvatar(d, true), body, el("span", "chev", "▾")); add(line, sum);
+    var vt = el("span", "dr-tags"), today = ymdIn(new Date(), TZ);
+    ["rabies", "bordetella"].forEach(function (v) {
+      var st = vaxStatus(D.vax, d.id, v, today), label = v === "rabies" ? "Rabies" : "Kennel cough";
+      add(vt, badge(label + " " + ({ ok: "OK until " + st.d, expired: "EXPIRED " + st.d, pending: "awaiting review", missing: "missing" })[st.s], st.s === "ok" ? "ok" : st.s === "pending" ? "warn" : "bad"));
+    });
+    add(sum, dogAvatar(d, true), el("span", "dr-slash", "/"), body, vt, el("span", "chev", "▾")); add(line, sum);
     add(line, add(el("div", "appt-body"), dogInfo(d, owner, true)));
     return line;
   }
@@ -1205,12 +1214,6 @@ function noteAnswers(ans) {
       if (p.emergency_name || p.emergency_phone) add(info, el("div", "muted", "Emergency: " + [p.emergency_name, p.emergency_phone].filter(Boolean).join(" ")));
       var tags = el("div", "cc-tags"), today = ymdIn(new Date(), TZ);
       add(tags, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad"));
-      dogs.forEach(function (d) {
-        ["rabies", "bordetella"].forEach(function (v) {
-          var st = vaxStatus(D.vax, d.id, v, today), label = (dogs.length > 1 ? d.name + ": " : "") + (v === "rabies" ? "Rabies" : "Kennel cough");
-          add(tags, badge(label + " " + ({ ok: "OK until " + st.d, expired: "EXPIRED " + st.d, pending: "awaiting review", missing: "missing" })[st.s], st.s === "ok" ? "ok" : st.s === "pending" ? "warn" : "bad"));
-        });
-      });
       add(head, info, tags); add(c, head);
       var dl = el("div", "cc-dogs");
       dogs.forEach(function (d) { add(dl, dogLine(d, p)); });
