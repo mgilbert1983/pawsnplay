@@ -213,6 +213,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .band.white .pcard { background: #fdf1fe !important; }
 .pcard .dogpic.sm { width: 52px; height: 52px; margin: 0; flex: none; }
 .phead .dogpic { width: 84px; height: 84px; margin: 0; flex: none; }
+.slashed { position: relative; padding-left: 24px; }
+.slashed::before { content: ""; position: absolute; left: 6px; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--deep); transform: skewX(-18deg); }
+.pnrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pnrow strong { min-width: 0; }
+.pnrow .badge { flex: none; }
+@media (max-width: 520px) { .pcard .pnrow .badge { display: inline-block; } }
 .dr-slash { color: var(--deep); font-weight: 800; font-size: 1.4rem; line-height: 1; flex: none; }
 .dr-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .dogrow > summary .chev { margin-left: 0; }
@@ -1150,7 +1156,7 @@ function noteAnswers(ans) {
       qs.onclick = function (e) { e.preventDefault(); e.stopPropagation(); c.open = true; tb.openPanel(); };
       add(side, chip, qs);
     }
-    add(body, tags); add(sum, dogAvatar(dog, true), el("span", "dr-slash", "/"), body, side, el("span", "chev", "▾")); add(c, sum);
+    add(body, tags); body.classList.add("slashed"); add(sum, dogAvatar(dog, true), body, side, el("span", "chev", "▾")); add(c, sum);
     var panel = el("div", "appt-body");
     if (d) add(panel, dogInfo(d, owner));
     else {
@@ -1208,7 +1214,7 @@ function noteAnswers(ans) {
       var st = vaxStatus(D.vax, d.id, v, today), label = v === "rabies" ? "Rabies" : "Kennel cough";
       add(vt, badge(label + " " + ({ ok: "OK until " + st.d, expired: "EXPIRED " + st.d, pending: "awaiting review", missing: "missing" })[st.s], st.s === "ok" ? "ok" : st.s === "pending" ? "warn" : "bad"));
     });
-    add(sum, dogAvatar(d, true), el("span", "dr-slash", "/"), body, vt, el("span", "chev", "▾")); add(line, sum);
+    body.classList.add("slashed"); add(sum, dogAvatar(d, true), body, vt, el("span", "chev", "▾")); add(line, sum);
     add(line, add(el("div", "appt-body"), dogInfo(d, owner, true)));
     return line;
   }
@@ -1440,8 +1446,9 @@ function noteAnswers(ans) {
       if (roleFilter === "all") { var g = p.role === "customer" ? "Customers" : "Team"; if (g !== lastGroup) { lastGroup = g; add(box, el("h4", "pgrp", g)); } }
       var c = el("button", "pcard"); c.type = "button"; c.setAttribute("aria-label", "Open profile for " + (p.full_name || p.email));
       var av = personAvatar(p, false), tx = el("span", "ptx");
-      add(tx, el("strong", null, p.full_name || "(no name yet)"), el("span", "pem", (p.email || "") + (p.id === me.id ? " (you)" : "")));
-      add(c, av, el("span", "dr-slash", "/"), tx, roleBadge(p.role), el("span", "pgo", "›"));
+      var nr = el("span", "pnrow"); add(nr, el("strong", null, p.full_name || "(no name yet)"), roleBadge(p.role));
+      add(tx, nr, el("span", "pem", (p.email || "") + (p.id === me.id ? " (you)" : "")));
+      tx.classList.add("slashed"); add(c, av, tx, el("span", "pgo", "›"));
       c.onclick = function () { profId = p.id; profWeek = mondayOf(ymdIn(new Date(), TZ)); renderStaff(true); window.scrollTo({ top: $("p-staff") ? $("p-staff").offsetTop : 0, behavior: "smooth" }); };
       add(box, c);
     });
@@ -1452,7 +1459,7 @@ function noteAnswers(ans) {
     var back = el("button", "alt sm", "‹ Back to list"); back.type = "button"; back.onclick = function () { profId = null; renderStaff(true); };
     var head = el("div", "phead"), av = personAvatar(p, true), ht = el("div");
     add(ht, el("h3", null, p.full_name || "(no name yet)"), roleBadge(p.role));
-    add(head, av, el("span", "dr-slash", "/"), ht);
+    ht.classList.add("slashed"); add(head, av, ht);
     add(P, back, head);
 
     // --- contact ---
