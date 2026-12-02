@@ -312,8 +312,8 @@ body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected
     </section>
 
     <section id="p-purchases" class="panel">
-      <h2>Website purchases</h2>
-      <p class="muted">Every order paid on the website shop. New orders appear within about a minute. Counter sales are in Square.</p>
+      <h2>Purchases</h2>
+      <p class="muted">Every sale, from the website shop and the register. New sales appear within about a minute. In-store refunds are done on the Square register.</p>
       <p class="msg" id="pur-msg" role="status"></p>
       <div class="card hidden" id="wk-card">
         <h3 style="margin-top:0">Weekly record</h3>
@@ -648,7 +648,7 @@ var WK = (function () {
     var t = totals(rows), boxes = [["Orders", String(t.orders)], ["Items sold", String(t.units)], ["Before tax", money(t.net)], ["Tax", money(t.tax)], ["Total after refunds", money(t.total)]], bx = M, bw = (CW - 4 * 8) / 5;
     boxes.forEach(function (b) { rect(bx, y - 38, bw, 38, SOFT); text(b[0], bx + 8, y - 14, 8, false, GREY); text(b[1], bx + 8, y - 31, 13, true, DEEP); bx += bw + 8; });
     y -= 38 + 16;
-    if (!rows.length) { text("No website purchases this week.", M, y - 12, 11, false, INK); y -= 30; }
+    if (!rows.length) { text("No purchases this week.", M, y - 12, 11, false, INK); y -= 30; }
     else {
       headerRow();
       rows.forEach(function (r, idx) {
@@ -669,7 +669,7 @@ var WK = (function () {
     }
     if (y - 70 < M + 22) newPage();
     y -= 22; text("Reviewed by: ______________________      Date: ______________", M, y, 10, false, INK);
-    text("Includes orders paid on the website shop (through Square). Counter sales are not included.", M, y - 18, 8, false, GREY);
+    text("Includes website shop orders and register sales (through Square).", M, y - 18, 8, false, GREY);
     pages.forEach(function (p, i) { cur = p; text(stamp + "   |   Page " + (i + 1) + " of " + pages.length, PW / 2, 20, 8, false, GREY, false); });
     // assemble
     var objs = [], n = pages.length;
@@ -1830,7 +1830,9 @@ function noteAnswers(ans) {
   /* ---- website purchases (Square orders saved by the shop script) ---- */
   var purchases = [], purMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
   async function loadPurchases() {
-    var r = await sb.from("purchases").select("id,paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,receipt_url,pickup_date,notes,status,refunded_cents").order("paid_at", { ascending: false }).limit(500);
+    var cols = "id,paid_at,buyer_email,buyer_name,total_cents,tax_cents,items,receipt_url,pickup_date,notes,status,refunded_cents";
+    var r = await sb.from("purchases").select(cols + ",source").order("paid_at", { ascending: false }).limit(500);
+    if (r.error && /source/i.test(r.error.message || "")) r = await sb.from("purchases").select(cols).order("paid_at", { ascending: false }).limit(500);   // counter sales not switched on yet
     if (r.error) { $("pur-msg").textContent = /purchases/.test(r.error.message || "") ? "Purchases are not switched on yet (the purchases table has not been created)." : "Could not load purchases just now."; return; }
     $("pur-msg").textContent = ""; purchases = r.data || []; drawPurchases();
   }
@@ -1842,17 +1844,17 @@ function noteAnswers(ans) {
     });
     var week = Date.now() - 7 * 86400000, wk = purchases.filter(function (p) { return new Date(p.paid_at).getTime() >= week; });
     $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100) + " in total after refunds (tax included).";
-    if (!rows.length) { var e = el("tbody"), tr = el("tr"); add(tr, Object.assign(el("td", "muted", purchases.length ? "Nothing matches that search." : "No website purchases yet."), { colSpan: 5 })); add(e, tr); add(t, e); return; }
+    if (!rows.length) { var e = el("tbody"), tr = el("tr"); add(tr, Object.assign(el("td", "muted", purchases.length ? "Nothing matches that search." : "No purchases yet."), { colSpan: 5 })); add(e, tr); add(t, e); return; }
     var h = el("thead"), hr = el("tr"); ["When", "Customer", "Items", "Total", "Details"].forEach(function (x) { add(hr, el("th", null, x)); }); add(h, hr); add(t, h);
     var body = el("tbody");
     rows.forEach(function (p) {
       var tr = el("tr");
       add(tr, el("td", null, new Date(p.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })));
-      var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.buyer_email || "(no email)")); add(tr, c);
+      var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.source === "counter" ? "In-store sale" : (p.buyer_email || "(no email)"))); add(tr, c);
       var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", null, i.qty + " × " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
       var tc = el("td"); add(tc, el("div", null, purMoney.format((p.total_cents || 0) / 100)));
       if (p.refunded_cents > 0) { var rl = el("div", "muted", (p.refunded_cents >= p.total_cents ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)); rl.style.color = "var(--bad)"; add(tc, rl); }
-      if (role === "admin" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt sm", "Refund"); rb.type = "button"; rb.title = "Send money back to the customer"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
+      if (role === "admin" && p.source !== "counter" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt sm", "Refund"); rb.type = "button"; rb.title = "Send money back to the customer"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
       add(tr, tc);
       var d = el("td");
       if (p.pickup_date) add(d, el("div", null, "Pickup: " + p.pickup_date));
