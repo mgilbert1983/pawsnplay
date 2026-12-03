@@ -164,6 +164,8 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pur-legend { margin: 6px 0 14px; display: grid; gap: 10px; } .pl-row { display: flex; align-items: center; gap: 16px; } .pl-row .stype { flex: none; width: 92px; text-align: center; margin: 0; } .pl-txt { color: var(--purple); line-height: 1.5; font-size: .95rem; }
 .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
+.paynudge { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--pink); color: var(--deep); font-weight: 700; border-radius: 16px; padding: 12px 18px; margin: 0 0 14px; }
+.band.pink .paynudge { background: #fff; }
 .pstat { background: #fff; border-radius: 16px; padding: 14px 18px; }
 .pstat.hot { background: var(--purple); } .pstat.hot .pk, .pstat.hot .pv, .pstat.hot .ps { color: #fff; opacity: 1; }
 .pband-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; }
@@ -409,6 +411,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-today" class="panel on">
       <h2 id="gym-h">Play gym timers</h2>
+      <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
       <p class="muted">Every shop purchase earns 30 free minutes, good <b>only on the day of the purchase</b>. Unused time is gone at the end of the day. Tap <b>Start</b> when the dog goes in. At 15 minutes left the customer can ask for more time and it shows up here.</p>
       <div class="card" id="gym-now">
         <strong>Start a timer now</strong>
@@ -1211,7 +1214,7 @@ function noteAnswers(ans) {
     if (role !== "admin") { $("tab-staff").classList.add("hidden"); }
     document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 9 : 8);
     fitTabs();
-    if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); }
+    if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); }
     await load();
     loadPurchases();
     loadClock(); loadGym(); loadDocs();
@@ -2776,6 +2779,17 @@ function noteAnswers(ans) {
   function daysBetween(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
   function payPeriodOf(ymd) { var k = Math.floor(daysBetween(PAY_START, ymd) / 14), st = addYmd(PAY_START, k * 14); return { s: st, e: addYmd(st, 13) }; }
   function ppSet(per) { $("tc-from").value = per.s; $("tc-to").value = per.e; loadTimesheet(); }
+  async function payNudge() {   // tells an admin on the first screen when a finished pay period has not been sent yet
+    var box = $("pay-nudge"); box.classList.add("hidden");
+    if (!PAYROLL_API || role !== "admin") return;
+    var per = payPeriodOf(addYmd(payPeriodOf(ymdIn(new Date(), TZ)).s, -1));
+    if (per.s < PAY_START) return;
+    var r = await sb.from("payroll_periods").select("sent_at").eq("period_start", per.s).maybeSingle();
+    if (r.error || (r.data && r.data.sent_at)) return;
+    $("pay-nudge-t").textContent = "The pay period " + per.s + " to " + per.e + " has finished and has not been sent to ADP yet.";
+    $("pay-nudge-go").onclick = function () { document.querySelector('nav.tabs button[data-tab="clock"]').click(); setTimeout(function () { ppSet(per); }, 200); };
+    box.classList.remove("hidden");
+  }
   $("pp-this").onclick = function () { ppSet(payPeriodOf(ymdIn(new Date(), TZ))); };
   $("pp-prev").onclick = function () { ppSet(payPeriodOf(addYmd(payPeriodOf($("tc-from").value || ymdIn(new Date(), TZ)).s, -1))); };
   $("pp-next").onclick = function () { ppSet(payPeriodOf(addYmd(payPeriodOf($("tc-from").value || ymdIn(new Date(), TZ)).e, 1))); };
@@ -2809,9 +2823,12 @@ function noteAnswers(ans) {
     if (!PAYROLL_API) notes.push("Sending email is not switched on yet (see PAYROLL-SETUP.md). You can still download the PDF and CSV.");
     $("pr-note").textContent = notes.join(" ");
     $("pr-pdf").disabled = $("pr-csv").disabled = !prSum.length;
+    $("pr-approve").classList.toggle("hidden", !!PAYROLL_API);   // with email switched on, one button does both
     $("pr-approve").disabled = !prSum.length || !!openN || !prOk; $("pr-approve").textContent = appr ? "Approve again" : "Approve this pay period";
-    $("pr-send").disabled = !(appr && !changed && !openN && PAYROLL_API && prOk);
-    $("pr-send").textContent = prRow && prRow.sent_at ? "Send to ADP again" : "Send to ADP";
+    $("pr-send").classList.toggle("hidden", !PAYROLL_API);
+    $("pr-send").disabled = !(prSum.length && !openN && PAYROLL_API && prOk);
+    var sentB = !!(prRow && prRow.sent_at), needAppr = !appr || changed;
+    $("pr-send").textContent = needAppr ? (sentB ? "Approve & send again" : "Approve & send to ADP") : (sentB ? "Send to ADP again" : "Send to ADP");
   }
   function prNames() { var d = tcRange; return "PawsNPlay_Payroll_" + d.f + "_to_" + d.t; }
   function prPdfBytes() {
@@ -2832,15 +2849,20 @@ function noteAnswers(ans) {
   function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s); }
   $("pr-pdf").onclick = function () { prDownload(new Blob([prPdfBytes()], { type: "application/pdf" }), prNames() + ".pdf"); };
   $("pr-csv").onclick = function () { prDownload(new Blob([prCsvText()], { type: "text/csv" }), prNames() + ".csv"); };
-  $("pr-approve").onclick = async function () {
-    var st = $("pr-status"); this.disabled = true; st.style.color = "";
+  async function prApprove() {   // returns an error message, or "" when saved
     var row = { period_start: tcRange.f, period_end: tcRange.t, approved_by: me.id, approved_at: new Date().toISOString(), total_mins: prTotals(prSum).total, entries_count: tcRows.length, sent_at: null, sent_by: null, sent_to: null };
     var r = await sb.from("payroll_periods").upsert(row, { onConflict: "period_start" }).select().maybeSingle();
-    if (r.error) { st.style.color = "var(--bad)"; st.textContent = /payroll_periods|schema cache|42P01/i.test(r.error.message || "") ? "Approving is not switched on yet (run payroll.sql in Supabase)." : "Could not save the approval. Please try again."; this.disabled = false; return; }
-    prRow = r.data || row; renderPayroll();
+    if (r.error) return /payroll_periods|schema cache|42P01/i.test(r.error.message || "") ? "Approving is not switched on yet (run payroll.sql in Supabase)." : "Could not save the approval. Please try again.";
+    prRow = r.data || row; return "";
+  }
+  $("pr-approve").onclick = async function () {
+    var st = $("pr-status"); this.disabled = true; st.style.color = "";
+    var err = await prApprove(); if (err) { st.style.color = "var(--bad)"; st.textContent = err; this.disabled = false; return; }
+    renderPayroll();
   };
   $("pr-send").onclick = function () {
-    $("pr-dtxt").textContent = "This emails the payroll PDF and CSV for " + tcRange.f + " to " + tcRange.t + " to " + PAYROLL_TO + " (attention Will Wagner), with a copy to " + PAYROLL_CC + ". It includes each employee's name and hours (" + prSum.length + " employee" + (prSum.length === 1 ? "" : "s") + ", " + hrs(prTotals(prSum).total) + " hours in total).";
+    var needA = !(prRow && prRow.approved_at) || prChanged();
+    $("pr-dtxt").textContent = (needA ? "This approves the pay period and emails" : "This emails") + " the payroll PDF and CSV for " + tcRange.f + " to " + tcRange.t + " to " + PAYROLL_TO + " (attention Will Wagner), with a copy to " + PAYROLL_CC + ". It includes each employee's name and hours (" + prSum.length + " employee" + (prSum.length === 1 ? "" : "s") + ", " + hrs(prTotals(prSum).total) + " hours in total).";
     $("pr-dmsg").textContent = ""; $("pr-dgo").disabled = false;
     if ($("pr-dlg").showModal) $("pr-dlg").showModal(); else $("pr-dlg").setAttribute("open", "");
   };
@@ -2848,6 +2870,7 @@ function noteAnswers(ans) {
   $("pr-dgo").onclick = async function () {
     var m = $("pr-dmsg"); m.style.color = ""; this.disabled = true; m.textContent = "Sending…";
     try {
+      if (!(prRow && prRow.approved_at) || prChanged()) { var perr = await prApprove(); if (perr) throw new Error(perr); }
       var sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error("Please sign in again.");
       var tt = prTotals(prSum), lines = prSum.map(function (x) { return x.name + ": " + hrs(x.total) + " hours (regular " + hrs(x.reg) + ", overtime " + hrs(x.ot) + ", double time " + hrs(x.dt) + ")"; });
       var res = await fetch(PAYROLL_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "sendPayroll", token: sess.access_token, periodStart: tcRange.f, periodEnd: tcRange.t,
@@ -2857,7 +2880,7 @@ function noteAnswers(ans) {
       var u = await sb.from("payroll_periods").update({ sent_at: new Date().toISOString(), sent_by: me.id, sent_to: j.to || PAYROLL_TO }).eq("period_start", tcRange.f).select().maybeSingle();
       if (u.data) prRow = u.data; else { prRow.sent_at = new Date().toISOString(); prRow.sent_to = j.to || PAYROLL_TO; }
       $("pr-dlg").close(); renderPayroll();
-    } catch (e) { m.style.color = "var(--bad)"; m.textContent = (e && e.message) || "The email did not send. Nothing was recorded as sent."; this.disabled = false; }
+    } catch (e) { m.style.color = "var(--bad)"; m.textContent = ((e && e.message) || "The email did not send.") + " Nothing was recorded as sent."; this.disabled = false; renderPayroll(); }
   };
   function renderTimesheet(open, audit) {
     var now = Date.now(), wi = $("tc-who-in");
