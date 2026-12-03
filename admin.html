@@ -166,6 +166,17 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
 .paynudge { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--pink); color: var(--deep); font-weight: 700; border-radius: 16px; padding: 12px 18px; margin: 0 0 14px; }
 .band.pink .paynudge { background: #fff; }
+.tdtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 14px; }
+.tdtile { display: block; text-align: left; width: 100%; border: 0 !important; border-radius: 16px; background: #fff !important; color: var(--deep) !important; padding: 14px 18px; cursor: pointer; font: inherit; min-height: 0; margin: 0; }
+.tdtile:hover { background: var(--purple) !important; color: #fff !important; }
+.tdtile.hot { background: var(--purple) !important; color: #fff !important; } .tdtile.hot:hover { background: var(--deep) !important; }
+.tdtile.alert { background: #fff !important; color: var(--bad) !important; } .tdtile.alert:hover { background: var(--bad) !important; color: #fff !important; }
+.tdtile .k { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.tdtile .v { display: block; font-size: 2rem; font-weight: 800; line-height: 1.15; margin: 2px 0; }
+.tdtile .s { display: block; font-size: .85rem; opacity: .9; }
+.tdhelp { margin: 0 0 14px; color: var(--deep); line-height: 1.6; }
+#gym-now select { width: auto; flex: 0 0 auto; } #gym-now #gn-go { background: var(--purple) !important; color: #fff !important; border: 0 !important; border-radius: 999px; font-weight: 700; padding: 11px 22px; } #gym-now #gn-go:hover { background: var(--deep) !important; }
+#gym-now { background: #fff !important; border: 0 !important; box-shadow: none !important; }
 .pstat { background: #fff; border-radius: 16px; padding: 14px 18px; }
 .pstat.hot { background: var(--purple); } .pstat.hot .pk, .pstat.hot .pv, .pstat.hot .ps { color: #fff; opacity: 1; }
 .pband-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; }
@@ -514,9 +525,13 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     </nav>
 
     <section id="p-today" class="panel on">
-      <h2 id="gym-h">Play gym timers</h2>
+      <h2 id="td-h">Today</h2>
+      <p class="muted" id="td-date"></p>
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
-      <p class="muted">Every shop purchase earns 30 free minutes, good <b>only on the day of the purchase</b>. Unused time is gone at the end of the day. Tap <b>Start</b> when the dog goes in. At 15 minutes left the customer can ask for more time and it shows up here.</p>
+      <div class="band pink" id="td-band">
+        <div class="pband-lbl">Right now</div>
+        <div class="tdtiles" id="td-tiles"></div>
+        <p class="tdhelp"><b>How the day works:</b> every sale earns 30 free play minutes, good today only. When a dog goes in, tap <b>Start</b>. At 15 minutes left the customer can ask for more time and it appears here.</p>
       <div class="card" id="gym-now">
         <strong>Start a timer now</strong>
         <div class="muted" style="margin:2px 0 8px">For anyone in the play gym who doesn't have free time waiting: a cafe guest, a booking, a walk-in. Type their name and tap Start.</div>
@@ -527,12 +542,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <button type="button" id="gn-go" class="act">Start timer</button>
         </div>
       </div>
-      <p class="msg" id="gym-msg" role="status"></p>
-      <div id="gym-running" class="gym-grid"></div>
-      <h3>Free time waiting to start</h3>
-      <div class="howto">
-        <p>Every sale earns <b>30 free play gym minutes</b>, good <b>today only</b>. When the dog goes in, find the sale, then tap <b>Start 30 min</b>. Tap <b>Remove</b> only for a mistake or refund.</p>
+        <p class="msg" id="gym-msg" role="status"></p>
       </div>
+      <h2 id="gym-h">Dogs in the play gym</h2>
+      <div id="gym-running" class="gym-grid"></div>
+      <h3 id="rdy-h">Free time waiting to start</h3>
+      <p class="muted">Find the sale, then tap <b>Start 30 min</b> when the dog goes in. Tap <b>Remove</b> only for a mistake or a refund.</p>
       <input id="gym-q" type="search" placeholder="Search name or email" aria-label="Search waiting free time" style="max-width:22rem;width:100%;margin-bottom:8px">
             <div id="gym-ready"></div>
       <details class="card" id="gym-add"><summary><b>Add free time by hand</b> (in-store sale, or a gift)</summary>
@@ -544,12 +559,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         </div>
       </details>
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-      <h2>Today's bookings</h2>
+      <h2 id="bk-h">Today's bookings</h2>
       <p class="muted" id="today-sub"></p>
       <p class="msg" id="appt-msg" role="status"></p>
       <div id="today-list"></div>
       <details id="past-box" hidden><summary id="past-sum"></summary><div id="past-list"></div></details>
-      <h3>Extra-time requests waiting</h3>
+      <h3 id="rq-h">Extra-time requests waiting</h3>
       <p class="note">When you approve a request, also extend that appointment in Google Calendar so the calendar stays correct.</p>
       <div id="treq-list"></div>
       <h3>Coming up (next 7 days)</h3>
@@ -1623,6 +1638,22 @@ function noteAnswers(ans) {
   }
   var pastKey = "";
   setInterval(function () { try { var n = Date.now(), k = D.appts.filter(function (a) { return !hiddenAppts[a.id] && new Date(a.start_time).getTime() < D.bounds.end.getTime() && new Date(a.end_time).getTime() <= n; }).map(function (a) { return a.id; }).join(","); if (k !== pastKey) renderToday(); } catch (e) { /* not loaded yet */ } }, 60000);
+  /* ---- Today: the "right now" tiles ---- */
+  var tdStat = { playing: 0, attn: 0, waiting: 0, left: 0, reqs: 0 };
+  function tdPaint() {
+    var t = $("td-tiles"); if (!t) return; t.textContent = "";
+    var n = function (v, one, many) { return v + " " + (v === 1 ? one : many); };
+    [["Dogs playing", tdStat.playing, "in the play gym now", "hot", "gym-h"],
+     ["Need attention", tdStat.attn, tdStat.attn ? "time running out or a request" : "all timers are fine", tdStat.attn ? "alert" : "", "gym-h"],
+     ["Free time waiting", tdStat.waiting, "sales not started yet", "", "rdy-h"],
+     ["Bookings left", tdStat.left, "still to come today", "", "bk-h"],
+     ["Time requests", tdStat.reqs, tdStat.reqs ? "waiting for a yes or no" : "nothing waiting", tdStat.reqs ? "alert" : "", "rq-h"]].forEach(function (x) {
+      var b = el("button", "tdtile" + (x[3] ? " " + x[3] : "")); b.type = "button";
+      add(b, el("span", "k", x[0]), el("span", "v", String(x[1])), el("span", "s", x[2]));
+      b.onclick = function () { var h = $(x[4]); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); };
+      add(t, b); });
+    var d = $("td-date"); if (d) d.textContent = new Date().toLocaleDateString("en-CA", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }) + ". Here is everything happening in the shop today.";
+  }
   function renderToday() {
     var visible = D.appts.filter(function (a) { return !hiddenAppts[a.id]; });
     var ov = overlapIds(visible), todayEnd = D.bounds.end.getTime();
@@ -1642,6 +1673,7 @@ function noteAnswers(ans) {
     var lastDay = "";
     soon.forEach(function (a) { var d = fmtDay(a.start_time); if (d !== lastDay) { add(sl, el("h3", null, d)); lastDay = d; } add(sl, apptCard(a, ov)); });
     if (weekRows) renderWeek();
+    tdStat.left = upToday.length; tdStat.reqs = D.treq.length; tdPaint();
     var rl = $("treq-list"); rl.innerHTML = "";
     if (!D.treq.length) add(rl, el("p", "muted", "No requests waiting."));
     D.treq.forEach(function (t) {
@@ -2770,6 +2802,7 @@ function noteAnswers(ans) {
     var q = ($("gym-q").value || "").toLowerCase().trim();
     var todayY = ymdIn(new Date(), TZ);
     var ready = gymRows.filter(function (g) { return g.status === "ready" && (!("purchase_id" in g) || g.purchase_id || g.square_order_id) && ymdIn(new Date(g.created_at), TZ) === todayY && (!q || (gymWho(g) + " " + (g.owner_email || "") + " " + (g.note || "")).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
+    tdStat.playing = running.length; tdStat.waiting = ready.length;
     var attn = 0;
     if (!running.length) add(run, el("p", "muted", "Nobody is in the play gym right now."));
     running.forEach(function (g) {
@@ -2816,7 +2849,7 @@ function noteAnswers(ans) {
       });
       add(rt, rb); var sc = el("div", "scroll"); add(sc, rt); add(rdy, sc);
     }
-    paintGym();
+    paintGym(); tdPaint();
     gymTick = setInterval(paintGym, 1000);
   }
   function paintGym() {
@@ -2829,7 +2862,8 @@ function noteAnswers(ans) {
       sub.textContent = ms <= 0 ? "over time. Was due at " + fmtTime(g.ends_at) : "left \u2022 ends " + fmtTime(g.ends_at) + (g.extra_minutes ? " (+" + g.extra_minutes + " added)" : "");
       if (ms <= 15 * 60000 || gymReqs.some(function (x) { return x.session_id === g.id; })) attn++;
     });
-    var h = $("gym-h"); if (h) h.textContent = "Play gym timers" + (attn ? " (" + attn + " need attention)" : "");
+    var h = $("gym-h"); if (h) h.textContent = "Dogs in the play gym" + (attn ? " (" + attn + " need attention)" : "");
+    if (tdStat.attn !== attn) { tdStat.attn = attn; tdPaint(); }
   }
   function fmtDurS(ms) {
     var s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
