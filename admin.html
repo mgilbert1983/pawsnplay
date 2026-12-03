@@ -126,8 +126,8 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .to-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .to-act input { flex: 1 1 180px; min-width: 0; }
 
 .when { display: inline-flex; align-items: center; gap: 8px; color: var(--deep); } .wclock { flex: none; color: var(--deep); } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; }
-@keyframes wclock-turn { to { transform: rotate(360deg); } } @keyframes wclock-hour { to { transform: rotate(30deg); } }
-@media (prefers-reduced-motion: no-preference) { .rtable tr:hover .wclock .wm, .wclock:hover .wm { animation: wclock-turn .9s ease-in-out; } .rtable tr:hover .wclock .whr, .wclock:hover .whr { animation: wclock-hour .9s ease-in-out; } }
+@keyframes wclock-turn { to { transform: rotate(1080deg); } } @keyframes wclock-hour { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .rtable tr:hover .wclock .wm, .wclock:hover .wm { animation: wclock-turn 1.2s ease-in-out; } .rtable tr:hover .wclock .whr, .wclock:hover .whr { animation: wclock-hour 1.2s ease-in-out; } }
 .stype { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-top: 3px; }
 .st-online { background: #e3f8ea; color: #1d6b3a; }
 .st-store { background: var(--purple); color: #fff; }
