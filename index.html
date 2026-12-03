@@ -1697,7 +1697,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     </div>
 
     <div class="centered-content">
-      <p>From deep-cleansing hydrotherapy and breed-specific cuts to de-shedding treatments, nail trims, and paw conditioning, our expert groomers prioritize your dog's comfort, hygiene, and skin health.</p>
+      <p>From deep-cleansing hydrotherapy and breed-specific cuts to de-shedding treatments, nail trims, and paw conditioning, our expert groomers prioritize your dog's comfort, hygiene, and skin health. <strong>Grooming and teeth cleaning are booked by phone only: please call <a href="tel:+17787377529">778-737-PLAY</a> for availability.</strong> We confirm the time with the groomer and call you back.</p>
     </div>
 
     <div class="table-container">
@@ -1705,7 +1705,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
         <tbody role="rowgroup">
         <tr role="row"><td role="cell" class="mi-label">Pricing Factors</td><td role="cell" class="mi-text">Rates vary by size, coat, and behavior. Extra charges apply for matted/dirty coats or behavioral challenges ($15 per 15 min.). 5% GST is added at checkout.</td></tr>
         <tr role="row"><td role="cell" class="mi-label">Health &amp; Safety</td><td role="cell" class="mi-text">Must have up-to-date rabies vaccinations. Dogs with fleas/ticks cannot be groomed.</td></tr>
-        <tr role="row"><td role="cell" class="mi-label">Booking</td><td role="cell" class="mi-text">New clients must register. Grooming appointments need a $50 deposit, paid securely through Square after you book. It is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows.</td></tr>
+        <tr role="row"><td role="cell" class="mi-label">Booking</td><td role="cell" class="mi-text">New clients must register. Grooming and teeth cleaning are booked by phone only. Please call <a href="tel:+17787377529">778-737-PLAY</a> for availability. We confirm the date with the groomer, call you back, and take a $50 deposit to secure the appointment. It is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows.</td></tr>
         <tr role="row"><td role="cell" class="mi-label">Cancellations</td><td role="cell" class="mi-text">Cancellations under 24 hours or no-shows will be charged the full fee.</td></tr>
         <tr role="row"><td role="cell" class="mi-label">Arrival</td><td role="cell" class="mi-text">Please be on time. More than 15 minutes late may result in rescheduling and a no-show fee.</td></tr>
         </tbody>
@@ -1749,9 +1749,8 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 
 <div class="centered-content">
   <div class="button-row">
-    <a href="#booking" class="call-button" id="bookGroomBtn">Book a Grooming Appointment</a>
+    <a href="tel:+17787377529" class="call-button" id="bookGroomBtn">Call to Book Grooming or Teeth Cleaning</a>
     <a href="#" class="call-button" id="payDepositBtn" style="display:none">Pay Grooming Deposit</a>
-    <a href="tel:+17787377529" class="call-button">Call Us Now</a>
     <a href="#waiver" class="call-button">Complete Online Waiver</a>
   </div>
 </div>
@@ -1809,7 +1808,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
           <div class="table-container"><table class="grooming-table menu-info" role="table"><tbody role="rowgroup">
             <tr role="row"><td role="cell" class="mi-label">Birthday Cake</td><td role="cell" class="mi-text">Cake availability and flavours are confirmed by our team when they reach out about your request.</td></tr>
             <tr role="row"><td role="cell" class="mi-label">Allergies</td><td role="cell" class="mi-text">Please tell us about any dog allergies in the notes of your request, so we can plan safe treats.</td></tr>
-            <tr role="row"><td role="cell" class="mi-label">Questions?</td><td role="cell" class="mi-text">Call <a href="tel:+17787377529">778-737-7529</a> before you book if you would like to talk it through.</td></tr>
+            <tr role="row"><td role="cell" class="mi-label">Questions?</td><td role="cell" class="mi-text">Call <a href="tel:+17787377529">778-737-PLAY</a> before you book if you would like to talk it through.</td></tr>
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-how" aria-labelledby="ptab-how" class="ppanel" hidden>
@@ -1924,7 +1923,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   <img class="dog-illustration" src="GREEN_DOGS.png" alt="Illustration of a green cartoon dog" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>Save Your Spot</h2>
-    <p>Reserve a cafe visit, a play session, a grooming appointment, a walk or a birthday party quote in a few taps. Choose your time and we will have a spot ready for you and your pup.</p>
+    <p>Reserve a cafe visit, a play session, a walk or a birthday party quote in a few taps. Choose your time and we will have a spot ready for you and your pup.</p>
   </div>
 </section>
 
@@ -2266,15 +2265,6 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     });
   }
 
-  /* ---------- "Book a Grooming Appointment" button: open the booking form with Dog Grooming selected ---------- */
-  var bookGroom = document.getElementById('bookGroomBtn');
-  if (bookGroom) {
-    bookGroom.addEventListener('click', function () {
-      var sel = document.getElementById('pnb-svc');
-      if (sel) { sel.value = 'groom'; sel.dispatchEvent(new Event('change')); }
-    });
-  }
-
   /* ---------- Legal bar: appears only after the visitor scrolls ---------- */
   (function () {
     var bar = document.getElementById('legalBar'); if (!bar) return;
@@ -2359,7 +2349,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   var form = document.getElementById('contact-form');
   if (form) {
     var ENDPOINT = form.getAttribute('action');
-    var FALLBACK_PHONE = '778-737-7529';
+    var FALLBACK_PHONE = '778-737-PLAY';
     var status = document.getElementById('contact-status');
     var button = form.querySelector('button[type="submit"]');
 

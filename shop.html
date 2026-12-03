@@ -178,7 +178,7 @@
 <footer class="app-footer">
   <img src="https://iili.io/KUgdDrB.md.png" alt="Paws n' Play" width="200" loading="lazy" decoding="async">
   <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
-  <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
+  <p><a href="tel:+17787377529">778-737-PLAY</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
   <p style="font-size:.8rem;opacity:.85;max-width:480px">This site uses cookies for anonymous visitor statistics (Google Analytics). By continuing to use the site, you accept this.</p>
 </footer>
 <script src="pnp-menu.js?v=3"></script>
@@ -265,7 +265,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
       window.location.href = j.url;
     } catch (e) {
       btn.disabled = false; btn.textContent = "Checkout securely";
-      msg.textContent = (e && e.message && !/fetch|network|json/i.test(e.message)) ? e.message : "Could not reach checkout. Please try again, or call 778-737-7529.";
+      msg.textContent = (e && e.message && !/fetch|network|json/i.test(e.message)) ? e.message : "Could not reach checkout. Please try again, or call 778-737-PLAY.";
     }
   };
 
@@ -348,7 +348,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   function show(items, mode) { state.items = items; state.mode = mode;
     var want = qs.get("item") || "";
     var found = want && items.filter(function (i) { return i.id === want; })[0];
-    chips(); render(); drawCart(); if (found) detailView(found); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-7529.");
+    chips(); render(); drawCart(); if (found) detailView(found); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-PLAY.");
     if (!items.length) $("trust").classList.add("hidden"); }
 
   async function start() {
@@ -366,7 +366,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
         var known = {}; j.items.forEach(function (i) { i.variations.forEach(function (v) { known[v.id] = 1; }); });
         cart = cart.filter(function (l) { return known[l.id]; }); saveCart();    // drop anything no longer sold
         show(j.items, "auto");
-      } catch (e) { setState("The shop could not load just now. Please try again in a minute, or call us at 778-737-7529."); $("trust").classList.add("hidden"); }
+      } catch (e) { setState("The shop could not load just now. Please try again in a minute, or call us at 778-737-PLAY."); $("trust").classList.add("hidden"); }
       return;
     }
     if (MANUAL_ITEMS.length) {

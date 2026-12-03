@@ -61,8 +61,13 @@
       <div class="trap" aria-hidden="true"><input id="pnb-hp" tabindex="-1" autocomplete="off"></div>
       <div class="grid">
         <div class="f"><label for="pnb-svc">What are you booking? *</label>
-          <select id="pnb-svc"><option value="">Select a service</option><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="groom">Dog Grooming</option><option value="walk">Dog Walking</option><option value="party">Birthday Party (request a quote)</option></select></div>
+          <select id="pnb-svc"><option value="">Select a service</option><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="groom">Dog Grooming (call to book)</option><option value="teeth">Teeth Cleaning (call to book)</option><option value="walk">Dog Walking</option><option value="party">Birthday Party (request a quote)</option></select></div>
         <div class="f"><label for="pnb-date" id="pnb-datel">Date *</label><input id="pnb-date" type="date"></div>
+      </div>
+      <div id="pnb-callbox" class="walkbox" hidden style="margin-top:1rem">
+        <p style="margin:0 0 .5rem;font-weight:700" id="pnb-calltitle">Grooming is booked by phone</p>
+        <p style="margin:0 0 .75rem">Our groomers come in on their own schedule, so please call the store for availability. We will check the date with the groomer, call you back to confirm, and take your $50 deposit by phone to secure the appointment (refunded with 24 hours notice).</p>
+        <p style="margin:0"><a class="btn" href="tel:+17787377529" style="display:inline-block;text-decoration:none">Call 778-737-PLAY</a></p>
       </div>
       <p id="pnb-dropin" class="walkbox" style="margin-top:1rem;font-weight:600" hidden>Drop-ins are welcome! You don't need to book to visit the café. Booking just saves you a spot.</p>
       <div id="pnb-walkbox" class="walkbox" hidden>
@@ -115,7 +120,7 @@
         <div class="f"><label for="pnb-email">Email *</label><input id="pnb-email" type="email" autocomplete="email"></div>
       </div>
       <div class="f" style="margin-top:1rem"><label for="pnb-notes">Notes (allergies, coat, anything we should know)</label><textarea id="pnb-notes" maxlength="500"></textarea></div>
-      <p class="small" id="pnb-note">Open weekdays 9AM to 5PM. Please complete the <a href="#waiver">Dog Owner Waiver</a> before your visit. Grooming needs a $50 deposit, paid securely through Square right after you book. It is refunded with at least 24 hours notice.</p>
+      <p class="small" id="pnb-note">Open weekdays 9AM to 5PM. Please complete the <a href="#waiver">Dog Owner Waiver</a> before your visit. Grooming and teeth cleaning are booked by phone: call 778-737-PLAY.</p>
       <button id="pnb-go" class="btn" type="submit">Book this time</button>
       <p id="pnb-msg" class="msg" role="status" aria-live="polite"></p>
     </form>
@@ -132,12 +137,13 @@
   // Grooming uses the new package/add-on booking only once the booking web app says it can take it.
   // Until then (or if it is unreachable) grooming keeps using the original booking, unchanged.
   let groomNew = false, groomMinutes = 0;
-  const isGroom = () => svc.value === "groom" && groomNew;
+  const isCallOnly = () => svc.value === "groom" || svc.value === "teeth";
+  const isGroom = () => false; // grooming and teeth cleaning are booked by phone now
   const isPartySel = () => svc.value === "party";
   let partyNew = false;
   const useNew = () => isWalk() || isGroom() || isPartySel();
   const partyBox = $("partybox");
-  const PARTY_OFF = "Online party requests are not switched on yet. Please call 778-737-7529.";
+  const PARTY_OFF = "Online party requests are not switched on yet. Please call 778-737-PLAY.";
   const NOTE_PARTY = 'Parties last 1.5 hours and need at least 7 days notice. Our team will reply within one business day with a custom quote. Please complete the <a href="#waiver">Dog Owner Waiver</a> for every dog coming. Allergies, cake ideas or a theme? Put them in the notes.';
   const groomBox = $("groombox"), gpkg = $("gpkg"), gprice = $("gprice");
   const NOTE_GROOM = 'Grooming appointments run Monday to Friday. New clients must register, so please complete the <a href="#waiver">Dog Owner Waiver</a>. A $50 deposit secures your appointment and is paid securely through Square right after you book. It is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows. All prices are starting prices and are subject to GST.';
@@ -152,7 +158,16 @@
     return t;
   }
   const walkType = () => WALK_TYPES[wtype.value] || WALK_TYPES.group;
-  const WALK_OFF = "Online dog walk booking is not switched on yet. Please call 778-737-7529.";
+  const WALK_OFF = "Online dog walk booking is not switched on yet. Please call 778-737-PLAY.";
+  function syncCall() {
+    const c = isCallOnly();
+    $("callbox").hidden = !c;
+    $("calltitle").textContent = svc.value === "teeth" ? "Teeth cleaning is booked by phone" : "Grooming is booked by phone";
+    const form = $("go").form;
+    [$("datel").parentNode, $("timewrap"), $("notes").parentNode, noteEl, go, msg].forEach(e => { if (e) e.style.display = c ? "none" : ""; });
+    form.querySelectorAll(".grid").forEach((g, i) => { if (i > 0) g.style.display = c ? "none" : ""; });
+    if (c) { $("dropin").hidden = true; walkBox.hidden = true; partyBox.hidden = true; groomBox.hidden = true; }
+  }
   function syncWalkUI() {
     const w = isWalk(), t = walkType(), group = t.kind === "group";
     walkBox.hidden = !w;
@@ -183,11 +198,11 @@
   const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   dateEl.min = iso(new Date()); dateEl.max = iso(new Date(Date.now() + 60 * 864e5));
   const configured = !API.startsWith("PASTE_");
-  if (!configured) msg.textContent = "Online booking is not switched on yet. Please call 778-737-7529.";
+  if (!configured) msg.textContent = "Online booking is not switched on yet. Please call 778-737-PLAY.";
 
   async function loadSlots() {
     chosen = ""; slotsEl.innerHTML = ""; msg.textContent = "";
-    if (!svc.value || !dateEl.value || isPartySel()) return;
+    if (!svc.value || !dateEl.value || isPartySel() || isCallOnly()) return;
     if (useNew() ? !walkConfigured : !configured) { if (isWalk()) msg.textContent = WALK_OFF; if (isPartySel()) msg.textContent = PARTY_OFF; return; }
     const id = ++reqId; slotsEl.textContent = "Checking times...";
     try {
@@ -203,9 +218,9 @@
         b.onclick = () => { chosen = s.t; slotsEl.querySelectorAll(".slot").forEach(x => x.setAttribute("aria-checked", String(x === b))); };
         slotsEl.appendChild(b);
       });
-    } catch (e) { if (id === reqId) slotsEl.textContent = "Could not load times. Please try again or call 778-737-7529."; }
+    } catch (e) { if (id === reqId) slotsEl.textContent = "Could not load times. Please try again or call 778-737-PLAY."; }
   }
-  svc.onchange = () => { $("dropin").hidden = svc.value !== "cafe"; syncWalkUI(); loadSlots(); };
+  svc.onchange = () => { $("dropin").hidden = svc.value !== "cafe"; syncWalkUI(); syncCall(); loadSlots(); };
   dateEl.onchange = loadSlots;
   wtype.onchange = wextra.onchange = () => { syncWalkUI(); loadSlots(); };
   const onGroomChange = () => { groomMinutes = 0; syncWalkUI(); loadSlots(); };
@@ -215,7 +230,7 @@
   const infoP = walkConfigured ? fetch(`${WALK_API}?action=info`).then(r => r.json()).then(j => {
     if (j && j.ok && Array.isArray(j.services)) {
       if (j.services.includes("party")) partyNew = true;
-      if (j.services.includes("groom")) { groomNew = true; syncWalkUI(); if (svc.value === "groom") loadSlots(); }
+      
     }
   }).catch(() => {}) : Promise.resolve();
 
@@ -249,7 +264,7 @@
           : { service: svc.value, date: dateEl.value, time: chosen, name: v("name"), dog: v("dog"), phone: v("phone"), email: v("email"), notes: v("notes"), hp: v("hp") };
       const res = await fetch(useNew() ? WALK_API : API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
       const r = await res.json();
-      if (!r.ok) { msg.textContent = r.error || "Booking failed. Please call 778-737-7529."; loadSlots(); return; }
+      if (!r.ok) { msg.textContent = r.error || "Booking failed. Please call 778-737-PLAY."; loadSlots(); return; }
       const depInfo = isGroom() ? { name: v("name"), email: v("email"), date: dateEl.value } : null;
       if (isPartySel()) msg.textContent = "Request sent! Our team will contact you within one business day with a custom quote. Nothing is booked until you say yes. A copy is on its way to your email.";
       else {
@@ -261,7 +276,7 @@
       gpkg.value = "bb"; root.querySelectorAll(".gadd").forEach(c => { c.checked = false; }); $("ghealth").checked = false; $("gterms").checked = false; $("gbreed").value = ""; groomMinutes = 0;
       $("pterms").checked = false; $("pbackup").value = ""; $("ptime").value = "flexible"; $("pguests").value = "3"; $("phumans").value = "2"; $("pspace").value = "room";
       syncWalkUI();
-    } catch (e) { msg.textContent = "We could not confirm your booking. Please try again or call 778-737-7529."; }
+    } catch (e) { msg.textContent = "We could not confirm your booking. Please try again or call 778-737-PLAY."; }
     finally { go.disabled = false; go.textContent = isPartySel() ? "Send my party request" : "Book this time"; }
   });
 

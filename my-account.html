@@ -168,7 +168,7 @@
 <footer class="app-footer">
   <img src="https://iili.io/KUgdDrB.md.png" alt="Paws n' Play" width="200" loading="lazy" decoding="async">
   <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open weekdays 9AM - 5PM</p>
-  <p><a href="tel:+17787377529">778-737-7529</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
+  <p><a href="tel:+17787377529">778-737-PLAY</a> &middot; <a href="mailto:pawsnplayvancouver@gmail.com">pawsnplayvancouver@gmail.com</a></p>
 </footer>
 <script src="pnp-menu.js?v=3"></script>
 
@@ -238,7 +238,7 @@ function joinNames(names) {
   function say(id, t, bad) { var e = $(id); e.textContent = t; e.style.color = bad ? "var(--bad)" : "var(--ok)"; }
 
   var cfg = window.PNP_CONFIG || {};
-  if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf("PASTE_") === 0 || !window.supabase) { $("gate").textContent = "Accounts are not switched on yet. Please call 778-737-7529."; return; }
+  if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf("PASTE_") === 0 || !window.supabase) { $("gate").textContent = "Accounts are not switched on yet. Please call 778-737-PLAY."; return; }
   var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   var me = null, P = null, dogs = [], vax = [], waivers = [], editingId = null;
   var photosOn = true, photoUrls = {}, photoCache = {};
@@ -441,7 +441,7 @@ function joinNames(names) {
         var ins = await sb.from("vaccination_records").insert({ dog_id: d.id, owner_id: me.id, vaccine: sel.value, expiry_date: exp.value, file_path: path }).select("id");
         if (ins.error || !ins.data || !ins.data.length) {
           await sb.storage.from("vaccination-records").remove([path]);
-          msg.style.color = "var(--bad)"; msg.textContent = "Could not save the record. You may have reached the limit. Please call 778-737-7529."; go.disabled = false; return;
+          msg.style.color = "var(--bad)"; msg.textContent = "Could not save the record. You may have reached the limit. Please call 778-737-PLAY."; go.disabled = false; return;
         }
         await load();
       });
@@ -481,7 +481,7 @@ function joinNames(names) {
     var r = editingId ? await sb.from("dogs").update(row).eq("id", editingId).select("id")
                       : await sb.from("dogs").insert(Object.assign({ owner_id: me.id }, row)).select("id");
     $("d-save").disabled = false;
-    if (r.error || !r.data || !r.data.length) { say("d-msg", /limit/i.test(r.error && r.error.message || "") ? "You have reached the limit of 10 dogs. Please call 778-737-7529." : "Could not save. Please try again.", true); return; }
+    if (r.error || !r.data || !r.data.length) { say("d-msg", /limit/i.test(r.error && r.error.message || "") ? "You have reached the limit of 10 dogs. Please call 778-737-PLAY." : "Could not save. Please try again.", true); return; }
     editingId = null; openDogForm(null); $("dog-form-wrap").open = false; await load();
   });
 

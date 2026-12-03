@@ -19,7 +19,7 @@
   // here instead of the address to keep the inbox out of the page source.
   const FORMSUBMIT_TARGET = RECIPIENT;
   const ENDPOINT = `https://formsubmit.co/ajax/${FORMSUBMIT_TARGET}`;
-  const FALLBACK_PHONE = "778-737-7529";
+  const FALLBACK_PHONE = "778-737-PLAY";
   const MIN_FILL_SECONDS = 8;                          // bot trap: humans cannot finish faster
   const ROOT_ID = "paws-n-play-waiver";
 
