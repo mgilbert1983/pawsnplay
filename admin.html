@@ -423,6 +423,16 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .tcctl .dates { display: none; margin-top: 14px; padding-top: 14px; border-top: 1.5px solid #f1e3f9; } .tcctl.showdates .dates { display: flex; }
 @media (max-width: 760px) { .tnav, .seg.mode, .tact { width: 100%; } .tnav { flex-wrap: wrap; } .rlabel { flex: 1 1 10rem; } .tact { margin-left: 0; } .tact button { flex: 1 1 auto; } #p-clock .tcctl .seg.mode button:not(.link):not(.danger):not(.no):not([aria-selected]) { flex: 1 1 0; padding: 8px 4px !important; } .nowbtn { width: auto; } }
 
+#dr-card { margin: 18px 0 26px; background: #fff; border: 0; box-shadow: none; }
+#dr-card .drtop { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between; }
+#dr-card .drdate, #dr-card .dracts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#dr-card input { margin: 0; width: auto; }
+#dr-card button { min-height: 0; margin: 0; border: 0 !important; border-radius: 999px; background: var(--pink, #fbd5fc) !important; color: var(--purple) !important; font-weight: 700; padding: 10px 18px; cursor: pointer; }
+#dr-card button:hover { background: var(--purple) !important; color: #fff !important; }
+#dr-card .dracts button { background: var(--purple) !important; color: #fff !important; } #dr-card .dracts button:hover { background: var(--deep) !important; }
+#dr-card .drtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+#dr-card .drtile { background: #fdf5fe; border-radius: 14px; padding: 14px 16px; } #dr-card .drtile.hot { background: var(--purple); color: #fff; }
+#dr-card .drtile .k { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; } #dr-card .drtile .v { font-size: 1.5rem; font-weight: 800; margin: 2px 0; } #dr-card .drtile .s { font-size: .85rem; opacity: .85; }
 #dep-band .depgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; } #dep-band .depgrid label, #dep-band .card > div > label { display: block; font-size: .8rem; font-weight: 700; color: var(--deep); margin-bottom: 4px; }
 #dep-band input, #dep-band select { width: 100%; }
 #dep-band .racts { border-top: 0; margin-top: 18px; padding-top: 0; }
@@ -679,6 +689,15 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       <h3>Daily totals</h3>
       <p class="muted pur-intro" id="pur-daily"></p>
+      <div class="card" id="dr-card">
+        <div class="drtop">
+          <div><label for="dr-date" class="pband-lbl">Daily record</label>
+            <div class="drdate"><button type="button" id="dr-prev" aria-label="Previous day">&lsaquo;</button><input id="dr-date" type="date"><button type="button" id="dr-next" aria-label="Next day">&rsaquo;</button><button type="button" id="dr-today">Today</button></div></div>
+          <div class="dracts"><button type="button" id="dr-pdf">Download PDF</button><button type="button" id="dr-csv">Download CSV</button></div>
+        </div>
+        <div id="dr-tiles" class="drtiles"></div>
+        <p class="muted" id="dr-note"></p>
+      </div>
       <div class="scroll"><table id="pur-table" class="sepcols ptable"></table></div>
       <div class="band pink" id="dep-band">
         <h2>Send a deposit link</h2>
@@ -1128,6 +1147,45 @@ var WK = (function () {
     pages.forEach(function (pg, i) { cur = pg; text(d.stamp + "   |   Page " + (i + 1) + " of " + pages.length, PW / 2, 20, 8, false, GREY, false); });
     return assemble(pages, PW, PH);
   }
+  function buildDaily(d) {
+    var PW = 612, PH = 792, M = 36, CW = PW - 2 * M, pages = [], cur = null, y = 0;
+    var DEEP = [0.357, 0.278, 0.812], PINK = [0.98, 0.831, 0.988], INK = [0.231, 0.184, 0.478], WHITE = [1, 1, 1], SOFT = [0.992, 0.961, 0.996], GREY = [0.45, 0.42, 0.55];
+    function esc(t) { return clean(t).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+    function rect(x, yy, w, h, rgb) { cur.push(rgb.join(" ") + " rg " + x.toFixed(2) + " " + yy.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re f"); }
+    function text(t, x, yy, size, bold, rgb, right) {
+      var xx = right ? x - width(clean(t), bold, size) : x;
+      cur.push("BT " + rgb.join(" ") + " rg /" + (bold ? "F2" : "F1") + " " + size + " Tf " + xx.toFixed(2) + " " + yy.toFixed(2) + " Td (" + esc(t) + ") Tj ET");
+    }
+    function newPage() {
+      cur = []; pages.push(cur);
+      rect(0, PH - 62, PW, 62, PINK);
+      text("Paws n' Play", M, PH - 30, 18, true, DEEP); text("Daily record", M, PH - 48, 11, false, INK);
+      text(d.title, PW - M, PH - 30, 12, true, DEEP, true);
+      text("Vancouver time, midnight to midnight", PW - M, PH - 46, 9, false, INK, true);
+      y = PH - 62 - 22;
+    }
+    function row(cols, widths, bold, fill, rgbText, leftCols) {
+      if (y - 18 < M + 30) newPage();
+      if (fill) rect(M, y - 16, CW, 18, fill);
+      var x = M; cols.forEach(function (c, k) { var right = k >= (leftCols || 1); text(c, right ? x + widths[k] - 6 : x + 6, y - 11, 9, bold, rgbText || INK, right); x += widths[k]; });
+      y -= 18;
+    }
+    newPage();
+    var TW = [200, 110, 110, 112];
+    row(["Summary", "Sales", "Refunds", "Net"], TW, true, DEEP, WHITE);
+    d.groups.forEach(function (g, i) { row([g.name, g.count, g.refunds, g.net], TW, false, i % 2 ? null : SOFT); });
+    row(["All sales", d.all.count, d.all.refunds, d.all.net], TW, true, PINK);
+    y -= 8;
+    text("Includes tax: " + d.tax + ". Deposits are included in these totals.", M, y, 8, false, GREY); y -= 22;
+    var LW = [58, 130, 190, 54, 60, 40];
+    row(["Time", "Customer", "Items", "Where", "Paid", "Refund"], LW, true, DEEP, WHITE, 3);
+    d.lines.forEach(function (l, i) { row([l.time, l.who, l.items, l.where, l.paid, l.refund], LW, false, i % 2 ? null : SOFT, null, 3); });
+    if (!d.lines.length) { text("No sales on this day.", M, y - 10, 10, false, GREY); y -= 24; }
+    if (y - 70 < M + 30) newPage();
+    y -= 22; text("Counted by: ______________________     Checked against Square: ______________________", M, y, 10, false, INK);
+    pages.forEach(function (pg, i) { cur = pg; text(d.stamp + "   |   Page " + (i + 1) + " of " + pages.length, PW / 2, 20, 8, false, GREY, false); });
+    return assemble(pages, PW, PH);
+  }
   function assemble(pages, PW, PH) {
     var objs = [], n = pages.length;
     objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
@@ -1148,7 +1206,7 @@ var WK = (function () {
     var bytes = new Uint8Array(out.length); for (var b = 0; b < out.length; b++) bytes[b] = out.charCodeAt(b) & 255;
     return bytes;
   }
-  return { lastFriday: lastFriday, weekOf: weekOf, addDays: addDays, fileName: fileName, cleanFileName: cleanFileName, build: build, buildPayroll: buildPayroll, totals: totals, money: money, clean: clean, wrap: wrap };
+  return { lastFriday: lastFriday, weekOf: weekOf, addDays: addDays, fileName: fileName, cleanFileName: cleanFileName, build: build, buildPayroll: buildPayroll, buildDaily: buildDaily, totals: totals, money: money, clean: clean, wrap: wrap };
 })();
 
 var TZ = "America/Vancouver";
@@ -2426,6 +2484,33 @@ function noteAnswers(ans) {
     out.push("Each day runs from midnight to midnight Vancouver time, every figure includes tax, and refunds are taken off on their own, so a day's total should line up with Square's end-of-day figure.");
     node.textContent = out.join(" ");
   }
+  /* ---- Daily record: one day's sales, ready to print or send to the bookkeeper ---- */
+  function drDay() { return $("dr-date").value || ymdIn(new Date(), TZ); }
+  function drSales() { var k = drDay(); return purchases.filter(function (p) { return ymdIn(new Date(p.paid_at), TZ) === k; }).sort(function (a, b) { return new Date(a.paid_at) - new Date(b.paid_at); }); }
+  function drStats(list) { var g = function (f) { var l = list.filter(f); return { count: l.length, gross: l.reduce(function (n, p) { return n + (p.total_cents || 0); }, 0), refunds: l.reduce(function (n, p) { return n + (p.refunded_cents || 0); }, 0), tax: l.reduce(function (n, p) { return n + (p.tax_cents || 0); }, 0) }; };
+    var isDep = function (p) { return (p.items || []).some(function (i) { return /deposit/i.test(i.name || ""); }); };
+    return { all: g(function () { return true; }), reg: g(function (p) { return p.source === "counter"; }), web: g(function (p) { return p.source !== "counter" && !isDep(p); }), dep: g(function (p) { return p.source !== "counter" && isDep(p); }) }; }
+  function drPaint() {
+    var m = function (c) { return purMoney.format(c / 100); }, sl = drSales(), st = drStats(sl), t = $("dr-tiles"); t.textContent = "";
+    var net = function (x) { return x.gross - x.refunds; };
+    [["Net total", m(net(st.all)), st.all.count + " sale" + (st.all.count === 1 ? "" : "s"), 1], ["Register", m(net(st.reg)), st.reg.count + " in store", 0], ["Website", m(net(st.web)), st.web.count + " online", 0], ["Deposits", m(net(st.dep)), st.dep.count + " taken", 0], ["Refunded", m(st.all.refunds), "already taken off", 0], ["Tax included", m(st.all.tax), "in the net total", 0]].forEach(function (x) {
+      var k = el("div", "drtile" + (x[3] ? " hot" : "")); add(k, el("div", "k", x[0]), el("div", "v", x[1]), el("div", "s", x[2])); add(t, k); });
+    $("dr-note").textContent = sl.length ? "Compare the net total with Square's end-of-day figure for this date. The PDF has a line for the person who counted to sign." : "No sales on this day.";
+  }
+  function drLines() { return drSales().map(function (p) { return { time: new Date(p.paid_at).toLocaleTimeString("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" }), who: p.buyer_name || p.buyer_email || "", items: (p.items || []).map(function (i) { return (i.qty > 1 ? i.qty + " x " : "") + i.name; }).join(", "), where: p.source === "counter" ? "Register" : "Website", paid: purMoney.format((p.total_cents || 0) / 100), refund: p.refunded_cents ? purMoney.format(p.refunded_cents / 100) : "" }; }); }
+  function drPdf() {
+    var m = function (c) { return purMoney.format(c / 100); }, st = drStats(drSales()), k = drDay();
+    var gr = function (n, x) { return { name: n, count: String(x.count), refunds: m(x.refunds), net: m(x.gross - x.refunds) }; };
+    return WK.buildDaily({ title: new Date(k + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", year: "numeric" }), stamp: "Made " + new Date().toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }),
+      groups: [gr("Register sales", st.reg), gr("Website orders", st.web), gr("Deposits", st.dep)], all: gr("", st.all), tax: m(st.all.tax), lines: drLines() });
+  }
+  function drCsv() { var rows = [["Date", "Time", "Customer", "Items", "Where", "Paid", "Refunded"]]; drLines().forEach(function (l) { rows.push([drDay(), l.time, l.who, l.items, l.where, l.paid, l.refund]); }); return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n"); }
+  function drShift(n) { var d = new Date(drDay() + "T12:00:00"); d.setDate(d.getDate() + n); $("dr-date").value = ymdIn(d, TZ); drPaint(); }
+  $("dr-date").value = ymdIn(new Date(), TZ);
+  $("dr-date").onchange = drPaint; $("dr-prev").onclick = function () { drShift(-1); }; $("dr-next").onclick = function () { drShift(1); }; $("dr-today").onclick = function () { $("dr-date").value = ymdIn(new Date(), TZ); drPaint(); };
+  $("dr-pdf").onclick = function () { prDownload(new Blob([drPdf()], { type: "application/pdf" }), "PawsNPlay_Daily_" + drDay() + ".pdf"); };
+  $("dr-csv").onclick = function () { prDownload(new Blob([drCsv()], { type: "text/csv" }), "PawsNPlay_Daily_" + drDay() + ".csv"); };
+
   function drawPurchases() {
     try { wkPaint(); } catch (e) { /* card not ready */ }
     var q = ($("pq").value || "").trim().toLowerCase(), t = $("pur-table"); t.textContent = "";
@@ -2443,6 +2528,7 @@ function noteAnswers(ans) {
     var week = Date.now() - 7 * 86400000, wk = purchases.filter(function (p) { return new Date(p.paid_at).getTime() >= week; });
     $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100) + " in total after refunds (tax included).";
     try { purDaily(); } catch (e) { /* text not ready */ }
+    try { drPaint(); } catch (e) { /* record not ready */ }
     var todayKey = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), tdy = purchases.filter(function (p) { return new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ }) === todayKey; });
     var net = function (l) { return l.reduce(function (n, p) { return n + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100; }, st = $("pur-stats"); st.textContent = "";
     [["Today", purMoney.format(net(tdy)), tdy.length + " order" + (tdy.length === 1 ? "" : "s")], ["Last 7 days", purMoney.format(net(wk)), wk.length + " order" + (wk.length === 1 ? "" : "s")],
