@@ -199,13 +199,13 @@ function approve_(b, user) {
   if (isNaN(publishAt.getTime())) publishAt = now;
   var post = {
     topic: clip_(b.topic, 400), headline: clip_(b.headline, 60), subline: clip_(b.subline, 90),
-    caption: caption, format: b.format || "portrait", image: "image.jpg", sizes: { portrait: "image.jpg" },
+    caption: caption, format: b.format || "square", image: "image.jpg", sizes: { square: "image.jpg" },
     platforms: { instagram: b.instagram !== false, facebook: b.facebook !== false },
     approvedBy: user.email, approvedAt: now.toISOString(), publishAt: publishAt.toISOString()
   };
   // pictures first, post.json last: the publisher only wakes up for post.json
   putFile_(folder + "/image.jpg", img, "Social post image: " + post.headline);
-  var EXTRA = { square: "image-square.jpg", highlight: "image-highlight.jpg" };   // only these names are accepted
+  var EXTRA = { portrait: "image-portrait.jpg", highlight: "image-highlight.jpg" };   // only these names are accepted
   (Array.isArray(b.extraImages) ? b.extraImages : []).slice(0, 4).forEach(function (x) {
     var name = x && EXTRA[x.size], data = String((x && x.data) || "").replace(/^data:image\/jpeg;base64,/, "");
     if (!name || !data || data.length > 11 * 1024 * 1024 || !/^[A-Za-z0-9+\/=]+$/.test(data)) return;

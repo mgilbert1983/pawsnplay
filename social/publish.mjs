@@ -70,17 +70,7 @@ for (const name of folders) {
   const want = post.platforms || { instagram: true, facebook: true };
   console.log(`${name}: publishing ${imageUrl}`);
   if (DRY) { console.log("  (dry run)"); continue; }
-  if (want.instagram !== false && IG_ID) {
-    try { result.instagram = await toInstagram(imageUrl, post.caption); }
-    catch (e) {
-      // Instagram's API can be stricter about tall pictures than the app is: fall back to the square version
-      const sq = post.sizes && post.sizes.square;
-      if (sq) {
-        try { result.instagram = await toInstagram(`https://raw.githubusercontent.com/${REPO}/${SHA}/${dir}/${sq}`, post.caption); result.instagramUsed = "square"; }
-        catch (e2) { result.errors.push(`instagram: ${e.message}; square: ${e2.message}`); }
-      } else result.errors.push(`instagram: ${e.message}`);
-    }
-  }
+  if (want.instagram !== false && IG_ID) { try { result.instagram = await toInstagram(imageUrl, post.caption); } catch (e) { result.errors.push(`instagram: ${e.message}`); } }
   if (want.facebook !== false && PAGE_ID) { try { result.facebook = await toFacebook(imageUrl, post.caption); } catch (e) { result.errors.push(`facebook: ${e.message}`); } }
   if (result.errors.length && !result.instagram && !result.facebook) {
     failures++; console.log(`::error::${name}: ${result.errors.join("; ")}`);   // nothing went out: leave it to retry next run

@@ -77,8 +77,8 @@
 
   /* every approved post is saved in all of these sizes; "posted" is the one sent to the feeds */
   var OUTPUTS = [
-    { id: "portrait", canvas: "so-canvas", w: 1080, h: 1440, file: "image.jpg", label: "Portrait 3:4 (posted)" },
-    { id: "square", canvas: "so-canvas-sq", w: 1080, h: 1080, file: "image-square.jpg", label: "Square 1:1" },
+    { id: "square", canvas: "so-canvas", w: 1080, h: 1080, file: "image.jpg", label: "Square 1:1 (posted to the feeds)" },
+    { id: "portrait", canvas: "so-canvas-pt", w: 1080, h: 1440, file: "image-portrait.jpg", label: "Tall 3:4 (ads)" },
     { id: "highlight", canvas: "so-canvas-hl", w: 400, h: 400, file: "image-highlight.jpg", label: "Highlight cover 400\u00d7400" }
   ];
 
@@ -184,7 +184,7 @@
         action: "approve", imageJpegBase64: $("so-canvas").toDataURL("image/jpeg", 0.9),
         extraImages: OUTPUTS.slice(1).map(function (o) { return { size: o.id, file: o.file, data: $(o.canvas).toDataURL("image/jpeg", 0.92) }; }),
         caption: fullCaption(), headline: $("so-head").value.trim(), subline: $("so-sub").value.trim(),
-        topic: $("so-topic").value.trim(), format: "portrait", publishAt: when,
+        topic: $("so-topic").value.trim(), format: "square", publishAt: when,
         instagram: $("so-ig").checked, facebook: $("so-fb").checked
       });
       $("so-review").classList.add("hidden"); cur = null; rejected = [];

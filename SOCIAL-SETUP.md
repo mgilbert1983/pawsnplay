@@ -5,8 +5,8 @@ The **Social posts** tab in the Staff Area (admins only) makes Instagram and Fac
 1. An admin types a topic and presses **Generate**. They can attach up to 3 reference pictures, used either as inspiration or kept as the real photo and styled up.
 2. Gemini writes the headline and caption and paints the artwork (no text in the picture).
 3. The page adds the real logo badge and up to 2 of the brand dog drawings (picked with checkboxes), the brand colours (`#5b47cf`, `#7b68ee`, `#ffd23f`, `#fad4fc`) and the brand fonts (League Spartan, Josefin Sans).
-4. Every post is made in 3 sizes: **portrait 1080×1440 (3:4)**, which is the one posted, plus **square 1080×1080** and an Instagram **highlight cover 400×400** for using by hand.
-5. **Yes** saves `image.jpg` (portrait), `image-square.jpg`, `image-highlight.jpg` and `post.json` into `posts/<date-time-topic>/` in this repository. **No** scraps it and makes a different version.
+4. Every post is made in 3 sizes: **square 1080×1080**, which is posted to the Instagram and Facebook feeds, plus a **tall 1080×1440 (3:4)** version for ads and an Instagram **highlight cover 400×400**, both for using by hand.
+5. **Yes** saves `image.jpg` (square), `image-portrait.jpg`, `image-highlight.jpg` and `post.json` into `posts/<date-time-topic>/` in this repository. **No** scraps it and makes a different version.
 6. The GitHub Action **Publish social posts** sends it to Instagram and the Facebook Page, then writes `published.json` next to it.
 
 Nothing is published without an admin pressing **Yes**.
@@ -83,7 +83,6 @@ Optional variable (Variables tab): `META_GRAPH_VERSION`, for example `v23.0`.
 
 ## Good to know
 - **Safety net:** posts approved more than 48 hours before publishing worked are marked `skipped` instead of posted, so test posts never flood the accounts.
-- **Instagram size fallback:** if Instagram's API refuses the tall 3:4 picture, the square version is posted to Instagram instead (Facebook still gets the portrait). `published.json` notes when this happened.
 - **Failures:** if neither platform accepted a post, it is retried on the next hourly run. GitHub emails you when a run fails.
 - **Undo:** to stop a scheduled post, delete its folder in `posts/` before its time. To remove one that is already live, delete it in Instagram or Facebook.
 - **Cost:** each Generate (and each No) is one Gemini text call plus one image call.
