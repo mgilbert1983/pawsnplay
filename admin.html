@@ -1618,6 +1618,21 @@ function noteAnswers(ans) {
     add(line, add(el("div", "appt-body"), dogInfo(d, owner, true)));
     return line;
   }
+  /* deposits this customer paid (matched by the email they paid with), from the last 90 days. Green = held, grey = refunded. */
+  function depositsFor(email) {
+    var em = String(email || "").trim().toLowerCase(), since = Date.now() - 90 * 86400000, out = [];
+    if (!em || typeof purchases === "undefined") return out;
+    purchases.forEach(function (x) {
+      if (String(x.buyer_email || "").trim().toLowerCase() !== em || new Date(x.paid_at).getTime() < since) return;
+      var names = (x.items || []).map(function (i) { return i.name || ""; }), dep = names.filter(function (n) { return /deposit/i.test(n); })[0];
+      if (!dep) return;
+      var what = /groom/i.test(dep) ? "grooming" : /party/i.test(dep) ? "party" : "", cents = x.total_cents || 0, ref = x.refunded_cents || 0, on = new Date(x.paid_at).toLocaleDateString("en-CA", { timeZone: TZ, month: "short", day: "numeric" });
+      var label = (ref >= cents && cents > 0 ? "Deposit refunded " : ref > 0 ? "Deposit part-refunded " : "Deposit paid ") + purMoney.format(cents / 100) + (what ? " (" + what + ")" : "") + " " + on;
+      var b = badge(label, ref > 0 ? "" : "ok"); b.title = "Paid " + new Date(x.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }) + (ref ? ". Refunded " + purMoney.format(ref / 100) + "." : ".");
+      out.push(b);
+    });
+    return out;
+  }
   function renderCustomers() {
     var q = ($("q").value || "").trim().toLowerCase(), list = $("cust-list"); list.innerHTML = "";
     var people = D.profiles.filter(function (p) { return p.role === "customer"; });
@@ -1633,6 +1648,7 @@ function noteAnswers(ans) {
       if (p.emergency_name || p.emergency_phone) add(info, el("div", "muted", "Emergency: " + [p.emergency_name, p.emergency_phone].filter(Boolean).join(" ")));
       var tags = el("div", "cc-tags"), today = ymdIn(new Date(), TZ);
       add(tags, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad"));
+      depositsFor(p.email).forEach(function (b) { add(tags, b); });
       add(head, info, tags); add(c, head);
       var dl = el("div", "cc-dogs");
       dogs.forEach(function (d) { add(dl, dogLine(d, p)); });
@@ -2385,6 +2401,7 @@ function noteAnswers(ans) {
     if (r.error && /source/i.test(r.error.message || "")) r = await sb.from("purchases").select(cols).order("paid_at", { ascending: false }).limit(500);   // counter sales not switched on yet
     if (r.error) { $("pur-msg").textContent = /purchases/.test(r.error.message || "") ? "Purchases are not switched on yet (the purchases table has not been created)." : "Could not load purchases just now."; return; }
     $("pur-msg").textContent = ""; purchases = r.data || []; drawPurchases();
+    try { if (D && D.profiles) renderCustomers(); } catch (e) { /* customers tab not ready */ }
   }
   var purType = "all", purRange = "all";
   var CLOCK_SVG = '<svg class="wclock" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
