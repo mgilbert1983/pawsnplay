@@ -405,6 +405,23 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #tc-who-in::before { content: ""; position: absolute; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #b9a9d9; }
 #tc-who-in.live::before { background: #2f9e5b; } #tc-who-in.warn::before { background: #e08a1e; }
 @media (max-width: 700px) { .rlabel { min-width: 0; flex: 1 1 8rem; } .rlabel strong { font-size: .98rem; white-space: nowrap; } .rnav { width: 100%; justify-content: space-between; } .nowbtn { width: 100%; } }
+
+/* timesheet toolbar: one compact row */
+.tcctl { padding: 14px 18px !important; }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.tnav { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.rlabel { flex-direction: row !important; align-items: center !important; gap: 10px; min-width: 0 !important; text-align: left !important; margin: 0 6px; flex-wrap: wrap; }
+.rlabel strong { font-size: 1.12rem !important; white-space: nowrap; }
+.rlabel span { margin: 0 !important; background: var(--pink); border-radius: 999px; padding: 3px 10px; font-size: .66rem !important; }
+#p-clock .tcctl .rbtn:not(.link):not(.danger):not(.no):not([aria-selected]) { width: 38px; height: 38px; }
+#p-clock .tcctl button:not(.link):not(.danger):not(.no):not([aria-selected]):not(.rbtn):not(.seg *) { padding: 9px 18px !important; font-size: .9rem !important; }
+#p-clock .tcctl .seg { padding: 3px; } #p-clock .tcctl .seg button:not(.link):not(.danger):not(.no):not([aria-selected]) { padding: 7px 15px !important; font-size: .88rem !important; }
+.tact { display: flex; gap: 8px; flex: 1 1 100%; margin-top: 2px; }
+.tcctl .msg:empty { display: none; }
+.tcctl button { min-height: 0 !important; margin: 0 !important; }
+.tcctl .seg.mode { margin-left: auto; }
+.tcctl .dates { display: none; margin-top: 14px; padding-top: 14px; border-top: 1.5px solid #f1e3f9; } .tcctl.showdates .dates { display: flex; }
+@media (max-width: 760px) { .tnav, .seg.mode, .tact { width: 100%; } .tnav { flex-wrap: wrap; } .rlabel { flex: 1 1 10rem; } .tact { margin-left: 0; } .tact button { flex: 1 1 auto; } #p-clock .tcctl .seg.mode button:not(.link):not(.danger):not(.no):not([aria-selected]) { flex: 1 1 0; padding: 8px 4px !important; } .nowbtn { width: auto; } }
 </style>
 
 </head>
@@ -763,22 +780,20 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <p class="muted">Only admins see this. A shift counts on the day it started.</p>
           <p class="msg" id="tc-who-in" role="status"></p>
           <div class="card tcctl">
-            <div class="rangebar">
-              <div class="seg mode" role="group" aria-label="Show">
-                <button type="button" id="md-week">Week</button><button type="button" id="md-pay">Pay period</button>
-              </div>
-              <div class="rnav">
-                <button type="button" class="rbtn" id="nav-prev" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="tbar">
+              <div class="tnav">
+                <button type="button" class="rbtn" id="nav-prev" aria-label="Previous"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                 <div class="rlabel"><strong id="rg-main"></strong><span id="rg-sub"></span></div>
-                <button type="button" class="rbtn" id="nav-next" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <button type="button" class="rbtn" id="nav-next" aria-label="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
                 <button type="button" id="nav-now" class="nowbtn">Today</button>
               </div>
+              <div class="seg mode" role="group" aria-label="Show">
+                <button type="button" id="md-week">Week</button><button type="button" id="md-pay">Pay period</button><button type="button" id="md-custom">Custom</button>
+              </div>
+              <div class="tact"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; CSV</button></div>
             </div>
             <div class="hidden"><button type="button" id="pp-prev"></button><button type="button" id="pp-this"></button><button type="button" id="pp-next"></button><button type="button" id="tc-prev"></button><button type="button" id="tc-this"></button><button type="button" id="tc-next"></button></div>
-            <details class="custom"><summary>Pick custom dates</summary>
-              <div class="dates"><div><label for="tc-from">From</label><input type="date" id="tc-from"></div><div><label for="tc-to">To</label><input type="date" id="tc-to"></div></div>
-            </details>
-            <div class="racts"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; Download timesheet (CSV)</button></div>
+            <div class="dates"><div><label for="tc-from">From</label><input type="date" id="tc-from"></div><div><label for="tc-to">To</label><input type="date" id="tc-to"></div></div>
             <p class="msg" id="tc-amsg" role="status"></p>
           </div>
           <div class="scroll"><table id="tc-sum" class="tctable"></table></div>
@@ -2843,7 +2858,8 @@ function noteAnswers(ans) {
   function tcLabel() {
     var f = $("tc-from").value, t = $("tc-to").value, per = payPeriodOf(f), isPay = per.s === f && per.e === t, isWk = mondayOf(f) === f && t === addYmd(f, 6);
     $("rg-main").textContent = tcFmtD(f) + " \u2013 " + tcFmtD(t); $("rg-sub").textContent = isPay ? "Pay period" : isWk ? "Week" : "Custom dates";
-    $("md-pay").classList.toggle("on", isPay); $("md-week").classList.toggle("on", isWk && !isPay);
+    var cust = !isPay && !isWk; $("md-pay").classList.toggle("on", isPay); $("md-week").classList.toggle("on", isWk && !isPay); $("md-custom").classList.toggle("on", cust);
+    if (cust) document.querySelector(".tcctl").classList.add("showdates");
   }
   function tcMode() { return $("md-pay").classList.contains("on") ? "pay" : "week"; }
   function tcSetWeek(mon) { $("tc-from").value = mon; $("tc-to").value = addYmd(mon, 6); loadTimesheet(); }
@@ -2880,8 +2896,9 @@ function noteAnswers(ans) {
     $("pay-nudge-go").onclick = function () { document.querySelector('nav.tabs button[data-tab="clock"]').click(); setTimeout(function () { ppSet(per); }, 200); };
     box.classList.remove("hidden");
   }
-  $("md-week").onclick = function () { tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); };
-  $("md-pay").onclick = function () { ppSet(payPeriodOf(ymdIn(new Date(), TZ))); };
+  $("md-custom").onclick = function () { document.querySelector(".tcctl").classList.add("showdates"); ["md-week", "md-pay"].forEach(function (i) { $(i).classList.remove("on"); }); this.classList.add("on"); $("rg-sub").textContent = "Custom dates"; };
+  $("md-week").onclick = function () { document.querySelector(".tcctl").classList.remove("showdates"); tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); };
+  $("md-pay").onclick = function () { document.querySelector(".tcctl").classList.remove("showdates"); ppSet(payPeriodOf(ymdIn(new Date(), TZ))); };
   $("nav-prev").onclick = function () { $(tcMode() === "pay" ? "pp-prev" : "tc-prev").click(); };
   $("nav-next").onclick = function () { $(tcMode() === "pay" ? "pp-next" : "tc-next").click(); };
   $("nav-now").onclick = function () { $(tcMode() === "pay" ? "pp-this" : "tc-this").click(); };
