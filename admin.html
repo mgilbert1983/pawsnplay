@@ -160,17 +160,14 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 @media (prefers-reduced-motion: no-preference) { .wk-art svg { animation: wk-float 5s ease-in-out infinite; } }
 @keyframes wk-float { 0%,100% { transform: translateY(0) rotate(-1deg) } 50% { transform: translateY(-8px) rotate(1deg) } }
 @media (max-width: 820px) { .wkcard { grid-template-columns: 1fr; padding: 24px 20px; } .wk-art { display: none; } }
-.pur-intro { max-width: 78ch; line-height: 1.6; } .pur-intro .stype { margin: 0 2px; vertical-align: 1px; }
-.pur-bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 14px 0 10px; padding: 12px; border-radius: 22px; background: #f6e6fb; }
-.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: #fff; }
-.seg button { padding: 8px 16px !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--deep) !important; font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: none !important; transform: none !important; transition: background .15s, color .15s; }
-.seg button:hover { background: #f3e2fa !important; }
-.seg button[aria-pressed="true"] { background: var(--deep) !important; color: #fff !important; }
-.pur-actions { display: flex; gap: 10px; margin-left: auto; }
-.pbtn { padding: 10px 20px !important; border-radius: 999px !important; border: 2px solid var(--deep) !important; background: var(--deep) !important; color: #fff !important; font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: none !important; transition: background .15s, color .15s; }
-.pbtn:hover { background: #fff !important; color: var(--deep) !important; }
-.pbtn.ghost { background: transparent !important; color: var(--deep) !important; } .pbtn.ghost:hover { background: var(--deep) !important; color: #fff !important; }
-@media (max-width: 700px) { .pur-actions { margin-left: 0; } .seg { flex-wrap: wrap; border-radius: 22px; } }
+.pur-intro { max-width: none; line-height: 1.7; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: normal; margin: 0 0 12px; } .pur-intro .stype { margin: 0 2px; vertical-align: 1px; }
+.pur-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 18px 0 12px; }
+.pur-bar button { border: 2px solid var(--purple) !important; box-shadow: none !important; transition: background .15s, color .15s; }
+.pur-bar button.alt { background: var(--pink) !important; color: var(--deep) !important; }
+.pur-bar button:not(.alt) { background: var(--purple) !important; color: #fff !important; }
+.pur-bar button:hover:not(:disabled) { background: var(--deep) !important; border-color: var(--deep) !important; color: #fff !important; }
+.pur-slash { position: relative; width: 14px; height: 30px; flex: none; } .pur-slash::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--deep); transform: skewX(-18deg); }
+@media (max-width: 700px) { .pur-slash { display: none; } }
 .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
 .pstat { background: #f6e6fb; border-radius: 16px; padding: 14px 18px; }
@@ -513,12 +510,14 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-purchases" class="panel">
       <h2>Purchases</h2>
-      <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. An <span class="stype st-store">In-store</span> sale came through the register and an <span class="stype st-online">Online</span> sale came from the website shop. Each sale also earns 30 free play gym minutes for that day, which you can start from the Today tab.</p>
-      <p class="muted pur-intro">Website orders can be refunded here by an admin. In-store refunds are done on the Square register and show up here after the next sync. Use the buttons below to narrow the list, or export what you see for your bookkeeping.</p>
+      <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. Register sales carry an <span class="stype st-store">In-store</span> badge and website orders carry an <span class="stype st-online">Online</span> badge. Every sale also earns 30 free play gym minutes for that day, which staff start from the Today tab.</p>
+      <p class="muted pur-intro">Admins can refund website orders from this page. Refunds for register sales are done on the Square register and appear here after the next sync. Use the buttons below to narrow the list by type or by date, or to export exactly what you see for your bookkeeping.</p>
       <div class="pur-bar" role="toolbar" aria-label="Purchase options">
-        <div class="seg" id="seg-type" role="group" aria-label="Show"><button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="web" aria-pressed="false">Online</button><button type="button" data-v="counter" aria-pressed="false">In-store</button><button type="button" data-v="refunded" aria-pressed="false">Refunded</button></div>
-        <div class="seg" id="seg-range" role="group" aria-label="Period"><button type="button" data-v="today" aria-pressed="false">Today</button><button type="button" data-v="7" aria-pressed="false">7 days</button><button type="button" data-v="30" aria-pressed="false">30 days</button><button type="button" data-v="all" aria-pressed="true">All time</button></div>
-        <div class="pur-actions"><button type="button" id="pur-csv" class="pbtn">&#11015; Export CSV</button><button type="button" id="pur-refresh" class="pbtn ghost">&#8635; Refresh</button></div>
+        <div class="pfilters" id="seg-type" role="group" aria-label="Show"><button type="button" class="sm" data-v="all" aria-pressed="true">All</button><button type="button" class="alt sm" data-v="web" aria-pressed="false">Online</button><button type="button" class="alt sm" data-v="counter" aria-pressed="false">In-store</button><button type="button" class="alt sm" data-v="refunded" aria-pressed="false">Refunded</button></div>
+        <span class="pur-slash" aria-hidden="true"></span>
+        <div class="pfilters" id="seg-range" role="group" aria-label="Period"><button type="button" class="alt sm" data-v="today" aria-pressed="false">Today</button><button type="button" class="alt sm" data-v="7" aria-pressed="false">7 days</button><button type="button" class="alt sm" data-v="30" aria-pressed="false">30 days</button><button type="button" class="sm" data-v="all" aria-pressed="true">All time</button></div>
+        <span class="pur-slash" aria-hidden="true"></span>
+        <div class="pfilters"><button type="button" class="sm" id="pur-csv">&#11015; Export CSV</button><button type="button" class="alt sm" id="pur-refresh">&#8635; Refresh</button></div>
       </div>
       <p class="msg" id="pur-msg" role="status"></p>
       <div class="wkcard hidden" id="wk-card">
@@ -2263,7 +2262,7 @@ function noteAnswers(ans) {
 
   $("pq").addEventListener("input", drawPurchases);
   [["seg-type", function (v) { purType = v; }], ["seg-range", function (v) { purRange = v; }]].forEach(function (g) {
-    Array.prototype.forEach.call($(g[0]).querySelectorAll("button"), function (b) { b.onclick = function () { g[1](b.dataset.v); Array.prototype.forEach.call($(g[0]).querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); drawPurchases(); }; });
+    Array.prototype.forEach.call($(g[0]).querySelectorAll("button"), function (b) { b.onclick = function () { g[1](b.dataset.v); Array.prototype.forEach.call($(g[0]).querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); x.classList.toggle("alt", x !== b); }); drawPurchases(); }; });
   });
   $("pur-refresh").onclick = function () { loadPurchases(); };
   $("pur-csv").onclick = function () {
