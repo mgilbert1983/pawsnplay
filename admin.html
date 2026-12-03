@@ -130,6 +130,29 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .sepcols td:nth-child(2)::before, .sepcols td:nth-child(3)::before { content: ""; position: absolute; left: 12px; top: 22%; bottom: 22%; width: 1.5px; background: var(--deep); transform: skewX(-18deg); }
 @media (max-width: 700px) { .rtable.sepcols td::before { display: none !important; } .rtable td:nth-child(2) { white-space: normal; } .rtable.sepcols td:nth-child(n) { padding-left: 0; } }
 .rtable th:nth-child(3), .rtable td:nth-child(3) { width: 40%; } .rtable th:nth-child(4), .rtable td:nth-child(4) { width: 22%; } .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
+.pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
+.pstat { background: #f6e6fb; border-radius: 16px; padding: 14px 18px; }
+.pstat .pk { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--deep); opacity: .8; }
+.pstat .pv { font-size: 1.9rem; font-weight: 800; color: var(--deep); line-height: 1.15; margin: 2px 0; }
+.pstat .ps { font-size: .85rem; color: var(--purple); }
+@media (max-width: 800px) { .pstats { grid-template-columns: repeat(2, 1fr); } }
+.ptable { table-layout: fixed; min-width: 860px; width: 100%; border-collapse: collapse; }
+.ptable th:nth-child(1) { width: 17%; } .ptable th:nth-child(2) { width: 24%; } .ptable th:nth-child(3) { width: 30%; } .ptable th:nth-child(4) { width: 14%; } .ptable th:nth-child(5) { width: 15%; }
+.ptable th { background: var(--deep) !important; color: #fff !important; padding: 14px 16px; text-align: left; border: 0 !important; }
+.ptable th:first-child { padding-left: 22px; }
+.ptable td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #e6dcf7 !important; }
+.ptable tbody tr:nth-child(even) td { background: #fbf3fd; }
+.ptable tbody tr:hover td { background: #f3e2fa !important; }
+.ptable td:first-child { padding-left: 18px; box-shadow: inset 5px 0 0 var(--purple); }
+.ptable tr.p-online td:first-child { box-shadow: inset 5px 0 0 #3fae6a; }
+.ptable td:nth-child(2), .ptable td:nth-child(3), .ptable th:nth-child(2), .ptable th:nth-child(3) { padding-left: 34px; }
+.ptable td:nth-child(2)::before, .ptable td:nth-child(3)::before { left: 14px; }
+.pwhen { gap: 10px; } .pwhen .wtxt { display: flex; flex-direction: column; line-height: 1.35; top: 0; } .pwhen .wtxt b { color: var(--deep); } .pwhen .wtxt .muted { font-size: .88rem; }
+.pname { font-weight: 700; color: var(--deep); } .ptotal { text-align: left; } .pamt { font-size: 1.15rem; font-weight: 800; color: var(--deep); }
+.prefund { display: inline-block; margin: 4px 0; padding: 2px 10px; border-radius: 999px; background: #fde4e4; color: #a12626; font-size: .78rem; font-weight: 700; }
+a.rcpt { display: inline-block; padding: 7px 18px; border-radius: 999px; background: var(--deep); color: #fff !important; text-decoration: none !important; font-weight: 700; font-size: .85rem; border: 2px solid var(--deep); transition: background .15s, color .15s; }
+a.rcpt:hover { background: #fff; color: var(--deep) !important; }
+.ptable tr:hover .wclock .wm { animation: wclock-turn 1.2s ease-in-out; } .ptable tr:hover .wclock .whr { animation: wclock-hour 1.2s ease-in-out; }
 .when span { line-height: 1.5; position: relative; top: 2px; } .when { display: inline-flex; align-items: center; gap: 8px; color: var(--deep); } .wclock { flex: none; color: var(--deep); } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; }
 @keyframes wclock-turn { to { transform: rotate(1080deg); } } @keyframes wclock-hour { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) { .rtable tr:hover .wclock .wm, .wclock:hover .wm { animation: wclock-turn 1.2s ease-in-out; } .rtable tr:hover .wclock .whr, .wclock:hover .whr { animation: wclock-hour 1.2s ease-in-out; } }
@@ -480,7 +503,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </dialog>
       <input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases">
       <p class="note" id="pur-sum"></p>
-      <div class="scroll"><table id="pur-table" class="sepcols"></table></div>
+      <div id="pur-stats" class="pstats"></div>
+      <div class="scroll"><table id="pur-table" class="sepcols ptable"></table></div>
     </section>
 
     <section id="p-docs" class="panel">
@@ -2047,6 +2071,7 @@ function noteAnswers(ans) {
     if (r.error) { $("pur-msg").textContent = /purchases/.test(r.error.message || "") ? "Purchases are not switched on yet (the purchases table has not been created)." : "Could not load purchases just now."; return; }
     $("pur-msg").textContent = ""; purchases = r.data || []; drawPurchases();
   }
+  var CLOCK_SVG = '<svg class="wclock" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
   function drawPurchases() {
     var q = ($("pq").value || "").trim().toLowerCase(), t = $("pur-table"); t.textContent = "";
     var rows = purchases.filter(function (p) {
@@ -2055,22 +2080,33 @@ function noteAnswers(ans) {
     });
     var week = Date.now() - 7 * 86400000, wk = purchases.filter(function (p) { return new Date(p.paid_at).getTime() >= week; });
     $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100) + " in total after refunds (tax included).";
+    var todayKey = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), tdy = purchases.filter(function (p) { return new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ }) === todayKey; });
+    var net = function (l) { return l.reduce(function (n, p) { return n + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100; }, st = $("pur-stats"); st.textContent = "";
+    [["Today", purMoney.format(net(tdy)), tdy.length + " order" + (tdy.length === 1 ? "" : "s")], ["Last 7 days", purMoney.format(net(wk)), wk.length + " order" + (wk.length === 1 ? "" : "s")],
+     ["In-store (7 days)", String(wk.filter(function (p) { return p.source === "counter"; }).length), "register sales"], ["Online (7 days)", String(wk.filter(function (p) { return p.source !== "counter"; }).length), "website orders"]].forEach(function (x) {
+      var k = el("div", "pstat"); add(k, el("div", "pk", x[0]), el("div", "pv", x[1]), el("div", "ps", x[2])); add(st, k); });
     if (!rows.length) { var e = el("tbody"), tr = el("tr"); add(tr, Object.assign(el("td", "muted", purchases.length ? "Nothing matches that search." : "No purchases yet."), { colSpan: 5 })); add(e, tr); add(t, e); return; }
     var h = el("thead"), hr = el("tr"); ["When", "Customer", "Items", "Total", "Details"].forEach(function (x) { add(hr, el("th", null, x)); }); add(h, hr); add(t, h);
     var body = el("tbody");
     rows.forEach(function (p) {
-      var tr = el("tr");
-      add(tr, el("td", null, new Date(p.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })));
-      var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.source === "counter" ? "" : (p.buyer_email || "(no email)")), typeBadge(p.source === "counter" ? "store" : "online")); add(tr, c);
+      var store = p.source === "counter", tr = el("tr", store ? "p-store" : "p-online"), pd = new Date(p.paid_at);
+      var w = el("td"), wh = el("span", "when pwhen");
+      wh.innerHTML = CLOCK_SVG;
+      var wt = el("span", "wtxt"); add(wt, el("b", null, pd.toLocaleDateString("en-CA", { timeZone: TZ, dateStyle: "medium" })), el("span", "muted", pd.toLocaleTimeString("en-CA", { timeZone: TZ, timeStyle: "short" })));
+      add(wh, wt); add(w, wh); add(tr, w);
+      var c = el("td"); add(c, el("div", "pname", p.buyer_name || "(name not given)"));
+      if (!store) add(c, el("div", "muted", p.buyer_email || "(no email)"));
+      add(c, typeBadge(store ? "store" : "online")); add(tr, c);
       var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", "sitem", i.qty + "x " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
-      var tc = el("td"); add(tc, el("div", null, purMoney.format((p.total_cents || 0) / 100)));
-      if (p.refunded_cents > 0) { var rl = el("div", "muted", (p.refunded_cents >= p.total_cents ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)); rl.style.color = "var(--bad)"; add(tc, rl); }
-      if (role === "admin" && p.source !== "counter" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt sm", "Refund"); rb.type = "button"; rb.title = "Send money back to the customer"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
+      var left = (p.total_cents || 0) - (p.refunded_cents || 0), tc = el("td", "ptotal");
+      var amt = el("div", "pamt", purMoney.format((p.total_cents || 0) / 100)); if (p.refunded_cents > 0 && left <= 0) amt.style.textDecoration = "line-through"; add(tc, amt);
+      if (p.refunded_cents > 0) add(tc, el("span", "prefund", (left <= 0 ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)));
+      if (role === "admin" && !store && left > 0) { var rb = el("button", "alt sm", "Refund"); rb.type = "button"; rb.title = "Send money back to the customer"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
       add(tr, tc);
       var d = el("td");
-      if (p.pickup_date) add(d, el("div", null, "Pickup: " + p.pickup_date));
-      if (p.notes) add(d, el("div", null, "Notes: " + p.notes));
-      if (p.receipt_url && /^https:\/\//i.test(p.receipt_url)) { var a = el("a", null, "Receipt"); a.href = p.receipt_url; a.target = "_blank"; a.rel = "noopener"; add(d, a); }
+      if (p.pickup_date) add(d, el("div", "sitem", "Pickup: " + p.pickup_date));
+      if (p.notes) add(d, el("div", "sitem", "Notes: " + p.notes));
+      if (p.receipt_url && /^https:\/\//i.test(p.receipt_url)) { var a = el("a", "rcpt", "Receipt"); a.href = p.receipt_url; a.target = "_blank"; a.rel = "noopener"; add(d, a); }
       add(tr, d); add(body, tr);
     });
     add(t, body);
