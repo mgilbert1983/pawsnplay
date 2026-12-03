@@ -784,11 +784,10 @@ body { padding-bottom: 50px; }
 .photo-box:hover .overlay .caption-inner,
 .photo-box:focus-visible .overlay .caption-inner { transform: translateY(0); }
 
-/* On touch screens there is no hover, so keep the captions visible */
-@media (hover: none) {
-  .photo-box .overlay { opacity: 1; }
-  .photo-box .overlay .caption-inner { transform: none; }
-}
+/* Touch screens: the caption stays hidden until the photo is tapped */
+.photo-box:focus .overlay { opacity: 1; }
+.photo-box:focus .overlay .caption-inner { transform: translateY(0); }
+.photo-box:focus { outline: none; }
 
 /* =========================================================
    FOOTER AND CONTACT FORM
