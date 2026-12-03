@@ -164,7 +164,13 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pur-legend { margin: 6px 0 14px; display: grid; gap: 10px; } .pl-row { display: flex; align-items: center; gap: 16px; } .pl-row .stype { flex: none; width: 92px; text-align: center; margin: 0; } .pl-txt { color: var(--purple); line-height: 1.5; font-size: .95rem; }
 .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
-.pstat { background: #f6e6fb; border-radius: 16px; padding: 14px 18px; }
+.pstat { background: #fff; border-radius: 16px; padding: 14px 18px; }
+.pstat.hot { background: var(--purple); } .pstat.hot .pk, .pstat.hot .pv, .pstat.hot .ps { color: #fff; opacity: 1; }
+.pband-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; }
+.pband-find { flex: 1 1 18rem; max-width: 30rem; } .pband-lbl { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--deep); margin: 0 0 6px; }
+.pband-find input { width: 100%; margin: 0; }
+.pband-sum { flex: 2 1 18rem; margin: 0; color: var(--deep); font-weight: 600; line-height: 1.5; padding-bottom: 8px; }
+#pur-band .pstats { margin: 22px 0 0; }
 .pstat .pk { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--deep); opacity: .8; }
 .pstat .pv { font-size: 1.9rem; font-weight: 800; color: var(--deep); line-height: 1.15; margin: 2px 0; }
 .pstat .ps { font-size: .85rem; color: var(--purple); }
@@ -567,9 +573,15 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <p class="msg" id="rf-msg" role="status"></p>
         <div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="rf-go" disabled>Refund now</button><button type="button" class="alt" id="rf-cancel">Cancel</button></div>
       </dialog>
-      <input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases">
-      <p class="note" id="pur-sum"></p>
-      <div id="pur-stats" class="pstats"></div>
+      <div class="band pink" id="pur-band">
+        <div class="pband-top">
+          <div class="pband-find"><label for="pq" class="pband-lbl">Find a sale</label><input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases"></div>
+          <p class="pband-sum" id="pur-sum"></p>
+        </div>
+        <div id="pur-stats" class="pstats"></div>
+      </div>
+      <h3>Daily totals</h3>
+      <p class="muted pur-intro" id="pur-daily"></p>
       <div class="scroll"><table id="pur-table" class="sepcols ptable"></table></div>
     </section>
 
@@ -2027,7 +2039,7 @@ function noteAnswers(ans) {
       kids.forEach(function (k) {
         if (k.tagName === "DIALOG" || k.tagName === "SCRIPT") return;
         if (k.tagName === "HR") { k.remove(); return; }
-        if (k.id === "doc-list") { cur = null; n++; return; }   // document sections make their own bands
+        if (k.id === "doc-list" || k.classList.contains("band")) { cur = null; n++; return; }   // document sections make their own bands
         if (!cur || k.tagName === "H2" || k.tagName === "H3") {
           cur = document.createElement("div"); cur.className = "band " + (n++ % 2 ? "pink" : "white");
           p.insertBefore(cur, k);
@@ -2139,6 +2151,27 @@ function noteAnswers(ans) {
   }
   var purType = "all", purRange = "all";
   var CLOCK_SVG = '<svg class="wclock" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
+  function purDaily() {
+    var node = $("pur-daily"); if (!node) return;
+    var key = function (d) { return ymdIn(d, TZ); }, mny = function (c) { return purMoney.format(c / 100); };
+    var s = function (n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); };
+    var net = function (l) { return l.reduce(function (n, p) { return n + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0); };
+    var byDay = {}; purchases.forEach(function (p) { var k = key(new Date(p.paid_at)); (byDay[k] = byDay[k] || []).push(p); });
+    var now = Date.now(), tk = key(new Date(now)), yk = key(new Date(now - 86400000));
+    var nice = function (k) { return new Date(k + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }); };
+    var td = byDay[tk] || [], yd = byDay[yk] || [], out = [];
+    if (td.length) {
+      var reg = td.filter(function (p) { return p.source === "counter"; }), web = td.filter(function (p) { return p.source !== "counter"; });
+      out.push("So far today (" + nice(tk) + "), " + s(td.length, "sale") + " " + (td.length === 1 ? "has" : "have") + " come in for " + mny(net(td)) + " after refunds: " + s(reg.length, "sale") + " at the register for " + mny(net(reg)) + " and " + s(web.length, "order") + " on the website for " + mny(net(web)) + ".");
+      var rf = td.reduce(function (n, p) { return n + (p.refunded_cents || 0); }, 0);
+      if (rf > 0) out.push(mny(rf) + " was refunded today and has already been taken off that total.");
+    } else out.push("No sales have come in yet today (" + nice(tk) + "), so today's total sits at $0.00 until the first one arrives.");
+    out.push(yd.length ? "Yesterday finished with " + s(yd.length, "sale") + " and " + mny(net(yd)) + " after refunds." : "Yesterday had no sales.");
+    var best = null; for (var i = 0; i < 7; i++) { var k = key(new Date(now - i * 86400000)), v = net(byDay[k] || []); if (v > 0 && (!best || v > best.v)) best = { k: k, v: v }; }
+    if (best) out.push("The best day of the last 7 was " + nice(best.k) + " at " + mny(best.v) + ".");
+    out.push("Each day runs from midnight to midnight Vancouver time, every figure includes tax, and refunds are taken off on their own, so a day's total should line up with Square's end-of-day figure.");
+    node.textContent = out.join(" ");
+  }
   function drawPurchases() {
     try { wkPaint(); } catch (e) { /* card not ready */ }
     var q = ($("pq").value || "").trim().toLowerCase(), t = $("pur-table"); t.textContent = "";
@@ -2155,11 +2188,12 @@ function noteAnswers(ans) {
     });
     var week = Date.now() - 7 * 86400000, wk = purchases.filter(function (p) { return new Date(p.paid_at).getTime() >= week; });
     $("pur-sum").textContent = wk.length + " order" + (wk.length === 1 ? "" : "s") + " in the last 7 days, " + purMoney.format(wk.reduce(function (s, p) { return s + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100) + " in total after refunds (tax included).";
+    try { purDaily(); } catch (e) { /* text not ready */ }
     var todayKey = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), tdy = purchases.filter(function (p) { return new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ }) === todayKey; });
     var net = function (l) { return l.reduce(function (n, p) { return n + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100; }, st = $("pur-stats"); st.textContent = "";
     [["Today", purMoney.format(net(tdy)), tdy.length + " order" + (tdy.length === 1 ? "" : "s")], ["Last 7 days", purMoney.format(net(wk)), wk.length + " order" + (wk.length === 1 ? "" : "s")],
      ["In-store (7 days)", String(wk.filter(function (p) { return p.source === "counter"; }).length), "register sales"], ["Online (7 days)", String(wk.filter(function (p) { return p.source !== "counter"; }).length), "website orders"]].forEach(function (x) {
-      var k = el("div", "pstat"); add(k, el("div", "pk", x[0]), el("div", "pv", x[1]), el("div", "ps", x[2])); add(st, k); });
+      var k = el("div", "pstat" + (x[0] === "Today" ? " hot" : "")); add(k, el("div", "pk", x[0]), el("div", "pv", x[1]), el("div", "ps", x[2])); add(st, k); });
     if (!rows.length) { var e = el("tbody"), tr = el("tr"); add(tr, Object.assign(el("td", "muted", purchases.length ? "Nothing matches that search." : "No purchases yet."), { colSpan: 5 })); add(e, tr); add(t, e); return; }
     var h = el("thead"), hr = el("tr"); ["When", "Customer", "Items", "Total", "Details"].forEach(function (x) { add(hr, el("th", null, x)); }); add(h, hr); add(t, h);
     var body = el("tbody");
