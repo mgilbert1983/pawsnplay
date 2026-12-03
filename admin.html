@@ -689,6 +689,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
             <button type="button" class="alt sm" id="tc-this">This week</button>
             <button type="button" class="alt sm" id="tc-next">Next week &#9654;</button>
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
+            <strong class="muted">Pay period (2 weeks):</strong>
+            <button type="button" class="alt sm" id="pp-prev">&#9664; Previous</button>
+            <button type="button" class="alt sm" id="pp-this">This pay period</button>
+            <button type="button" class="alt sm" id="pp-next">Next &#9654;</button>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
             <button type="button" id="tc-add">+ Add a missed shift</button>
             <button type="button" class="alt" id="tc-csv">&#11015; Download timesheet (CSV)</button>
@@ -696,6 +702,29 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <p class="msg" id="tc-amsg" role="status"></p>
         </div>
         <div class="scroll"><table id="tc-sum"></table></div>
+        <div class="card" id="pr-card" style="margin-top:16px">
+          <h3 style="margin-top:0">Payroll hours for ADP</h3>
+          <p class="muted" id="pr-hint">Press <b>This pay period</b> (or Previous / Next) above to build the payroll report. It needs a full two-week pay period.</p>
+          <div id="pr-body" class="hidden">
+            <p class="muted"><b id="pr-label"></b></p>
+            <div class="scroll"><table id="pr-table"></table></div>
+            <p class="note">Overtime follows BC rules (over 8 hours a day, over 12 hours a day, over 40 hours a week), counted from the shifts shown. It stays at 0.00 unless someone works that much. Please confirm the rules and rates with ADP.</p>
+            <p class="msg" id="pr-status" role="status"></p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+              <button type="button" class="alt" id="pr-pdf">&#11015; Payroll PDF</button>
+              <button type="button" class="alt" id="pr-csv">&#11015; Payroll CSV</button>
+              <button type="button" id="pr-approve">Approve this pay period</button>
+              <button type="button" id="pr-send">Send to ADP</button>
+            </div>
+            <p class="note" id="pr-note"></p>
+          </div>
+        </div>
+        <dialog id="pr-dlg">
+          <h3 style="margin-top:0">Send to ADP?</h3>
+          <p id="pr-dtxt"></p>
+          <p class="msg" id="pr-dmsg" role="status"></p>
+          <div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="pr-dgo">Yes, send it</button><button type="button" class="alt" id="pr-dcancel">Cancel</button></div>
+        </dialog>
         <div id="tc-detail"></div>
         <details class="card" style="margin-top:16px"><summary><strong>Change log</strong> (every edit, add and delete)</summary>
           <div class="scroll"><table id="tc-audit"></table></div>
@@ -801,7 +830,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 </footer>
 <script src="pnp-menu.js?v=3"></script>
 
-<script src="pnp-config.js?v=4"></script>
+<script src="pnp-config.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -929,7 +958,72 @@ var WK = (function () {
     var bytes = new Uint8Array(out.length); for (var b = 0; b < out.length; b++) bytes[b] = out.charCodeAt(b) & 255;
     return bytes;
   }
-  return { lastFriday: lastFriday, weekOf: weekOf, addDays: addDays, fileName: fileName, cleanFileName: cleanFileName, build: build, totals: totals, money: money, clean: clean, wrap: wrap };
+  /* ---- payroll hours PDF: portrait letter. d = {start, end, stamp, approved, emps:[{name, shifts, reg, ot, dt, total, rows:[{d,i,o,h}]}]} (hours already as text) ---- */
+  function buildPayroll(d) {
+    var PW = 612, PH = 792, M = 36, CW = PW - 2 * M, pages = [], cur = null, y = 0;
+    var DEEP = [0.357, 0.278, 0.812], PINK = [0.98, 0.831, 0.988], INK = [0.231, 0.184, 0.478], WHITE = [1, 1, 1], SOFT = [0.992, 0.961, 0.996], GREY = [0.45, 0.42, 0.55];
+    function esc(t) { return clean(t).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+    function rect(x, yy, w, h, rgb) { cur.push(rgb.join(" ") + " rg " + x.toFixed(2) + " " + yy.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re f"); }
+    function text(t, x, yy, size, bold, rgb, right) {
+      var xx = right ? x - width(clean(t), bold, size) : x;
+      cur.push("BT " + rgb.join(" ") + " rg /" + (bold ? "F2" : "F1") + " " + size + " Tf " + xx.toFixed(2) + " " + yy.toFixed(2) + " Td (" + esc(t) + ") Tj ET");
+    }
+    function newPage() {
+      cur = []; pages.push(cur);
+      rect(0, PH - 62, PW, 62, PINK);
+      text("Paws n' Play", M, PH - 30, 18, true, DEEP); text("Payroll hours", M, PH - 48, 11, false, INK);
+      text("Pay period: " + nice(d.start) + " to " + nice(d.end), PW - M, PH - 30, 12, true, DEEP, true);
+      text("Two weeks, Vancouver time", PW - M, PH - 46, 9, false, INK, true);
+      y = PH - 62 - 20;
+    }
+    function row(cols, widths, bold, fill, rgbText) {
+      if (y - 18 < M + 30) newPage();
+      if (fill) rect(M, y - 16, CW, 18, fill);
+      var x = M; cols.forEach(function (c, k) { var right = k > 0; text(c, right ? x + widths[k] - 6 : x + 6, y - 11, 9, bold, rgbText || INK, right); x += widths[k]; });
+      y -= 18;
+    }
+    newPage();
+    text("Attention: Will Wagner, ADP Payroll", M, y, 10, true, INK); y -= 14;
+    text("Hours worked by each employee for this pay period. Overtime follows BC rules: over 8 hours a day, over 12 hours a day, over 40 hours a week.", M, y, 8, false, GREY); y -= 22;
+    var SW = [190, 50, 75, 75, 75, 75], T = { reg: 0, ot: 0, dt: 0, total: 0, shifts: 0 };
+    row(["Employee", "Shifts", "Regular", "OT 1.5x", "Double 2x", "Total hrs"], SW, true, DEEP, WHITE);
+    d.emps.forEach(function (e, i) { row([e.name, String(e.shifts), e.reg, e.ot, e.dt, e.total], SW, false, i % 2 ? null : SOFT); });
+    row(["All employees", String(d.totals.shifts), d.totals.reg, d.totals.ot, d.totals.dt, d.totals.total], SW, true, PINK);
+    y -= 16;
+    d.emps.forEach(function (e) {
+      if (y - 60 < M + 30) newPage();
+      text(e.name + "  (" + e.total + " hrs)", M, y, 11, true, DEEP); y -= 8;
+      var DW = [150, 100, 100, 90];
+      row(["Day", "In", "Out", "Hours"], DW, true, DEEP, WHITE);
+      e.rows.forEach(function (r, i) { row([r.d, r.i, r.o, r.h], DW, false, i % 2 ? null : SOFT); });
+      y -= 14;
+    });
+    if (y - 50 < M + 30) newPage();
+    y -= 8; text("Approved by: " + (d.approved || "______________________"), M, y, 10, false, INK);
+    pages.forEach(function (pg, i) { cur = pg; text(d.stamp + "   |   Page " + (i + 1) + " of " + pages.length, PW / 2, 20, 8, false, GREY, false); });
+    return assemble(pages, PW, PH);
+  }
+  function assemble(pages, PW, PH) {
+    var objs = [], n = pages.length;
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    var kids = []; for (var i = 0; i < n; i++) kids.push((5 + i * 2) + " 0 R");
+    objs[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    pages.forEach(function (pg, i) {
+      var stream = pg.join("\n"), po = 5 + i * 2;
+      objs[po] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (po + 1) + " 0 R >>";
+      objs[po + 1] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    });
+    var out = "%PDF-1.4\n", offs = [];
+    for (var k = 1; k < objs.length; k++) { offs[k] = out.length; out += k + " 0 obj\n" + objs[k] + "\nendobj\n"; }
+    var xr = out.length; out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (var q = 1; q < objs.length; q++) out += ("0000000000" + offs[q]).slice(-10) + " 00000 n \n";
+    out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF";
+    var bytes = new Uint8Array(out.length); for (var b = 0; b < out.length; b++) bytes[b] = out.charCodeAt(b) & 255;
+    return bytes;
+  }
+  return { lastFriday: lastFriday, weekOf: weekOf, addDays: addDays, fileName: fileName, cleanFileName: cleanFileName, build: build, buildPayroll: buildPayroll, totals: totals, money: money, clean: clean, wrap: wrap };
 })();
 
 var TZ = "America/Vancouver";
@@ -982,7 +1076,25 @@ var TC = (function () {
     });
     return order.map(function (k) { return by[k]; });
   }
-  return { mins: mins, hm: hm, dec: dec, hhmm: hhmm, toIso: toIso, totals: totals };
+  function monKey(ymd) { var d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+  /* regular / overtime / double-time minutes per employee (BC rules: over 8h and over 12h in a day, over 40h in a Mon-Sun week) */
+  function pay(entries, nowMs, tz) {
+    var by = {}, order = [];
+    entries.forEach(function (e) {
+      if (!by[e.user_id]) { by[e.user_id] = { user_id: e.user_id, shifts: 0, days: {} }; order.push(e.user_id); }
+      var u = by[e.user_id], dk = ymdIn(new Date(e.clock_in), tz); u.shifts++; u.days[dk] = (u.days[dk] || 0) + mins(e, nowMs);
+    });
+    return order.map(function (k) {
+      var u = by[k], weeks = {}, ot = 0, dt = 0, reg = 0;
+      Object.keys(u.days).forEach(function (dk) {
+        var m = u.days[dk], wk = monKey(dk);
+        weeks[wk] = (weeks[wk] || 0) + Math.min(m, 480); ot += Math.max(0, Math.min(m, 720) - 480); dt += Math.max(0, m - 720);
+      });
+      Object.keys(weeks).forEach(function (wk) { var over = Math.max(0, weeks[wk] - 2400); reg += weeks[wk] - over; ot += over; });
+      return { user_id: k, shifts: u.shifts, reg: reg, ot: ot, dt: dt, total: reg + ot + dt };
+    });
+  }
+  return { mins: mins, hm: hm, dec: dec, hhmm: hhmm, toIso: toIso, totals: totals, pay: pay };
 })();
 
 function csvCell(v) {
@@ -1042,7 +1154,7 @@ function noteAnswers(ans) {
   var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   var me = null, role = null, D = {};
   var photosOn = true, photoCache = {}, notesOn = true, hiddenAppts = {};
-  var BOOKING_API = cfg.BOOKING_API || "";
+  var BOOKING_API = cfg.BOOKING_API || "", PAYROLL_API = cfg.PAYROLL_API || "", PAYROLL_TO = cfg.PAYROLL_TO || "will.wagner@adp.com", PAYROLL_CC = cfg.PAYROLL_CC || "pawsnplayvancouver@gmail.com", PAY_START = cfg.PAY_PERIOD_START || "2026-12-01";
 
   /* ---------- dog photos ---------- */
   async function loadPhotoUrls() {
@@ -2650,13 +2762,103 @@ function noteAnswers(ans) {
     var r = await Promise.all([
       sb.from("time_entries").select("id,user_id,clock_in,clock_out,note,edited_at,edit_reason").gte("clock_in", a).lt("clock_in", b).order("clock_in"),
       sb.from("time_entries").select("id,user_id,clock_in").is("clock_out", null),
-      sb.from("time_entry_audit").select("id,user_id,action,changed_by,changed_at,old_in,old_out,new_in,new_out,reason").order("changed_at", { ascending: false }).limit(50)
+      sb.from("time_entry_audit").select("id,user_id,action,changed_by,changed_at,old_in,old_out,new_in,new_out,reason").order("changed_at", { ascending: false }).limit(50),
+      sb.from("payroll_periods").select("*").eq("period_start", f).maybeSingle()
     ]);
-    var bad = r.filter(function (x) { return x.error; })[0];
+    prRow = r[3].error ? null : r[3].data; prOk = !r[3].error;
+    var bad = r.slice(0, 3).filter(function (x) { return x.error; })[0];
     if (bad) { if (!tcSetupMsg(bad.error)) { msg.style.color = "var(--bad)"; msg.textContent = "Could not load the timesheet. Please try again."; } return; }
     msg.textContent = ""; tcRows = r[0].data || [];
-    renderTimesheet(r[1].data || [], r[2].data || []);
+    renderTimesheet(r[1].data || [], r[2].data || []); renderPayroll();
   }
+  /* ---- payroll for ADP: two-week pay periods, approve, PDF/CSV, email ---- */
+  var prRow = null, prOk = true, prSum = [];
+  function daysBetween(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
+  function payPeriodOf(ymd) { var k = Math.floor(daysBetween(PAY_START, ymd) / 14), st = addYmd(PAY_START, k * 14); return { s: st, e: addYmd(st, 13) }; }
+  function ppSet(per) { $("tc-from").value = per.s; $("tc-to").value = per.e; loadTimesheet(); }
+  $("pp-this").onclick = function () { ppSet(payPeriodOf(ymdIn(new Date(), TZ))); };
+  $("pp-prev").onclick = function () { ppSet(payPeriodOf(addYmd(payPeriodOf($("tc-from").value || ymdIn(new Date(), TZ)).s, -1))); };
+  $("pp-next").onclick = function () { ppSet(payPeriodOf(addYmd(payPeriodOf($("tc-from").value || ymdIn(new Date(), TZ)).e, 1))); };
+  function hrs(m) { return TC.dec(m); }
+  function prRows() {
+    var sum = TC.pay(tcRows, Date.now(), TZ); sum.forEach(function (x) { x.name = who(x.user_id); });
+    sum.sort(function (a, b) { return a.name.localeCompare(b.name); }); return sum;
+  }
+  function prTotals(sum) { var t = { shifts: 0, reg: 0, ot: 0, dt: 0, total: 0 }; sum.forEach(function (x) { t.shifts += x.shifts; t.reg += x.reg; t.ot += x.ot; t.dt += x.dt; t.total += x.total; }); return t; }
+  function prChanged() { return !!(prRow && prRow.approved_at && (prRow.total_mins !== prTotals(prSum).total || prRow.entries_count !== tcRows.length || tcRows.some(function (e) { return e.edited_at && e.edited_at > prRow.approved_at; }))); }
+  function renderPayroll() {
+    var per = tcRange ? payPeriodOf(tcRange.f) : null, isP = !!(per && tcRange.f === per.s && tcRange.t === per.e);
+    $("pr-hint").classList.toggle("hidden", isP); $("pr-body").classList.toggle("hidden", !isP);
+    if (!isP) return;
+    prSum = prRows(); var tt = prTotals(prSum), t = $("pr-table"); t.innerHTML = "";
+    $("pr-label").textContent = "Pay period: " + tcRange.f + " to " + tcRange.t;
+    var th = el("thead"), hr = el("tr"); ["Employee", "Shifts", "Regular", "OT 1.5x", "Double 2x", "Total hours"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
+    var tb = el("tbody");
+    prSum.forEach(function (x) { var tr = el("tr"); add(tr, el("td", null, x.name), el("td", null, String(x.shifts)), el("td", null, hrs(x.reg)), el("td", null, hrs(x.ot)), el("td", null, hrs(x.dt)), el("td", null, hrs(x.total))); add(tb, tr); });
+    if (!prSum.length) { var z = el("tr"); add(z, el("td", null, "No shifts in this pay period.")); z.firstChild.colSpan = 6; add(tb, z); }
+    else { var tr2 = el("tr"); add(tr2, el("td", null, "All employees"), el("td", null, String(tt.shifts)), el("td", null, hrs(tt.reg)), el("td", null, hrs(tt.ot)), el("td", null, hrs(tt.dt)), el("td", null, hrs(tt.total))); Array.prototype.forEach.call(tr2.children, function (c) { c.style.fontWeight = "800"; }); add(tb, tr2); }
+    add(t, tb);
+    var openN = tcRows.filter(function (e) { return !e.clock_out; }).length, changed = prChanged(), appr = !!(prRow && prRow.approved_at), st = $("pr-status"), notes = [];
+    st.style.color = "";
+    if (!prOk) { st.style.color = "var(--bad)"; st.textContent = "Approving is not switched on yet (run payroll.sql in Supabase)."; }
+    else if (!appr) st.textContent = "Not approved yet.";
+    else st.textContent = "Approved by " + who(prRow.approved_by) + " on " + new Date(prRow.approved_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }).replace(/\.$/, "") + "." + (prRow.sent_at ? " Sent to " + (prRow.sent_to || PAYROLL_TO) + " on " + new Date(prRow.sent_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }).replace(/\.$/, "") + "." : " Not sent yet.");
+    if (changed) { st.style.color = "var(--bad)"; st.textContent += " Hours changed since it was approved. Please check them and approve again."; }
+    if (openN) notes.push(openN + " shift" + (openN === 1 ? " is" : "s are") + " still open (no clock-out). Fix " + (openN === 1 ? "it" : "them") + " above before approving.");
+    if (ymdIn(new Date(), TZ) <= tcRange.t) notes.push("This pay period runs until " + tcRange.t + ". You can approve early, but any shift added later means approving again.");
+    if (!PAYROLL_API) notes.push("Sending email is not switched on yet (see PAYROLL-SETUP.md). You can still download the PDF and CSV.");
+    $("pr-note").textContent = notes.join(" ");
+    $("pr-pdf").disabled = $("pr-csv").disabled = !prSum.length;
+    $("pr-approve").disabled = !prSum.length || !!openN || !prOk; $("pr-approve").textContent = appr ? "Approve again" : "Approve this pay period";
+    $("pr-send").disabled = !(appr && !changed && !openN && PAYROLL_API && prOk);
+    $("pr-send").textContent = prRow && prRow.sent_at ? "Send to ADP again" : "Send to ADP";
+  }
+  function prNames() { var d = tcRange; return "PawsNPlay_Payroll_" + d.f + "_to_" + d.t; }
+  function prPdfBytes() {
+    var tt = prTotals(prSum), by = {};
+    tcRows.forEach(function (e) { (by[e.user_id] = by[e.user_id] || []).push(e); });
+    var appr = prRow && prRow.approved_at ? who(prRow.approved_by) + " on " + new Date(prRow.approved_at).toLocaleDateString("en-CA", { timeZone: TZ, dateStyle: "medium" }) : "";
+    return WK.buildPayroll({ start: tcRange.f, end: tcRange.t, approved: appr, stamp: "Made " + new Date().toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }),
+      totals: { shifts: tt.shifts, reg: hrs(tt.reg), ot: hrs(tt.ot), dt: hrs(tt.dt), total: hrs(tt.total) },
+      emps: prSum.map(function (x) { return { name: x.name, shifts: x.shifts, reg: hrs(x.reg), ot: hrs(x.ot), dt: hrs(x.dt), total: hrs(x.total),
+        rows: (by[x.user_id] || []).map(function (e) { return { d: fmtDay(e.clock_in), i: fmtTime(e.clock_in), o: e.clock_out ? fmtTime(e.clock_out) : "still in", h: hrs(TC.mins(e, Date.now())) }; }) }; }) });
+  }
+  function prCsvText() {
+    var rows = [["Employee", "Pay period start", "Pay period end", "Regular hours", "Overtime 1.5x hours", "Double time 2x hours", "Total hours"]];
+    prSum.forEach(function (x) { rows.push([x.name, tcRange.f, tcRange.t, hrs(x.reg), hrs(x.ot), hrs(x.dt), hrs(x.total)]); });
+    return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+  }
+  function prDownload(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s); }
+  $("pr-pdf").onclick = function () { prDownload(new Blob([prPdfBytes()], { type: "application/pdf" }), prNames() + ".pdf"); };
+  $("pr-csv").onclick = function () { prDownload(new Blob([prCsvText()], { type: "text/csv" }), prNames() + ".csv"); };
+  $("pr-approve").onclick = async function () {
+    var st = $("pr-status"); this.disabled = true; st.style.color = "";
+    var row = { period_start: tcRange.f, period_end: tcRange.t, approved_by: me.id, approved_at: new Date().toISOString(), total_mins: prTotals(prSum).total, entries_count: tcRows.length, sent_at: null, sent_by: null, sent_to: null };
+    var r = await sb.from("payroll_periods").upsert(row, { onConflict: "period_start" }).select().maybeSingle();
+    if (r.error) { st.style.color = "var(--bad)"; st.textContent = /payroll_periods|schema cache|42P01/i.test(r.error.message || "") ? "Approving is not switched on yet (run payroll.sql in Supabase)." : "Could not save the approval. Please try again."; this.disabled = false; return; }
+    prRow = r.data || row; renderPayroll();
+  };
+  $("pr-send").onclick = function () {
+    $("pr-dtxt").textContent = "This emails the payroll PDF and CSV for " + tcRange.f + " to " + tcRange.t + " to " + PAYROLL_TO + " (attention Will Wagner), with a copy to " + PAYROLL_CC + ". It includes each employee's name and hours (" + prSum.length + " employee" + (prSum.length === 1 ? "" : "s") + ", " + hrs(prTotals(prSum).total) + " hours in total).";
+    $("pr-dmsg").textContent = ""; $("pr-dgo").disabled = false;
+    if ($("pr-dlg").showModal) $("pr-dlg").showModal(); else $("pr-dlg").setAttribute("open", "");
+  };
+  $("pr-dcancel").onclick = function () { $("pr-dlg").close(); };
+  $("pr-dgo").onclick = async function () {
+    var m = $("pr-dmsg"); m.style.color = ""; this.disabled = true; m.textContent = "Sending…";
+    try {
+      var sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error("Please sign in again.");
+      var tt = prTotals(prSum), lines = prSum.map(function (x) { return x.name + ": " + hrs(x.total) + " hours (regular " + hrs(x.reg) + ", overtime " + hrs(x.ot) + ", double time " + hrs(x.dt) + ")"; });
+      var res = await fetch(PAYROLL_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "sendPayroll", token: sess.access_token, periodStart: tcRange.f, periodEnd: tcRange.t,
+        pdfName: prNames() + ".pdf", pdf: b64(prPdfBytes()), csvName: prNames() + ".csv", csv: prCsvText(), lines: lines, totalHours: hrs(tt.total), approvedBy: prRow && prRow.approved_by ? who(prRow.approved_by) : "" }) });
+      var j = JSON.parse(await res.text());
+      if (!j || !j.ok) throw new Error((j && j.error) || "The email did not send.");
+      var u = await sb.from("payroll_periods").update({ sent_at: new Date().toISOString(), sent_by: me.id, sent_to: j.to || PAYROLL_TO }).eq("period_start", tcRange.f).select().maybeSingle();
+      if (u.data) prRow = u.data; else { prRow.sent_at = new Date().toISOString(); prRow.sent_to = j.to || PAYROLL_TO; }
+      $("pr-dlg").close(); renderPayroll();
+    } catch (e) { m.style.color = "var(--bad)"; m.textContent = (e && e.message) || "The email did not send. Nothing was recorded as sent."; this.disabled = false; }
+  };
   function renderTimesheet(open, audit) {
     var now = Date.now(), wi = $("tc-who-in");
     wi.style.color = "";
