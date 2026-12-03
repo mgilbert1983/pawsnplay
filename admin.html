@@ -151,6 +151,26 @@ body.staff { overflow-x: clip; }
 .tabs .ti svg { width: 100%; height: 100%; display: block; }
 .tabs button:hover .ti, .tabs button[aria-selected="true"] .ti { color: inherit; }
 .tabs button:not([aria-selected="true"]):hover .ti { transform: scale(1.12); }
+.tabs .ti { transform-origin: 50% 60%; }
+@keyframes ti-bounce { 0%,100% { transform: translateY(0) } 35% { transform: translateY(-6px) } 65% { transform: translateY(0) } 82% { transform: translateY(-2px) } }
+@keyframes ti-wiggle { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-14deg) } 45% { transform: rotate(12deg) } 70% { transform: rotate(-7deg) } }
+@keyframes ti-drive { 0% { transform: translateX(0) } 40% { transform: translateX(7px) } 41% { transform: translateX(-7px) } 100% { transform: translateX(0) } }
+@keyframes ti-pop { 0% { transform: scale(1) } 40% { transform: scale(1.22) } 70% { transform: scale(.94) } 100% { transform: scale(1) } }
+@keyframes ti-spin { 0% { transform: rotate(0) } 100% { transform: rotate(360deg) } }
+@keyframes ti-tilt { 0%,100% { transform: rotate(0) scale(1) } 50% { transform: rotate(-10deg) scale(1.12) } }
+@keyframes ti-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.2) } }
+@media (prefers-reduced-motion: no-preference) {
+  .tabs button:hover .ti { animation-duration: .7s; animation-timing-function: ease-in-out; animation-fill-mode: both; transform: none; }
+  .tabs button[data-tab="today"]:hover .ti { animation-name: ti-bounce; }
+  .tabs button[data-tab="customers"]:hover .ti { animation-name: ti-pop; }
+  .tabs button[data-tab="gallery"]:hover .ti { animation-name: ti-tilt; }
+  .tabs button[data-tab="records"]:hover .ti { animation-name: ti-wiggle; }
+  .tabs button[data-tab="purchases"]:hover .ti { animation-name: ti-drive; }
+  .tabs button[data-tab="clock"]:hover .ti { animation-name: ti-spin; animation-duration: .9s; }
+  .tabs button[data-tab="docs"]:hover .ti { animation-name: ti-bounce; }
+  .tabs button[data-tab="staff"]:hover .ti { animation-name: ti-wiggle; }
+  .tabs button[data-tab="help"]:hover .ti { animation-name: ti-pulse; }
+}
 .tabs button[aria-selected="true"] { background: transparent !important; color: color-mix(in srgb, var(--deep) 80%, #fff) !important; box-shadow: none !important; }
 .tabs button { position: relative; }
 .tabs button + button::before { content: ""; position: absolute; left: -.5px; top: 6px; bottom: 6px; width: 1px; background: var(--deep); pointer-events: none; }
