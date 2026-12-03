@@ -10,6 +10,8 @@
   // Dog walking is booked through its own small Apps Script (see walks/WALK-SETUP.md).
   // Until the address below is filled in, choosing Dog Walking tells visitors to call instead.
   const WALK_API = "https://script.google.com/macros/s/AKfycbxiA1QCnQxvCxcX52oUKwqWyR7QCeuqzTxVgOubOClVQloZcRQr9dTSVxuNjQjkQ-r1/exec";
+  // The shop script (it talks to Square). Used to make the grooming deposit payment link right after a grooming booking.
+  const SHOP_API = "https://script.google.com/macros/s/AKfycbyr_EqoEEYCV0boW45gTuYxCkR1h7Ixl721s-kPly0nNNTsJtwTWHhEGvmEXhjyFh4o/exec";
   const WALK_TYPES = {
     group: { label: "Group Walk", min: 60, price: 20, kind: "group" },
     p30: { label: "Private Walk", min: 30, price: 20, kind: "private" },
@@ -86,7 +88,7 @@
           <label class="chk" for="pnb-gadd-pads"><input class="gadd" id="pnb-gadd-pads" type="checkbox" value="pads"><span>Pad Trim &amp; Paw Shaping</span></label></div>
         <p class="small price" id="pnb-gprice"></p>
         <label class="chk" for="pnb-ghealth"><input id="pnb-ghealth" type="checkbox"><span>My dog has up-to-date rabies vaccinations and has no fleas or ticks. *</span></label>
-        <label class="chk" for="pnb-gterms"><input id="pnb-gterms" type="checkbox"><span>I understand that a non-refundable deposit is required (the team will contact me to arrange it), that cancellations under 24 hours or no-shows are charged the full fee, and that arriving more than 15 minutes late may result in rescheduling and a no-show fee. *</span></label>
+        <label class="chk" for="pnb-gterms"><input id="pnb-gterms" type="checkbox"><span>I understand that a $50 deposit is required to secure my appointment and is refunded if I cancel at least 24 hours ahead. Cancellations under 24 hours and no-shows forfeit the deposit and are charged the full fee, and arriving more than 15 minutes late may result in rescheduling and a no-show fee. *</span></label>
       </div>
       <div id="pnb-partybox" class="walkbox" hidden>
         <p class="small" style="margin-top:0">Every party is different, so this is a <strong>request</strong>, not a booking. Tell us what you have in mind and our team will contact you within one business day with a custom quote. Nothing is booked until you say yes. Parties last 1.5 hours.</p>
@@ -113,7 +115,7 @@
         <div class="f"><label for="pnb-email">Email *</label><input id="pnb-email" type="email" autocomplete="email"></div>
       </div>
       <div class="f" style="margin-top:1rem"><label for="pnb-notes">Notes (allergies, coat, anything we should know)</label><textarea id="pnb-notes" maxlength="500"></textarea></div>
-      <p class="small" id="pnb-note">Open weekdays 9AM to 5PM. Please complete the <a href="#waiver">Dog Owner Waiver</a> before your visit. Grooming needs a non-refundable deposit, and we will contact you to arrange it.</p>
+      <p class="small" id="pnb-note">Open weekdays 9AM to 5PM. Please complete the <a href="#waiver">Dog Owner Waiver</a> before your visit. Grooming needs a $50 deposit, paid securely through Square right after you book. It is refunded with at least 24 hours notice.</p>
       <button id="pnb-go" class="btn" type="submit">Book this time</button>
       <p id="pnb-msg" class="msg" role="status" aria-live="polite"></p>
     </form>
@@ -138,7 +140,7 @@
   const PARTY_OFF = "Online party requests are not switched on yet. Please call 778-737-7529.";
   const NOTE_PARTY = 'Parties last 1.5 hours and need at least 7 days notice. Our team will reply within one business day with a custom quote. Please complete the <a href="#waiver">Dog Owner Waiver</a> for every dog coming. Allergies, cake ideas or a theme? Put them in the notes.';
   const groomBox = $("groombox"), gpkg = $("gpkg"), gprice = $("gprice");
-  const NOTE_GROOM = 'Grooming appointments run Monday to Friday. New clients must register, so please complete the <a href="#waiver">Dog Owner Waiver</a>. A non-refundable deposit is required and we will contact you to arrange it. All prices are starting prices and are subject to GST.';
+  const NOTE_GROOM = 'Grooming appointments run Monday to Friday. New clients must register, so please complete the <a href="#waiver">Dog Owner Waiver</a>. A $50 deposit secures your appointment and is paid securely through Square right after you book. It is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows. All prices are starting prices and are subject to GST.';
   const GROOM_START = { bb: "$45+", bbt: "$65+", full: "$75+", deshed: "" };
   const addonKeys = () => [...root.querySelectorAll(".gadd")].filter(c => c.checked).map(c => c.value);
   function groomPriceText() {
@@ -248,10 +250,12 @@
       const res = await fetch(useNew() ? WALK_API : API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
       const r = await res.json();
       if (!r.ok) { msg.textContent = r.error || "Booking failed. Please call 778-737-7529."; loadSlots(); return; }
+      const depInfo = isGroom() ? { name: v("name"), email: v("email"), date: dateEl.value } : null;
       if (isPartySel()) msg.textContent = "Request sent! Our team will contact you within one business day with a custom quote. Nothing is booked until you say yes. A copy is on its way to your email.";
       else {
         msg.textContent = "Booked. A confirmation is on its way to your email. To see your booking and its countdown timer, sign in to ";
         const acct = document.createElement("a"); acct.href = "account.html"; acct.textContent = "My Account"; msg.appendChild(acct); msg.appendChild(document.createTextNode("."));
+        if (depInfo) offerDeposit(depInfo);
       }
       ["name", "dog", "phone", "email", "notes"].forEach(k => $(k).value = ""); svc.value = ""; dateEl.value = ""; chosen = ""; slotsEl.innerHTML = ""; wextra.value = "0"; $("wcommit").checked = false;
       gpkg.value = "bb"; root.querySelectorAll(".gadd").forEach(c => { c.checked = false; }); $("ghealth").checked = false; $("gterms").checked = false; $("gbreed").value = ""; groomMinutes = 0;
@@ -260,6 +264,25 @@
     } catch (e) { msg.textContent = "We could not confirm your booking. Please try again or call 778-737-7529."; }
     finally { go.disabled = false; go.textContent = isPartySel() ? "Send my party request" : "Book this time"; }
   });
+
+  /* Grooming deposit: asks the shop script (Square) for a $50 payment link and shows a button. If that fails, the team arranges it by hand. */
+  async function offerDeposit(d) {
+    const box = document.createElement("div"); box.className = "pnb-dep"; box.style.cssText = "margin-top:14px;padding:16px 18px;border-radius:16px;background:#fdf1fe;text-align:left";
+    const note = document.createElement("p"); note.style.margin = "0 0 10px"; note.textContent = "One more step: please pay your $50 deposit to secure your appointment.";
+    box.appendChild(note); msg.parentNode.insertBefore(box, msg.nextSibling);
+    try {
+      const res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "deposit", kind: "grooming", name: d.name, email: d.email, date: d.date, hp: "" }) });
+      const j = await res.json();
+      if (!j.ok || !/^https:\/\//i.test(j.url || "")) throw new Error("no link");
+      const a = document.createElement("a"); a.href = j.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Pay $50 deposit";
+      a.style.cssText = "display:inline-block;padding:13px 28px;border-radius:999px;background:#7b68ee;color:#fff;font-weight:700;text-decoration:none";
+      box.appendChild(a);
+      const fine = document.createElement("p"); fine.style.cssText = "margin:10px 0 0;font-size:.9rem"; fine.textContent = "Refunded in full if you cancel at least 24 hours ahead. Kept for cancellations under 24 hours and no-shows. Payments are handled securely by Square.";
+      box.appendChild(fine);
+    } catch (e) {
+      note.textContent = "Your appointment is booked. We could not open the deposit page just now, so our team will contact you to arrange your $50 deposit.";
+    }
+  }
 
   /* The booking countdown/stopwatch no longer shows on this public page (it could reveal someone's booking to the next person
      using the same device). Customers see it after signing in to My Account. Clear anything an earlier version saved here. */

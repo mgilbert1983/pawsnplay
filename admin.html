@@ -422,6 +422,14 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .tcctl .seg.mode { margin-left: auto; }
 .tcctl .dates { display: none; margin-top: 14px; padding-top: 14px; border-top: 1.5px solid #f1e3f9; } .tcctl.showdates .dates { display: flex; }
 @media (max-width: 760px) { .tnav, .seg.mode, .tact { width: 100%; } .tnav { flex-wrap: wrap; } .rlabel { flex: 1 1 10rem; } .tact { margin-left: 0; } .tact button { flex: 1 1 auto; } #p-clock .tcctl .seg.mode button:not(.link):not(.danger):not(.no):not([aria-selected]) { flex: 1 1 0; padding: 8px 4px !important; } .nowbtn { width: auto; } }
+
+#dep-band .depgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; } #dep-band .depgrid label, #dep-band .card > div > label { display: block; font-size: .8rem; font-weight: 700; color: var(--deep); margin-bottom: 4px; }
+#dep-band input, #dep-band select { width: 100%; }
+#dep-band .racts { border-top: 0; margin-top: 18px; padding-top: 0; }
+#dep-band .deprow { display: flex; gap: 10px; align-items: center; } #dep-band .deprow input { flex: 1; min-width: 0; } #dep-band #dp-result { margin-top: 14px; }
+#dep-band button:not(.link) { border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 700; padding: 11px 24px; transform: none !important; }
+#dep-band button:not(.link):hover:not(:disabled) { background: var(--deep) !important; }
+#dep-band .note { background: #fff; border: 0; color: var(--deep); }
 </style>
 
 </head>
@@ -599,7 +607,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-purchases" class="panel">
       <h2>Purchases</h2>
-      <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. Every sale also earns 30 free play gym minutes for that day, which staff start from the Today tab. The two badges below show where each sale came from. If a sale you just made is missing, give it a minute and it will appear. Use the search box below to find a customer, an email or an item.</p>
+      <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. Every sale except a deposit also earns 30 free play gym minutes for that day, which staff start from the Today tab. The two badges below show where each sale came from. If a sale you just made is missing, give it a minute and it will appear. Use the search box below to find a customer, an email or an item.</p>
       <div class="pur-legend">
         <div class="pl-row"><span class="stype st-store">In-store</span><span class="pl-txt">Rung up on the Square register at the counter. Refunds for these are done on the register.</span></div>
         <div class="pl-row"><span class="stype st-online">Online</span><span class="pl-txt">Paid on the website shop. Admins can refund these from this page.</span></div>
@@ -672,6 +680,23 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <h3>Daily totals</h3>
       <p class="muted pur-intro" id="pur-daily"></p>
       <div class="scroll"><table id="pur-table" class="sepcols ptable"></table></div>
+      <div class="band pink" id="dep-band">
+        <h2>Send a deposit link</h2>
+        <p class="muted pur-intro">Grooming customers get their $50 deposit link on the booking page automatically. Use this for birthday parties (once the quote is agreed) or anything else. The customer receives a secure Square payment link by email, and the payment shows up in the table above.</p>
+        <div class="card">
+          <div class="depgrid">
+            <div><label for="dp-kind">Deposit for</label><select id="dp-kind"><option value="party">Birthday party ($100)</option><option value="grooming">Grooming ($50)</option><option value="custom">Other amount</option></select></div>
+            <div><label for="dp-amt">Amount in CAD (blank = standard)</label><input id="dp-amt" type="number" min="10" max="500" step="1" placeholder="standard"></div>
+            <div><label for="dp-name">Customer name</label><input id="dp-name" maxlength="80" autocomplete="off"></div>
+            <div><label for="dp-email">Customer email</label><input id="dp-email" type="email" maxlength="120" autocomplete="off"></div>
+            <div><label for="dp-date">Date of the booking</label><input id="dp-date" type="date"></div>
+          </div>
+          <div class="racts"><button type="button" id="dp-go">Email the deposit link</button></div>
+          <p class="msg" id="dp-msg" role="status"></p>
+          <div id="dp-result" class="hidden"><label for="dp-url">Link (you can also send it yourself)</label><div class="deprow"><input id="dp-url" readonly><button type="button" id="dp-copy">Copy</button></div></div>
+        </div>
+        <p class="note"><b>Cancellations:</b> with 24 hours or more notice, find the deposit in the table above and press <b>Refund</b> (admins only). With less than 24 hours, or a no-show, leave it: the deposit is kept. Square does not give back its card fee on refunds. Deposits never earn the free play time.</p>
+      </div>
     </section>
 
     <section id="p-docs" class="panel">
@@ -2501,6 +2526,25 @@ function noteAnswers(ans) {
   $("wk-cancel").onclick = function () { $("wk-dlg").close(); };
   $("wk-go").onclick = function () { var n = $("wk-name").value; $("wk-dlg").close(); doWk(n); };
 
+  $("dp-go").onclick = async function () {
+    var m = $("dp-msg"), btn = this; m.style.color = "var(--bad)"; $("dp-result").classList.add("hidden");
+    var name = $("dp-name").value.trim(), email = $("dp-email").value.trim(), kind = $("dp-kind").value, amt = $("dp-amt").value.trim();
+    if (!name || !/^\S+@\S+\.\S+$/.test(email)) { m.textContent = "Please enter the customer's name and a valid email."; return; }
+    if (kind === "custom" && !amt) { m.textContent = "Please enter the deposit amount."; return; }
+    if (amt && (!(Number(amt) >= 10) || Number(amt) > 500)) { m.textContent = "The deposit must be between $10 and $500."; return; }
+    btn.disabled = true; m.style.color = ""; m.textContent = "Creating the secure payment link\u2026";
+    try {
+      var sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error("Please sign in again.");
+      var res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "depositLink", token: sess.access_token, kind: kind, amount: amt || undefined, name: name, email: email, date: $("dp-date").value }) });
+      var j = JSON.parse(await res.text());
+      if (!j || !j.ok) throw new Error(j && j.error === "Unknown request." ? "Deposit links are not switched on yet (see DEPOSITS-SETUP.md)." : ((j && j.error) || "Could not make the link."));
+      $("dp-url").value = j.url; $("dp-result").classList.remove("hidden");
+      m.textContent = j.emailed ? "Emailed " + purMoney.format(j.cents / 100) + " deposit link to " + email + "." : "The link is ready, but the email did not send. Please copy the link below and send it yourself.";
+      if (!j.emailed) m.style.color = "var(--bad)";
+    } catch (e) { m.style.color = "var(--bad)"; m.textContent = (e && e.message) || "Could not make the link. Please try again."; }
+    btn.disabled = false;
+  };
+  $("dp-copy").onclick = function () { var i = $("dp-url"); i.select(); try { navigator.clipboard.writeText(i.value); this.textContent = "Copied"; } catch (e) { this.textContent = "Press Ctrl+C"; } };
   $("pq").addEventListener("input", drawPurchases);
 
   function fitTabs() { var n = document.querySelector("nav.tabs"); if (!n) return; n.classList.remove("tabs-grid"); if (n.scrollWidth > n.clientWidth + 1) n.classList.add("tabs-grid"); }
