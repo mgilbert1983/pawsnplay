@@ -22,6 +22,12 @@
   var SIZES = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920] };
 
   var sb = null, cur = null, rejected = [], busy = false, logoImg = null;
+  var refs = [], picks = {}, MAX_REFS = 4, MAX_PICKS = 4;
+  var BUILTIN = [
+    { file: "paws-dog-email.png", label: "Logo" }, { file: "BLUE_DOG.png", label: "Blue dog" },
+    { file: "RED_DOG.png", label: "Red dog" }, { file: "GREEN_DOGS.png", label: "Green dogs" }
+  ];
+  var library = BUILTIN.slice();
   function client() { if (!sb && window.supabase && cfg.SUPABASE_URL) sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY); return sb; }
   function say(t, bad) { var m = $("so-msg"); m.textContent = t || ""; m.style.color = bad ? "var(--bad)" : ""; }
   function setBusy(b) { busy = b; ["so-go", "so-yes", "so-no"].forEach(function (id) { $(id).disabled = b; }); }
@@ -45,6 +51,98 @@
     if (!document.fonts || !document.fonts.load) return;
     try { await Promise.all([document.fonts.load("900 80px 'League Spartan'"), document.fonts.load("800 40px 'League Spartan'"), document.fonts.load("700 40px 'Josefin Sans'")]); } catch (e) { /* system font fallback */ }
   }
+
+
+  /* ----- reference pictures: upload (drag/drop) + saved library ----- */
+  function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function renderLib() {
+    var box = $("so-lib"); box.innerHTML = "";
+    library.forEach(function (it) {
+      var t = mk("div", "so-tile"), b = mk("button", "pick"); b.type = "button";
+      b.setAttribute("aria-pressed", picks[it.file] ? "true" : "false"); b.title = it.label;
+      var im = mk("img"); im.alt = it.label; im.src = it.file; b.append(im);
+      b.onclick = function () {
+        if (picks[it.file]) delete picks[it.file];
+        else if (Object.keys(picks).length >= MAX_PICKS) { say("You can use up to " + MAX_PICKS + " saved pictures at once.", true); return; }
+        else picks[it.file] = true;
+        renderLib();
+      };
+      t.append(b, mk("div", "lbl", it.label)); box.append(t);
+    });
+  }
+  function renderRefs() {
+    var box = $("so-refs"); box.innerHTML = "";
+    refs.forEach(function (r, i) {
+      var t = mk("div", "so-tile"), w = mk("div"); w.style.cssText = "border:3px solid var(--deep);border-radius:12px;overflow:hidden;background:#fff";
+      var im = mk("img"); im.alt = r.name; im.src = r.url; w.append(im);
+      var rm = mk("button", "alt sm mini", "Remove"); rm.type = "button"; rm.onclick = function () { refs.splice(i, 1); renderRefs(); };
+      t.append(w, mk("div", "lbl", r.name));
+      var row = mk("div"); row.append(rm);
+      if (API) {
+        var sv = mk("button", "act sm mini", r.saved ? "Saved" : "Save for reuse"); sv.type = "button"; sv.disabled = !!r.saved;
+        sv.title = "Keeps it in the saved pictures above so anyone on the team can reuse it. Saved pictures are public on the website's code page, so only save brand artwork, never customer photos.";
+        sv.onclick = function () { saveAsset(r, sv); }; row.append(" ", sv);
+      }
+      t.append(row); box.append(t);
+    });
+  }
+  function readAsImage(file) {
+    return new Promise(function (ok, bad) {
+      var fr = new FileReader();
+      fr.onerror = function () { bad(new Error("Could not read " + file.name + ".")); };
+      fr.onload = function () { loadImage(fr.result).then(function (img) { ok(img); }, function () { bad(new Error(file.name + " is not a picture the browser can open.")); }); };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function addFiles(list) {
+    var files = Array.prototype.slice.call(list || []), problems = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], ext = (f.name.split(".").pop() || "").toLowerCase();
+      if (["jpg", "jpeg", "png", "gif"].indexOf(ext) < 0 || !/^image\/(jpeg|png|gif)$/.test(f.type || "image/" + (ext === "jpg" ? "jpeg" : ext))) { problems.push(f.name + " is not a .jpg, .png or .gif"); continue; }
+      if (f.size > 12 * 1024 * 1024) { problems.push(f.name + " is over 12 MB"); continue; }
+      if (refs.length >= MAX_REFS) { problems.push("only " + MAX_REFS + " pictures at a time"); break; }
+      try {
+        var img = await readAsImage(f), sc = Math.min(1, 1024 / Math.max(img.width, img.height));
+        var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+        var cx = c.getContext("2d"), keepAlpha = ext === "png" || ext === "gif", mime = keepAlpha ? "image/png" : "image/jpeg";
+        if (!keepAlpha) { cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); }
+        cx.drawImage(img, 0, 0, c.width, c.height);
+        var url = c.toDataURL(mime, 0.88);
+        refs.push({ name: f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "picture", mime: mime, data: url.split(",")[1], url: url, saved: false });
+      } catch (e) { problems.push(e.message); }
+    }
+    renderRefs();
+    say(problems.length ? "Skipped: " + problems.join("; ") + "." : "", problems.length > 0);
+  }
+  async function saveAsset(r, btn) {
+    btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      var j = await call({ action: "saveAsset", name: r.name, mime: r.mime, imageBase64: r.data });
+      r.saved = true; library.push({ file: j.file, label: j.label || r.name }); if (Object.keys(picks).length < MAX_PICKS) picks[j.file] = true;
+      renderLib(); renderRefs(); say("Saved. It now shows in the saved pictures for everyone (it can take a minute to appear on other devices).");
+    } catch (e) { btn.disabled = false; btn.textContent = "Save for reuse"; say(e.message || "Could not save it.", true); }
+  }
+  async function loadLibrary() {
+    try {
+      var res = await fetch("brand/library/library.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      var arr = await res.json();
+      (arr || []).forEach(function (it) { if (it && /^brand\/library\/[a-z0-9-]+\.(png|jpg)$/.test(it.file || "") && !library.some(function (l) { return l.file === it.file; })) library.push({ file: it.file, label: String(it.label || "Saved").slice(0, 40) }); });
+    } catch (e) { /* no saved pictures yet */ }
+    renderLib();
+  }
+  (function wireDrop() {
+    var dz = $("so-drop"), inp = $("so-file");
+    dz.onclick = function () { inp.click(); };
+    dz.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } };
+    inp.onchange = function () { addFiles(inp.files); inp.value = ""; };
+    ["dragenter", "dragover"].forEach(function (n) { dz.addEventListener(n, function (e) { e.preventDefault(); dz.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (n) { dz.addEventListener(n, function (e) { e.preventDefault(); dz.classList.remove("over"); }); });
+    dz.addEventListener("drop", function (e) { addFiles(e.dataTransfer && e.dataTransfer.files); });
+    // a miss-drop elsewhere on the page should not navigate away to the picture
+    ["dragover", "drop"].forEach(function (n) { $("p-social").addEventListener(n, function (e) { if (e.target !== dz && !dz.contains(e.target)) e.preventDefault(); }); });
+  })();
+  renderLib(); renderRefs(); loadLibrary();
 
   /* ----- drawing ----- */
   function wrapLines(ctx, text, maxW, maxLines) {
@@ -110,7 +208,8 @@
     setBusy(true); $("so-review").classList.add("hidden");
     say(rejected.length ? "Scrapped. Making a different version… (about 30 seconds)" : "Making your post… (about 30 seconds)");
     try {
-      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected });
+      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected,
+        useLibrary: Object.keys(picks), refs: refs.map(function (r) { return { mimeType: r.mime, data: r.data }; }) });
       await fontsReady();
       if (!logoImg) { try { logoImg = await loadImage(BRAND.logo); } catch (e) { logoImg = null; } }
       var bg = await loadImage("data:" + (j.imageMime || "image/png") + ";base64," + j.imageBase64);

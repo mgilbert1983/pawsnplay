@@ -129,6 +129,17 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .st-online { background: #e3f8ea; color: #1d6b3a; }
 .st-store { background: #ffb869; color: #5a2a00; }
 .st-hand { background: #eee; color: #555; }
+.so-drop { border: 2px dashed var(--deep); border-radius: 14px; padding: 22px 14px; text-align: center; cursor: pointer; color: var(--deep); background: #fff; transition: background .15s; }
+.so-drop:hover, .so-drop:focus, .so-drop.over { background: #f3e9ff; outline: none; }
+.so-lib, .so-refs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.so-tile { position: relative; width: 92px; text-align: center; font-size: .78rem; }
+.so-tile button.pick { display: block; width: 92px; padding: 0; border: 3px solid #eadcf7 !important; border-radius: 12px; background: #fff !important; cursor: pointer; overflow: hidden; position: relative; }
+.so-tile button.pick:hover { border-color: #b9a4e6 !important; }
+.so-tile button.pick[aria-pressed="true"] { border-color: var(--deep) !important; }
+.so-tile button.pick[aria-pressed="true"]::after { content: "\2713"; position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: var(--deep); color: #fff; font-size: .85rem; font-weight: 700; }
+.so-tile img { display: block; width: 100%; height: 78px; object-fit: contain; background: #fff; }
+.so-tile .lbl { margin-top: 3px; color: var(--deep); font-weight: 700; word-break: break-word; }
+.so-tile .mini { margin-top: 3px; padding: 2px 8px; font-size: .72rem; }
 #gym-ready { margin-top: 18px; } #past-box { margin-top: 14px; } #past-box summary { cursor: pointer; font-weight: 700; color: var(--deep); padding: 8px 0; } #past-box .appt { opacity: .8; } .rtable td { vertical-align: middle; border-bottom: 2px solid var(--deep) !important; } .rtable tr:hover td { background: transparent !important; } .rtable th { background: var(--deep) !important; color: #fff !important; border-bottom: 0 !important; } body.staff .rtable .ract button { background: var(--deep) !important; color: #fff !important; border: 2px solid var(--deep) !important; } body.staff .rtable .ract button:hover:not(:disabled) { background: #fff !important; color: var(--deep) !important; } .rtable td input { width: 100%; min-width: 150px; box-sizing: border-box; } .rtable .ract { white-space: nowrap; text-align: right; } .rtable .ract button { margin-left: 6px; }
 @media (max-width: 700px) { .rtable thead { display: none; } .rtable tr { display: block; padding: 10px 0; border-bottom: 2px solid var(--deep); } .rtable td { border-bottom: 0 !important; } .rtable td { display: block; border: 0; padding: 3px 0; } .rtable td[data-l]::before { content: attr(data-l) ": "; color: #777; font-size: .8rem; } .rtable td[data-l="Dog"]::before, .rtable td[data-l="Customer"]::before { display: none; } .rtable .ract { text-align: left; } .rtable .ract button { margin: 4px 6px 0 0; } }
 .gym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
@@ -613,7 +624,14 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <textarea id="so-topic" rows="2" maxlength="400" placeholder="e.g. Holiday grooming appointments are open" style="width:100%;margin:6px 0 10px"></textarea>
         <label for="so-notes"><strong>Anything to include or change?</strong> <span class="muted">(optional: prices, dates, mood)</span></label>
         <input id="so-notes" maxlength="400" placeholder="e.g. cozy winter feel, mention walk-ins welcome" style="width:100%;margin:6px 0 10px">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <p style="margin:12px 0 4px"><strong>Pictures to base it on</strong> <span class="muted">(optional)</span></p>
+        <div id="so-lib" class="so-lib" aria-label="Saved pictures. Tap to use one."></div>
+        <div id="so-drop" class="so-drop" tabindex="0" role="button" aria-label="Add pictures: drag them here or press Enter to choose">
+          <b>Drag pictures here</b> or <u>click to choose</u><br><small>.jpg, .png or .gif &middot; up to 4 pictures &middot; a GIF uses its first frame</small>
+        </div>
+        <input type="file" id="so-file" accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif" multiple hidden>
+        <div id="so-refs" class="so-refs"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
           <select id="so-format" aria-label="Picture shape">
             <option value="portrait">Feed post, tall (4:5)</option>
             <option value="square">Feed post, square</option>

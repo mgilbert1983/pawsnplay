@@ -86,3 +86,14 @@ Optional variable (Variables tab): `META_GRAPH_VERSION`, for example `v23.0`.
 - **Undo:** to stop a scheduled post, delete its folder in `posts/` before its time. To remove one that is already live, delete it in Instagram or Facebook.
 - **Cost:** each Generate (and each No) is one Gemini text call plus one image call.
 - **Brand look:** colours, fonts and the logo are set at the top of `pnp-social.js`. The facts Gemini may use (address, services, voice) are at the top of `social/SocialPosts.gs`. Gemini is told never to claim "first", "only" or "licensed", and never to invent prices, dates or hours.
+
+---
+
+## Reference pictures and saved pictures
+
+In **Social posts**, under *Pictures to base it on*:
+- Tap the saved pictures (logo and the dog drawings come ready-made) to tell Gemini to build the post around them.
+- Drag up to 4 pictures into the dashed box, or click it to choose (.jpg, .png or .gif; a GIF uses its first frame).
+- **Save for reuse** on an uploaded picture keeps it in `brand/library/` in this repository so the whole team sees it next time. This repository is public, so only save brand artwork, never customer photos.
+
+After updating `social/SocialPosts.gs`, redeploy it: Deploy > Manage deployments > edit > New version.

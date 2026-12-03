@@ -45,6 +45,7 @@ function doPost(e) {
     var user = verifyUser_(body.token);
     if (body.action === "generate") return json_(generate_(body));
     if (body.action === "approve") return json_(approve_(body, user));
+    if (body.action === "saveAsset") return json_(saveAsset_(body, user));
     return json_({ ok: false, error: "Unknown action." });
   } catch (err) {
     return json_({ ok: false, error: String((err && err.message) || err) });
@@ -73,7 +74,7 @@ function generate_(b) {
   if (!topic) throw new Error("Type a topic first.");
   var avoid = (b.avoid || []).slice(-6).map(function (x) { return clip_(x, 200); });
   var copy = writeCopy_(topic, notes, avoid);
-  var art = makeArt_(copy.scene, b.format || "portrait");
+  var art = makeArt_(copy.scene, b.format || "portrait", ownerRefs_(b));
   return {
     ok: true,
     headline: copy.headline, subline: copy.subline,
@@ -117,17 +118,19 @@ function writeCopy_(topic, notes, avoid) {
   };
 }
 
-function makeArt_(scene, format) {
+function makeArt_(scene, format, owned) {
   var ratio = { square: "1:1", portrait: "4:5", story: "9:16" }[format] || "4:5";
   var parts = [{ text: [
     "Create advertising artwork for a playful dog café brand.",
     "Scene: " + scene,
     "Colour palette to lean on: " + BRAND.colours + ".",
-    "Style: bright, friendly, clean, high quality. The attached pictures are the brand's own dog illustrations: use them as a guide for the brand's look and colours, while taking creative liberties with the scene.",
+    "Style: bright, friendly, clean, high quality. " + (owned.length
+      ? "The attached pictures were chosen by the owner as the reference for this post (they may be the logo, the brand's dog illustrations or a photo). Keep the same characters, look and colours faithfully and build the scene around them."
+      : "The attached pictures are the brand's own dog illustrations: use them as a guide for the brand's look and colours, while taking creative liberties with the scene."),
     "Composition: aspect ratio " + ratio + ". Keep the top fifth and the bottom sixth calm and uncluttered, because a headline and a logo will be placed there later.",
     "IMPORTANT: absolutely no text, letters, numbers, words, watermarks, signs or logos anywhere in the image."
   ].join("\n") }];
-  styleRefs_().forEach(function (r) { parts.push({ inlineData: r }); });
+  (owned.length ? owned : styleRefs_()).forEach(function (r) { parts.push({ inlineData: r }); });
   var res = gemini_(prop_("GEMINI_IMAGE_MODEL") || "gemini-3.1-flash-image", {
     contents: [{ role: "user", parts: parts }],
     generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } }
@@ -135,6 +138,25 @@ function makeArt_(scene, format) {
   var img = partsOf_(res).filter(function (p) { return p.inlineData && p.inlineData.data; })[0];
   if (!img) throw new Error("Gemini did not return a picture this time. Press Generate again.");
   return { data: img.inlineData.data, mime: img.inlineData.mimeType || "image/png" };
+}
+
+/* Pictures the owner picked or uploaded for this post: saved library files (fetched from the site) + fresh uploads. */
+function ownerRefs_(b) {
+  var out = [], site = (prop_("SITE_URL") || "https://pawsnplay.ca").replace(/\/+$/, "");
+  (b.refs || []).slice(0, 4).forEach(function (r) {
+    var mime = r && r.mimeType, data = String((r && r.data) || "");
+    if ((mime === "image/png" || mime === "image/jpeg") && /^[A-Za-z0-9+\/=]+$/.test(data) && data.length < 3.5 * 1024 * 1024) out.push({ mimeType: mime, data: data });
+  });
+  (b.useLibrary || []).slice(0, 4).forEach(function (f) {
+    f = String(f);
+    var ok = BRAND.styleRefs.indexOf(f) >= 0 || /^brand\/library\/[a-z0-9-]+\.(png|jpg)$/.test(f);
+    if (!ok) return;
+    try {
+      var r = UrlFetchApp.fetch(site + "/" + f, { muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) out.push({ mimeType: /\.jpg$/.test(f) ? "image/jpeg" : "image/png", data: Utilities.base64Encode(r.getBlob().getBytes()) });
+    } catch (e) { /* skip a picture that cannot be fetched */ }
+  });
+  return out;
 }
 
 /* one or two of the brand's dog drawings, picked at random, as a style guide */
@@ -203,6 +225,30 @@ function putFile_(path, base64, message) {
     var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { /* ignore */ }
     throw new Error("GitHub would not save the post (" + r.getResponseCode() + "): " + (j.message || "check GITHUB_TOKEN"));
   }
+}
+
+/* ---------------- saved pictures (the reusable library) ---------------- */
+function saveAsset_(b, user) {
+  var mime = b.mime === "image/jpeg" ? "image/jpeg" : (b.mime === "image/png" ? "image/png" : "");
+  if (!mime) throw new Error("Only .jpg and .png pictures can be saved.");
+  var data = String(b.imageBase64 || "");
+  if (!data || data.length > 3.5 * 1024 * 1024 || !/^[A-Za-z0-9+\/=]+$/.test(data)) throw new Error("That picture is empty or too large to save.");
+  var label = clip_(b.name, 40) || "Picture";
+  var slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "picture";
+  var file = "brand/library/" + slug + "-" + Utilities.formatDate(new Date(), "America/Vancouver", "yyMMddHHmmss") + (mime === "image/png" ? ".png" : ".jpg");
+  putFile_(file, data, "Social library picture: " + label);
+  // keep the list of saved pictures (library.json); update it with its current version number
+  var repo = prop_("GITHUB_REPO") || "mgilbert1983/pawsnplay", branch = prop_("GITHUB_BRANCH") || "main";
+  var api = "https://api.github.com/repos/" + repo + "/contents/brand/library/library.json";
+  var hdr = { Authorization: "Bearer " + prop_("GITHUB_TOKEN", true), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  var cur = UrlFetchApp.fetch(api + "?ref=" + encodeURIComponent(branch), { headers: hdr, muteHttpExceptions: true }), list = [], sha;
+  if (cur.getResponseCode() === 200) { var cj = JSON.parse(cur.getContentText()); sha = cj.sha; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(cj.content.replace(/\n/g, ""))).getDataAsString()); } catch (e) { list = []; } }
+  list.push({ file: file, label: label, addedBy: user.email });
+  var put = { message: "Social library list", branch: branch, content: Utilities.base64Encode(JSON.stringify(list, null, 2) + "\n", Utilities.Charset.UTF_8) };
+  if (sha) put.sha = sha;
+  var r = UrlFetchApp.fetch(api, { method: "put", contentType: "application/json", muteHttpExceptions: true, headers: hdr, payload: JSON.stringify(put) });
+  if (r.getResponseCode() !== 200 && r.getResponseCode() !== 201) throw new Error("The picture saved, but the list could not be updated (" + r.getResponseCode() + "). Try again.");
+  return { ok: true, file: file, label: label };
 }
 
 /* ---------------- helpers ---------------- */
