@@ -355,6 +355,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #p-clock button:not(.link):not(.danger):not(.no):not([aria-selected]) { border: 0 !important; box-shadow: none !important; border-radius: 999px; background: var(--pink) !important; color: var(--deep) !important; font-weight: 700; padding: 11px 22px; transform: none !important; }
 #p-clock .band.pink button:not(.link):not(.danger):not(.no):not([aria-selected]) { background: #fff !important; }
 #p-clock button:not(.link):not(.danger):not(.no):not([aria-selected]):hover:not(:disabled) { background: var(--purple) !important; color: #fff !important; }
+#p-clock .band.pink .card button:not(.link):not(.danger):not(.no):not([aria-selected]) { background: var(--pink) !important; }
+#p-clock .band.pink .card button:not(.link):not(.danger):not(.no):not([aria-selected]):hover:not(:disabled) { background: var(--purple) !important; color: #fff !important; }
 #p-clock button:disabled { opacity: .45; cursor: not-allowed; }
 #p-clock #tc-btn, #p-clock #pr-send, #p-clock #pr-approve, #p-clock #tc-add, #p-clock #to-go, #p-clock #pin-gen, #p-clock #pr-dgo, #p-clock #tc-dsave, #p-clock #pin-dclose { background: var(--purple) !important; color: #fff !important; }
 #p-clock #tc-btn:hover:not(:disabled), #p-clock #pr-send:hover:not(:disabled), #p-clock #pr-approve:hover:not(:disabled), #p-clock #tc-add:hover:not(:disabled), #p-clock #to-go:hover:not(:disabled), #p-clock #pin-gen:hover:not(:disabled), #p-clock #pr-dgo:hover:not(:disabled), #p-clock #tc-dsave:hover:not(:disabled), #p-clock #pin-dclose:hover:not(:disabled) { background: var(--deep) !important; }
@@ -387,6 +389,22 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #p-clock .card { padding: 22px 24px; border-radius: 22px; }
 #p-clock details.card summary { cursor: pointer; color: var(--deep); }
 #p-clock #pr-status { font-weight: 700; }
+
+.rangebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.rnav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rlabel { display: flex; flex-direction: column; align-items: center; min-width: 15rem; text-align: center; line-height: 1.25; }
+.rlabel strong { font-size: 1.35rem; color: var(--deep); font-weight: 800; }
+.rlabel span { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--purple); margin-top: 2px; }
+#p-clock .rbtn:not(.link):not(.danger):not(.no):not([aria-selected]) { width: 44px; height: 44px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+#p-clock .seg.mode button.on:not(.link):not(.danger):not(.no):not([aria-selected]) { background: var(--purple) !important; color: #fff !important; }
+.custom { margin: 18px 0 0; } .custom summary { cursor: pointer; font-weight: 700; color: var(--deep); font-size: .92rem; list-style: none; } .custom summary::-webkit-details-marker { display: none; }
+.custom summary::before { content: "+"; display: inline-block; width: 22px; height: 22px; line-height: 21px; text-align: center; border-radius: 50%; background: var(--pink); margin-right: 8px; } .custom[open] summary::before { content: "\2212"; }
+.custom .dates { margin-top: 12px; }
+.racts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 20px; border-top: 1.5px solid #f1e3f9; }
+#tc-who-in { border-radius: 18px !important; padding: 10px 18px 10px 38px !important; position: relative; line-height: 1.4; }
+#tc-who-in::before { content: ""; position: absolute; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #b9a9d9; }
+#tc-who-in.live::before { background: #2f9e5b; } #tc-who-in.warn::before { background: #e08a1e; }
+@media (max-width: 700px) { .rlabel { min-width: 0; flex: 1 1 8rem; } .rlabel strong { font-size: .98rem; white-space: nowrap; } .rnav { width: 100%; justify-content: space-between; } .nowbtn { width: 100%; } }
 </style>
 
 </head>
@@ -745,13 +763,22 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <p class="muted">Only admins see this. A shift counts on the day it started.</p>
           <p class="msg" id="tc-who-in" role="status"></p>
           <div class="card tcctl">
-            <div class="seg-row"><span class="seg-lbl">Pay period</span>
-              <div class="seg"><button type="button" id="pp-prev">&#9664; Previous</button><button type="button" id="pp-this">This pay period</button><button type="button" id="pp-next">Next &#9654;</button></div></div>
-            <div class="seg-row"><span class="seg-lbl">Week</span>
-              <div class="seg"><button type="button" id="tc-prev">&#9664; Previous</button><button type="button" id="tc-this">This week</button><button type="button" id="tc-next">Next &#9654;</button></div></div>
-            <div class="seg-row"><span class="seg-lbl">Dates</span>
-              <div class="dates"><div><label for="tc-from">From</label><input type="date" id="tc-from"></div><div><label for="tc-to">To</label><input type="date" id="tc-to"></div></div></div>
-            <div class="seg-row acts"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; Download timesheet (CSV)</button></div>
+            <div class="rangebar">
+              <div class="seg mode" role="group" aria-label="Show">
+                <button type="button" id="md-week">Week</button><button type="button" id="md-pay">Pay period</button>
+              </div>
+              <div class="rnav">
+                <button type="button" class="rbtn" id="nav-prev" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <div class="rlabel"><strong id="rg-main"></strong><span id="rg-sub"></span></div>
+                <button type="button" class="rbtn" id="nav-next" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <button type="button" id="nav-now" class="nowbtn">Today</button>
+              </div>
+            </div>
+            <div class="hidden"><button type="button" id="pp-prev"></button><button type="button" id="pp-this"></button><button type="button" id="pp-next"></button><button type="button" id="tc-prev"></button><button type="button" id="tc-this"></button><button type="button" id="tc-next"></button></div>
+            <details class="custom"><summary>Pick custom dates</summary>
+              <div class="dates"><div><label for="tc-from">From</label><input type="date" id="tc-from"></div><div><label for="tc-to">To</label><input type="date" id="tc-to"></div></div>
+            </details>
+            <div class="racts"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; Download timesheet (CSV)</button></div>
             <p class="msg" id="tc-amsg" role="status"></p>
           </div>
           <div class="scroll"><table id="tc-sum" class="tctable"></table></div>
@@ -2812,12 +2839,19 @@ function noteAnswers(ans) {
   $("pin-copy").onclick = function () { try { navigator.clipboard.writeText($("pin-dlist").textContent); this.textContent = "Copied"; } catch (e) { this.textContent = "Select and copy by hand"; } };
 
   /* ---- manager timesheet ---- */
+  function tcFmtD(ymd) { return new Date(ymd + "T12:00:00Z").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); }
+  function tcLabel() {
+    var f = $("tc-from").value, t = $("tc-to").value, per = payPeriodOf(f), isPay = per.s === f && per.e === t, isWk = mondayOf(f) === f && t === addYmd(f, 6);
+    $("rg-main").textContent = tcFmtD(f) + " \u2013 " + tcFmtD(t); $("rg-sub").textContent = isPay ? "Pay period" : isWk ? "Week" : "Custom dates";
+    $("md-pay").classList.toggle("on", isPay); $("md-week").classList.toggle("on", isWk && !isPay);
+  }
+  function tcMode() { return $("md-pay").classList.contains("on") ? "pay" : "week"; }
   function tcSetWeek(mon) { $("tc-from").value = mon; $("tc-to").value = addYmd(mon, 6); loadTimesheet(); }
   async function loadTimesheet() {
     var f = $("tc-from").value, t = $("tc-to").value, msg = $("tc-amsg"); msg.style.color = "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t) || t < f) { msg.style.color = "var(--bad)"; msg.textContent = "Pick a valid From and To date."; return; }
     var a = TC.toIso(f, "00:00", TZ), b = TC.toIso(addYmd(t, 1), "00:00", TZ);
-    tcRange = { f: f, t: t }; msg.textContent = "Loading…";
+    tcRange = { f: f, t: t }; msg.textContent = "Loading…"; tcLabel();
     var r = await Promise.all([
       sb.from("time_entries").select("id,user_id,clock_in,clock_out,note,edited_at,edit_reason").gte("clock_in", a).lt("clock_in", b).order("clock_in"),
       sb.from("time_entries").select("id,user_id,clock_in").is("clock_out", null),
@@ -2846,6 +2880,11 @@ function noteAnswers(ans) {
     $("pay-nudge-go").onclick = function () { document.querySelector('nav.tabs button[data-tab="clock"]').click(); setTimeout(function () { ppSet(per); }, 200); };
     box.classList.remove("hidden");
   }
+  $("md-week").onclick = function () { tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); };
+  $("md-pay").onclick = function () { ppSet(payPeriodOf(ymdIn(new Date(), TZ))); };
+  $("nav-prev").onclick = function () { $(tcMode() === "pay" ? "pp-prev" : "tc-prev").click(); };
+  $("nav-next").onclick = function () { $(tcMode() === "pay" ? "pp-next" : "tc-next").click(); };
+  $("nav-now").onclick = function () { $(tcMode() === "pay" ? "pp-this" : "tc-this").click(); };
   $("pp-this").onclick = function () { ppSet(payPeriodOf(ymdIn(new Date(), TZ))); };
   $("pp-prev").onclick = function () { ppSet(payPeriodOf(addYmd(payPeriodOf($("tc-from").value || ymdIn(new Date(), TZ)).s, -1))); };
   $("pp-next").onclick = function () { ppSet(payPeriodOf(addYmd(payPeriodOf($("tc-from").value || ymdIn(new Date(), TZ)).e, 1))); };
@@ -2946,11 +2985,12 @@ function noteAnswers(ans) {
     var now = Date.now(), wi = $("tc-who-in");
     wi.style.color = "";
     if (open.length) {
-      wi.textContent = "In right now: " + open.map(function (e) {
+      wi.className = "msg live"; wi.textContent = "In right now: " + open.map(function (e) {
         var long = now - new Date(e.clock_in).getTime() > 12 * 3600000;
         return who(e.user_id) + " (since " + fmtTime(e.clock_in) + (long ? " on " + fmtDay(e.clock_in) + ", still open? fix it below" : "") + ")";
       }).join(", ");
-    } else wi.textContent = "Nobody is clocked in right now.";
+      if (/still open/.test(wi.textContent)) wi.className = "msg warn";
+    } else { wi.className = "msg"; wi.textContent = "Nobody is clocked in right now."; }
     var sum = TC.totals(tcRows, now), t = $("tc-sum"); t.innerHTML = "";
     var th = el("thead"), hr = el("tr"); ["Employee", "Shifts", "Hours (h:mm)", "Hours (decimal)"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
     var tb = el("tbody"), all = 0, shifts = 0;
