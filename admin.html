@@ -618,13 +618,13 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-social" class="panel">
       <h2>Social posts</h2>
-      <p class="muted">Type what the post is about and press <b>Generate</b>. Gemini writes the words and paints the picture; the real logo, colours and fonts are added on top. Then choose <b>Yes</b> to post it or <b>No</b> to scrap it and get a different one.</p>
+      <p class="muted">Type what the post is about and press <b>Generate</b>. Pick a picture, then Gemini writes the headline and caption; the real logo, colours and fonts are added on top. Then choose <b>Yes</b> to post it or <b>No</b> to get different wording.</p>
       <div class="card">
         <label for="so-topic"><strong>What is the post about?</strong></label>
         <textarea id="so-topic" rows="2" maxlength="400" placeholder="e.g. Holiday grooming appointments are open" style="width:100%;margin:6px 0 10px"></textarea>
         <label for="so-notes"><strong>Anything to include or change?</strong> <span class="muted">(optional: prices, dates, mood)</span></label>
         <input id="so-notes" maxlength="400" placeholder="e.g. cozy winter feel, mention walk-ins welcome" style="width:100%;margin:6px 0 10px">
-        <p style="margin:12px 0 4px"><strong>Pictures to base it on</strong> <span class="muted">(optional)</span></p>
+        <p style="margin:12px 0 4px"><strong>Picture for the post</strong> <span class="muted">(tap one to use it as the background, or drag your own in. Make a free one in the Gemini app first if you like.)</span></p>
         <div id="so-lib" class="so-lib" aria-label="Saved pictures. Tap to use one."></div>
         <div id="so-drop" class="so-drop" tabindex="0" role="button" aria-label="Add pictures: drag them here or press Enter to choose">
           <b>Drag pictures here</b> or <u>click to choose</u><br><small>.jpg, .png or .gif &middot; up to 4 pictures &middot; a GIF uses its first frame</small>
@@ -657,7 +657,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <p class="muted" style="margin:0 0 10px">Leave &ldquo;Post at&rdquo; empty to post within a few minutes.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <button type="button" id="so-yes" class="act">Yes, post it</button>
-          <button type="button" id="so-no" class="alt">No, scrap it and try again</button>
+          <button type="button" id="so-no" class="alt">No, try different wording</button>
         </div>
       </div>
     </section>
@@ -2615,7 +2615,7 @@ function noteAnswers(ans) {
   start();
 })();
 </script>
-<script src="pnp-social.js?v=2"></script>
+<script src="pnp-social.js?v=3"></script>
 <script>
 /* Banner picture glides at its own speed while you scroll (same idea as the photo banners on the home page) */
 (function () {

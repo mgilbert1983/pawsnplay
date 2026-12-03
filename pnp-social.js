@@ -22,7 +22,7 @@
   var SIZES = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920] };
 
   var sb = null, cur = null, rejected = [], busy = false, logoImg = null;
-  var refs = [], picks = {}, MAX_REFS = 4, MAX_PICKS = 4;
+  var refs = [], chosen = "", MAX_REFS = 4;   // chosen: "lib:<file>" or "up:<n>" = the picture used as the post background
   var BUILTIN = [
     { file: "paws-dog-email.png", label: "Logo" }, { file: "BLUE_DOG.png", label: "Blue dog" },
     { file: "RED_DOG.png", label: "Red dog" }, { file: "GREEN_DOGS.png", label: "Green dogs" }
@@ -59,13 +59,11 @@
     var box = $("so-lib"); box.innerHTML = "";
     library.forEach(function (it) {
       var t = mk("div", "so-tile"), b = mk("button", "pick"); b.type = "button";
-      b.setAttribute("aria-pressed", picks[it.file] ? "true" : "false"); b.title = it.label;
+      b.setAttribute("aria-pressed", chosen === "lib:" + it.file ? "true" : "false"); b.title = it.label;
       var im = mk("img"); im.alt = it.label; im.src = it.file; b.append(im);
       b.onclick = function () {
-        if (picks[it.file]) delete picks[it.file];
-        else if (Object.keys(picks).length >= MAX_PICKS) { say("You can use up to " + MAX_PICKS + " saved pictures at once.", true); return; }
-        else picks[it.file] = true;
-        renderLib();
+        chosen = chosen === "lib:" + it.file ? "" : "lib:" + it.file;
+        renderLib(); renderRefs();
       };
       t.append(b, mk("div", "lbl", it.label)); box.append(t);
     });
@@ -73,9 +71,11 @@
   function renderRefs() {
     var box = $("so-refs"); box.innerHTML = "";
     refs.forEach(function (r, i) {
-      var t = mk("div", "so-tile"), w = mk("div"); w.style.cssText = "border:3px solid var(--deep);border-radius:12px;overflow:hidden;background:#fff";
+      var t = mk("div", "so-tile"), w = mk("button", "pick"); w.type = "button"; w.title = r.name;
+      w.setAttribute("aria-pressed", chosen === "up:" + r.id ? "true" : "false");
       var im = mk("img"); im.alt = r.name; im.src = r.url; w.append(im);
-      var rm = mk("button", "alt sm mini", "Remove"); rm.type = "button"; rm.onclick = function () { refs.splice(i, 1); renderRefs(); };
+      w.onclick = function () { chosen = chosen === "up:" + r.id ? "" : "up:" + r.id; renderLib(); renderRefs(); };
+      var rm = mk("button", "alt sm mini", "Remove"); rm.type = "button"; rm.onclick = function () { if (chosen === "up:" + r.id) chosen = ""; refs.splice(i, 1); renderLib(); renderRefs(); };
       t.append(w, mk("div", "lbl", r.name));
       var row = mk("div"); row.append(rm);
       if (API) {
@@ -102,23 +102,23 @@
       if (f.size > 12 * 1024 * 1024) { problems.push(f.name + " is over 12 MB"); continue; }
       if (refs.length >= MAX_REFS) { problems.push("only " + MAX_REFS + " pictures at a time"); break; }
       try {
-        var img = await readAsImage(f), sc = Math.min(1, 1024 / Math.max(img.width, img.height));
+        var img = await readAsImage(f), sc = Math.min(1, 2000 / Math.max(img.width, img.height));
         var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
         var cx = c.getContext("2d"), keepAlpha = ext === "png" || ext === "gif", mime = keepAlpha ? "image/png" : "image/jpeg";
         if (!keepAlpha) { cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); }
         cx.drawImage(img, 0, 0, c.width, c.height);
         var url = c.toDataURL(mime, 0.88);
-        refs.push({ name: f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "picture", mime: mime, data: url.split(",")[1], url: url, saved: false });
+        var rid = String(Date.now()) + refs.length; refs.push({ id: rid, name: f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "picture", mime: mime, data: url.split(",")[1], url: url, saved: false }); chosen = "up:" + rid;
       } catch (e) { problems.push(e.message); }
     }
-    renderRefs();
+    renderLib(); renderRefs();
     say(problems.length ? "Skipped: " + problems.join("; ") + "." : "", problems.length > 0);
   }
   async function saveAsset(r, btn) {
     btn.disabled = true; btn.textContent = "Saving…";
     try {
       var j = await call({ action: "saveAsset", name: r.name, mime: r.mime, imageBase64: r.data });
-      r.saved = true; library.push({ file: j.file, label: j.label || r.name }); if (Object.keys(picks).length < MAX_PICKS) picks[j.file] = true;
+      r.saved = true; library.push({ file: j.file, label: j.label || r.name }); if (chosen === "up:" + r.id) chosen = "lib:" + j.file;
       renderLib(); renderRefs(); say("Saved. It now shows in the saved pictures for everyone (it can take a minute to appear on other devices).");
     } catch (e) { btn.disabled = false; btn.textContent = "Save for reuse"; say(e.message || "Could not save it.", true); }
   }
@@ -205,14 +205,16 @@
     if (busy) return;
     var topic = $("so-topic").value.trim();
     if (!topic) { say("Type a topic first, for example “Holiday grooming special”.", true); $("so-topic").focus(); return; }
+    var bgSrc = chosen.indexOf("lib:") === 0 ? chosen.slice(4) : (refs.filter(function (r) { return chosen === "up:" + r.id; })[0] || {}).url || "";
+    var useAI = !bgSrc && cfg.SOCIAL_AI_ART === true;
+    if (!bgSrc && !useAI) { say("Choose a picture first: tap a saved one, or drag your own into the box. (Make it free in the Gemini app, then drop it in.)", true); return; }
     setBusy(true); $("so-review").classList.add("hidden");
     say(rejected.length ? "Scrapped. Making a different version… (about 30 seconds)" : "Making your post… (about 30 seconds)");
     try {
-      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected,
-        useLibrary: Object.keys(picks), refs: refs.map(function (r) { return { mimeType: r.mime, data: r.data }; }) });
+      var j = await call({ action: "generate", topic: topic, notes: $("so-notes").value.trim(), format: $("so-format").value, avoid: rejected, useAI: useAI });
       await fontsReady();
       if (!logoImg) { try { logoImg = await loadImage(BRAND.logo); } catch (e) { logoImg = null; } }
-      var bg = await loadImage("data:" + (j.imageMime || "image/png") + ";base64," + j.imageBase64);
+      var bg = await loadImage(bgSrc || ("data:" + (j.imageMime || "image/png") + ";base64," + j.imageBase64));
       cur = { bg: bg, headline: j.headline, subline: j.subline, scene: j.scene };
       $("so-head").value = j.headline || ""; $("so-sub").value = j.subline || "";
       $("so-cap").value = (j.caption || "") + ((j.hashtags || []).length ? "\n\n" + j.hashtags.join(" ") : "");

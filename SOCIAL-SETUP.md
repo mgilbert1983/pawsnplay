@@ -18,7 +18,7 @@ Keys never go in this repository (it is public). They live in Apps Script's Scri
 
 ### 1. Get a Gemini API key
 Go to Google AI Studio (aistudio.google.com) > **Get API key** > **Create API key**. Keep it somewhere safe for step 3.
-Image generation is a paid feature on most Google accounts, so turn on billing for the key's Google Cloud project and set a monthly budget alert.
+Do NOT turn on billing: the post maker only asks Gemini for the words (free tier). The picture comes from you (see below), so there is no paid image step.
 
 ### 2. Make a GitHub token that can only write to this repository
 GitHub > your picture > **Settings** > **Developer settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**.
@@ -97,3 +97,6 @@ In **Social posts**, under *Pictures to base it on*:
 - **Save for reuse** on an uploaded picture keeps it in `brand/library/` in this repository so the whole team sees it next time. This repository is public, so only save brand artwork, never customer photos.
 
 After updating `social/SocialPosts.gs`, redeploy it: Deploy > Manage deployments > edit > New version.
+
+### Free picture workflow (default)
+Make the day's picture free in the Gemini app or Google AI Studio, download it, and drag it into the Social posts tab (or tap a saved picture). The page writes the headline and caption with Gemini's free text model and puts your picture behind them with the logo. To switch on AI-painted pictures instead (this needs a paid Google account), set `SOCIAL_AI_ART: true` in `pnp-config.js`; it is off by default.

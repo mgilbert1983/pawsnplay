@@ -74,12 +74,13 @@ function generate_(b) {
   if (!topic) throw new Error("Type a topic first.");
   var avoid = (b.avoid || []).slice(-6).map(function (x) { return clip_(x, 200); });
   var copy = writeCopy_(topic, notes, avoid);
-  var art = makeArt_(copy.scene, b.format || "portrait", ownerRefs_(b));
+  // Free mode (default): the owner supplies the picture, so only the words are written (no paid image call).
+  var art = b.useAI === true ? makeArt_(copy.scene, b.format || "portrait", ownerRefs_(b)) : null;
   return {
     ok: true,
     headline: copy.headline, subline: copy.subline,
     caption: copy.caption, hashtags: copy.hashtags,
-    scene: copy.scene, imageBase64: art.data, imageMime: art.mime
+    scene: copy.scene, imageBase64: art ? art.data : "", imageMime: art ? art.mime : ""
   };
 }
 
