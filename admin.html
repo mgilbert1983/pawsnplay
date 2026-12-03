@@ -336,6 +336,57 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 .howto p { margin: 0 !important; max-width: 46rem; font-size: .98rem; line-height: 1.55; }
 .howto b { color: var(--deep); }
 .rule { height: 2px; width: 100%; margin: 16px 0 18px; background: var(--purple); border-radius: 2px; }
+
+/* ===== Time clock page: bands, clock hero, segmented controls, flat tables ===== */
+#p-clock .band h2 { margin: 0 0 6px; }
+.clockhero { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 18px 36px; background: var(--pink); border-radius: 26px; padding: 28px 34px; margin-top: 20px; }
+.ch-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.ch-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #b9a9d9; }
+.clockhero.in .ch-dot { background: #2f9e5b; animation: ch-pulse 1.8s ease-out infinite; }
+@keyframes ch-pulse { 0% { box-shadow: 0 0 0 0 rgba(47,158,91,.5); } 70% { box-shadow: 0 0 0 14px rgba(47,158,91,0); } 100% { box-shadow: 0 0 0 0 rgba(47,158,91,0); } }
+.clockhero h3 { margin: 0; font-size: 1.7rem; color: var(--deep); }
+.clockhero .muted { margin: 4px 0 0; color: var(--deep); }
+.ch-big { font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--deep); font-variant-numeric: tabular-nums; text-align: center; }
+.ch-big small { display: block; margin-top: 8px; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.clockhero:not(.in) .ch-big { display: none; }
+.ch-act { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 220px; }
+.ch-act input { width: 100%; }
+@media (max-width: 800px) { .clockhero { grid-template-columns: 1fr; padding: 22px 20px; } .ch-big { text-align: left; font-size: 2.8rem; } .ch-act { min-width: 0; } }
+#p-clock button:not(.link):not(.danger):not(.no):not([aria-selected]) { border: 0 !important; box-shadow: none !important; border-radius: 999px; background: var(--pink) !important; color: var(--deep) !important; font-weight: 700; padding: 11px 22px; transform: none !important; }
+#p-clock .band.pink button:not(.link):not(.danger):not(.no):not([aria-selected]) { background: #fff !important; }
+#p-clock button:not(.link):not(.danger):not(.no):not([aria-selected]):hover:not(:disabled) { background: var(--purple) !important; color: #fff !important; }
+#p-clock button:disabled { opacity: .45; cursor: not-allowed; }
+#p-clock #tc-btn, #p-clock #pr-send, #p-clock #pr-approve, #p-clock #tc-add, #p-clock #to-go, #p-clock #pin-gen, #p-clock #pr-dgo, #p-clock #tc-dsave, #p-clock #pin-dclose { background: var(--purple) !important; color: #fff !important; }
+#p-clock #tc-btn:hover:not(:disabled), #p-clock #pr-send:hover:not(:disabled), #p-clock #pr-approve:hover:not(:disabled), #p-clock #tc-add:hover:not(:disabled), #p-clock #to-go:hover:not(:disabled), #p-clock #pin-gen:hover:not(:disabled), #p-clock #pr-dgo:hover:not(:disabled), #p-clock #tc-dsave:hover:not(:disabled), #p-clock #pin-dclose:hover:not(:disabled) { background: var(--deep) !important; }
+#p-clock #tc-btn { font-size: 1.2rem; padding: 17px 40px; }
+#p-clock .note { background: #f6e6fb; border: 0; color: var(--deep); }
+#p-clock dialog { border: 0 !important; border-radius: 24px; padding: 28px; max-width: 520px; width: 92%; background: #fff; color: var(--deep); }
+#p-clock dialog::backdrop { background: rgba(60, 30, 120, .35); }
+#p-clock .scroll { border-radius: 18px; }
+.tctable { width: 100%; border-collapse: collapse; font-size: .98rem; min-width: 560px; }
+.tctable th { background: var(--deep) !important; color: #fff !important; border: 0 !important; padding: 14px 16px; text-align: left; font-size: .76rem; letter-spacing: .12em; }
+.tctable td { padding: 14px 16px; border: 0 !important; border-bottom: 1px solid #efe2f8 !important; background: #fff; color: var(--deep); }
+.tctable tbody tr:nth-child(even) td { background: #fbf3fd; }
+.tctable tbody tr:hover td { background: #f3e2fa; }
+.tctable td:first-child, .tctable th:first-child { padding-left: 22px; }
+.band.white .tctable td { background: #fdf1fe; } .band.white .tctable tbody tr:nth-child(even) td { background: #fff; } .band.white .tctable tbody tr:hover td { background: #f3e2fa; }
+.tctable th + th, .tctable td + td { position: relative; }
+.tctable td + td::before { content: ""; position: absolute; left: -1px; top: 28%; bottom: 28%; width: 1.5px; background: var(--deep); opacity: .55; transform: skewX(-18deg); }
+.seg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 14px; }
+.seg-row.acts { gap: 10px; margin-top: 18px; }
+.seg-lbl { flex: none; width: 92px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--deep); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--pink); border-radius: 999px; padding: 4px; }
+#p-clock .seg button:not(.link):not(.danger):not(.no):not([aria-selected]), #p-clock .band.pink .seg button:not(.link):not(.danger):not(.no):not([aria-selected]) { background: transparent !important; padding: 9px 18px; font-size: .92rem; }
+#p-clock .seg button:not(.link):not(.danger):not(.no):not([aria-selected]):hover:not(:disabled) { background: var(--purple) !important; color: #fff !important; }
+.dates { display: flex; flex-wrap: wrap; gap: 12px; } .dates label { display: block; font-size: .78rem; font-weight: 700; color: var(--deep); margin-bottom: 4px; }
+@media (max-width: 700px) { .seg-lbl { width: 100%; } .seg { display: flex; flex-wrap: nowrap; width: 100%; } #p-clock .seg button:not(.link):not(.danger):not(.no):not([aria-selected]) { flex: 1 1 auto; padding: 9px 6px !important; font-size: .82rem !important; white-space: nowrap; } }
+#tc-who-in { display: inline-block; background: #fff; border-radius: 999px; padding: 8px 18px; margin: 0 0 14px; font-weight: 700; color: var(--deep) !important; } #tc-who-in:empty { display: none; }
+#pr-tiles { margin: 0 0 18px; }
+#pr-tiles:empty { display: none; }
+.band.white .pstat { background: #fdf1fe; } .band.white .pstat.hot { background: var(--purple); }
+#p-clock .card { padding: 22px 24px; border-radius: 22px; }
+#p-clock details.card summary { cursor: pointer; color: var(--deep); }
+#p-clock #pr-status { font-weight: 700; }
 </style>
 
 </head>
@@ -649,71 +700,77 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     </section>
 
     <section id="p-clock" class="panel">
-      <h2>Time clock</h2>
-      <p class="muted">Clock in when you arrive and out when you leave. The time is recorded by the server, so it is always accurate.</p>
-      <p class="msg" id="tc-msg" role="status"></p>
-      <div class="card" id="tc-card">
-        <h3 style="margin-top:0" id="tc-status">Loading…</h3>
-        <p class="muted" id="tc-sub"></p>
-        <div id="tc-note-wrap" class="hidden">
+      <div class="band white">
+        <h2>Time clock</h2>
+        <p class="muted">Clock in when you arrive and out when you leave. The time is recorded by the server, so it is always accurate.</p>
+        <p class="msg" id="tc-msg" role="status"></p>
+        <div class="clockhero" id="tc-card">
+          <div class="ch-left"><span class="ch-dot" aria-hidden="true"></span><div><h3 id="tc-status">Loading…</h3><p class="muted" id="tc-sub"></p></div></div>
+          <div class="ch-big" id="tc-big" aria-hidden="true"></div>
+          <div class="ch-act">
+            <div id="tc-note-wrap" class="hidden">
           <label for="tc-note">Note for this shift (optional)</label>
           <input id="tc-note" maxlength="300" style="width:100%" placeholder="e.g. covered the grooming shift">
         </div>
-        <button type="button" id="tc-btn" disabled>Clock in</button>
+            <button type="button" id="tc-btn" disabled>Clock in</button>
+          </div>
+        </div>
       </div>
-      <h3>My recent shifts</h3>
-      <p class="muted" id="tc-mytotal"></p>
-      <div class="scroll"><table id="tc-mine"></table></div>
+      <div class="band pink">
+        <h2>My recent shifts</h2>
+        <p class="muted" id="tc-mytotal"></p>
+        <div class="scroll"><table id="tc-mine" class="tctable"></table></div>
+      </div>
 
       <div id="tc-admin" class="hidden">
-        <h3 style="margin-top:1.4rem">Clock Station (shared tablet with PINs)</h3>
-        <div class="card" id="pin-card">
+        <div class="band white">
+          <h2>Clock Station</h2>
+          <p class="muted">The shared tablet at the counter where each person taps their name and enters their PIN.</p>
+          <div class="card" id="pin-card">
           <p class="muted" style="margin-top:0">A tablet at the counter where each person taps their name and enters their own 4-digit PIN. There are 10 PINs. Each can be given to one person. PINs are stored scrambled, so you cannot look one up later: if someone forgets theirs, press <em>New PIN</em>.</p>
           <p class="note">One-time setup: add a person in <em>Accounts</em> named "Clock Station" with the role <em>Store display</em> and a password. Open <a href="clock.html" target="_blank" rel="noopener">clock.html</a> on the tablet and sign in with that account.</p>
           <p class="msg" id="pin-msg2" role="status"></p>
           <button type="button" id="pin-gen" class="hidden">Create the 10 PINs</button>
           <div class="scroll"><table id="pin-table"></table></div>
         </div>
-        <dialog id="pin-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:460px;width:92%">
+          <dialog id="pin-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:460px;width:92%">
           <h3 style="margin-top:0" id="pin-dtitle">New PINs</h3>
           <p class="note"><strong>Write these down now.</strong> They are shown only once and cannot be looked up later. Give each person only their own PIN, privately.</p>
           <pre id="pin-dlist" style="font-size:1.2rem;line-height:1.7;margin:8px 0;white-space:pre-wrap"></pre>
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="pin-copy" class="alt">Copy</button><button type="button" id="pin-dclose">I have saved them</button></div>
         </dialog>
-
-        <h2 style="margin-top:1.8rem">Timesheets</h2>
-        <p class="muted">Only admins see this. A shift counts on the day it started.</p>
-        <p class="msg" id="tc-who-in" role="status"></p>
-        <div class="card">
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-            <div><label for="tc-from">From</label><input type="date" id="tc-from"></div>
-            <div><label for="tc-to">To</label><input type="date" id="tc-to"></div>
-            <button type="button" class="alt sm" id="tc-prev">&#9664; Previous week</button>
-            <button type="button" class="alt sm" id="tc-this">This week</button>
-            <button type="button" class="alt sm" id="tc-next">Next week &#9654;</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
-            <strong class="muted">Pay period (2 weeks):</strong>
-            <button type="button" class="alt sm" id="pp-prev">&#9664; Previous</button>
-            <button type="button" class="alt sm" id="pp-this">This pay period</button>
-            <button type="button" class="alt sm" id="pp-next">Next &#9654;</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
-            <button type="button" id="tc-add">+ Add a missed shift</button>
-            <button type="button" class="alt" id="tc-csv">&#11015; Download timesheet (CSV)</button>
-          </div>
-          <p class="msg" id="tc-amsg" role="status"></p>
         </div>
-        <div class="scroll"><table id="tc-sum"></table></div>
-        <div class="card" id="pr-card" style="margin-top:16px">
-          <h3 style="margin-top:0">Payroll hours for ADP</h3>
-          <p class="muted" id="pr-hint">Press <b>This pay period</b> (or Previous / Next) above to build the payroll report. It needs a full two-week pay period.</p>
+        <div class="band pink">
+          <h2>Timesheets</h2>
+          <p class="muted">Only admins see this. A shift counts on the day it started.</p>
+          <p class="msg" id="tc-who-in" role="status"></p>
+          <div class="card tcctl">
+            <div class="seg-row"><span class="seg-lbl">Pay period</span>
+              <div class="seg"><button type="button" id="pp-prev">&#9664; Previous</button><button type="button" id="pp-this">This pay period</button><button type="button" id="pp-next">Next &#9654;</button></div></div>
+            <div class="seg-row"><span class="seg-lbl">Week</span>
+              <div class="seg"><button type="button" id="tc-prev">&#9664; Previous</button><button type="button" id="tc-this">This week</button><button type="button" id="tc-next">Next &#9654;</button></div></div>
+            <div class="seg-row"><span class="seg-lbl">Dates</span>
+              <div class="dates"><div><label for="tc-from">From</label><input type="date" id="tc-from"></div><div><label for="tc-to">To</label><input type="date" id="tc-to"></div></div></div>
+            <div class="seg-row acts"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; Download timesheet (CSV)</button></div>
+            <p class="msg" id="tc-amsg" role="status"></p>
+          </div>
+          <div class="scroll"><table id="tc-sum" class="tctable"></table></div>
+          <div id="tc-detail"></div>
+          <details class="card" style="margin-top:16px"><summary><strong>Change log</strong> (every edit, add and delete)</summary>
+          <div class="scroll"><table id="tc-audit"></table></div>
+        </details>
+        </div>
+        <div class="band white">
+          <h2>Payroll hours for ADP</h2>
+          <div class="card" id="pr-card">
+            <div id="pr-tiles" class="pstats"></div>
+            <p class="muted" id="pr-hint">Press <b>This pay period</b> (or Previous / Next) above to build the payroll report. It needs a full two-week pay period.</p>
           <div id="pr-body" class="hidden">
             <p class="muted"><b id="pr-label"></b></p>
-            <div class="scroll"><table id="pr-table"></table></div>
+            <div class="scroll"><table id="pr-table" class="tctable"></table></div>
             <p class="note">Overtime follows BC rules (over 8 hours a day, over 12 hours a day, over 40 hours a week), counted from the shifts shown. It stays at 0.00 unless someone works that much. Please confirm the rules and rates with ADP.</p>
             <p class="msg" id="pr-status" role="status"></p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+            <div class="seg-row acts">
               <button type="button" class="alt" id="pr-pdf">&#11015; Payroll PDF</button>
               <button type="button" class="alt" id="pr-csv">&#11015; Payroll CSV</button>
               <button type="button" id="pr-approve">Approve this pay period</button>
@@ -721,21 +778,18 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
             </div>
             <p class="note" id="pr-note"></p>
           </div>
-        </div>
-        <dialog id="pr-dlg">
+          </div>
+          <dialog id="pr-dlg">
           <h3 style="margin-top:0">Send to ADP?</h3>
           <p id="pr-dtxt"></p>
           <p class="msg" id="pr-dmsg" role="status"></p>
           <div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="pr-dgo">Yes, send it</button><button type="button" class="alt" id="pr-dcancel">Cancel</button></div>
         </dialog>
-        <div id="tc-detail"></div>
-        <details class="card" style="margin-top:16px"><summary><strong>Change log</strong> (every edit, add and delete)</summary>
-          <div class="scroll"><table id="tc-audit"></table></div>
-        </details>
+        </div>
       </div>
 
-
-      <h2 style="margin-top:1.8rem" id="to-h">Request time off</h2>
+      <div class="band white" id="to-band">
+        <h2 id="to-h">Request time off</h2>
       <p class="muted">Pick the days you need off and a manager will approve or decline them. Please ask as early as you can.</p>
       <div class="card" id="to-card">
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
@@ -752,6 +806,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <div id="to-admin" class="hidden">
         <h3>Requests from the team</h3>
         <div id="to-all" class="to-list"></div>
+      </div>
       </div>
 
       <dialog id="tc-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:480px;width:92%">
@@ -1214,7 +1269,7 @@ function noteAnswers(ans) {
     if (role !== "admin") { $("tab-staff").classList.add("hidden"); }
     document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 9 : 8);
     fitTabs();
-    if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); }
+    if (role === "admin") { $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); $("to-band").className = "band pink"; }
     await load();
     loadPurchases();
     loadClock(); loadGym(); loadDocs();
@@ -2154,7 +2209,7 @@ function noteAnswers(ans) {
       kids.forEach(function (k) {
         if (k.tagName === "DIALOG" || k.tagName === "SCRIPT") return;
         if (k.tagName === "HR") { k.remove(); return; }
-        if (k.id === "doc-list" || k.classList.contains("band")) { cur = null; n++; return; }   // document sections make their own bands
+        if (k.id === "doc-list" || k.id === "tc-admin" || k.classList.contains("band")) { cur = null; n++; return; }   // document sections make their own bands
         if (!cur || k.tagName === "H2" || k.tagName === "H3") {
           cur = document.createElement("div"); cur.className = "band " + (n++ % 2 ? "pink" : "white");
           p.insertBefore(cur, k);
@@ -2442,10 +2497,10 @@ function noteAnswers(ans) {
     if (tcOpen) {
       $("tc-status").textContent = "You are clocked in";
       $("tc-sub").textContent = "Since " + fmtDay(tcOpen.clock_in) + " at " + fmtTime(tcOpen.clock_in) + " (" + TC.hm(TC.mins(tcOpen, now)) + " so far)";
-      btn.textContent = "Clock out"; btn.className = "alt"; $("tc-note-wrap").classList.remove("hidden");
+      btn.textContent = "Clock out"; btn.className = "alt"; $("tc-note-wrap").classList.remove("hidden"); $("tc-card").classList.add("in"); clockBig(now);
     } else {
       $("tc-status").textContent = "You are clocked out"; $("tc-sub").textContent = "Press the button when you start your shift.";
-      btn.textContent = "Clock in"; btn.className = ""; $("tc-note-wrap").classList.add("hidden");
+      btn.textContent = "Clock in"; btn.className = ""; $("tc-note-wrap").classList.add("hidden"); $("tc-card").classList.remove("in");
     }
     btn.disabled = !tcOn;
     var t = $("tc-mine"); t.innerHTML = "";
@@ -2462,8 +2517,9 @@ function noteAnswers(ans) {
     add(t, tb);
     $("tc-mytotal").textContent = "This week so far: " + TC.hm(wk) + " hours. Last 14 days: " + TC.hm(total) + " hours.";
     if (tcTick) clearInterval(tcTick);
-    if (tcOpen) tcTick = setInterval(function () { if (tcOpen) $("tc-sub").textContent = "Since " + fmtDay(tcOpen.clock_in) + " at " + fmtTime(tcOpen.clock_in) + " (" + TC.hm(TC.mins(tcOpen, Date.now())) + " so far)"; }, 30000);
+    if (tcOpen) tcTick = setInterval(function () { if (tcOpen) { $("tc-sub").textContent = "Since " + fmtDay(tcOpen.clock_in) + " at " + fmtTime(tcOpen.clock_in) + " (" + TC.hm(TC.mins(tcOpen, Date.now())) + " so far)"; clockBig(Date.now()); } }, 30000);
   }
+  function clockBig(now) { var b = $("tc-big"); b.textContent = TC.hm(TC.mins(tcOpen, now)); var sm = el("small", null, "on shift"); b.appendChild(sm); }
   $("tc-btn").onclick = async function () {
     var btn = this; btn.disabled = true; var msg = $("tc-msg"); msg.style.color = ""; msg.textContent = "Saving…";
     var r = tcOpen ? await sb.rpc("clock_out", { p_note: $("tc-note").value }) : await sb.rpc("clock_in");
@@ -2806,6 +2862,10 @@ function noteAnswers(ans) {
     if (!isP) return;
     prSum = prRows(); var tt = prTotals(prSum), t = $("pr-table"); t.innerHTML = "";
     $("pr-label").textContent = "Pay period: " + tcRange.f + " to " + tcRange.t;
+    var tl = $("pr-tiles"); tl.textContent = "";
+    [["Total hours", hrs(tt.total), tt.shifts + " shift" + (tt.shifts === 1 ? "" : "s"), 1], ["Employees", String(prSum.length), "with hours", 0], ["Overtime", hrs(tt.ot + tt.dt), "hours over the limits", 0],
+     ["Status", prRow && prRow.sent_at ? "Sent" : prRow && prRow.approved_at ? "Approved" : "Open", prRow && prRow.sent_at ? "to ADP" : "needs your OK", 0]].forEach(function (x) {
+      var k = el("div", "pstat" + (x[3] ? " hot" : "")); add(k, el("div", "pk", x[0]), el("div", "pv", x[1]), el("div", "ps", x[2])); add(tl, k); });
     var th = el("thead"), hr = el("tr"); ["Employee", "Shifts", "Regular", "OT 1.5x", "Double 2x", "Total hours"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
     var tb = el("tbody");
     prSum.forEach(function (x) { var tr = el("tr"); add(tr, el("td", null, x.name), el("td", null, String(x.shifts)), el("td", null, hrs(x.reg)), el("td", null, hrs(x.ot)), el("td", null, hrs(x.dt)), el("td", null, hrs(x.total))); add(tb, tr); });
