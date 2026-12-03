@@ -125,6 +125,10 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .to-item .muted { margin: 4px 0 0; overflow-wrap: anywhere; }
 .to-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .to-act input { flex: 1 1 180px; min-width: 0; }
 
+.sepcols td:nth-child(2), .sepcols td:nth-child(3), .sepcols th:nth-child(2), .sepcols th:nth-child(3) { padding-left: 30px; }
+.sepcols td { position: relative; } .sepcols td:first-child { white-space: nowrap; } .rtable td:nth-child(2) { white-space: nowrap; }
+.sepcols td:nth-child(2)::before, .sepcols td:nth-child(3)::before { content: ""; position: absolute; left: 12px; top: 18%; bottom: 18%; width: 3px; background: var(--deep); transform: skewX(-18deg); border-radius: 1px; }
+@media (max-width: 700px) { .rtable.sepcols td::before { display: none !important; } .rtable td:nth-child(2) { white-space: normal; } .rtable.sepcols td:nth-child(n) { padding-left: 0; } }
 .when { display: inline-flex; align-items: center; gap: 8px; color: var(--deep); } .wclock { flex: none; color: var(--deep); } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; }
 @keyframes wclock-turn { to { transform: rotate(1080deg); } } @keyframes wclock-hour { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) { .rtable tr:hover .wclock .wm, .wclock:hover .wm { animation: wclock-turn 1.2s ease-in-out; } .rtable tr:hover .wclock .whr, .wclock:hover .whr { animation: wclock-hour 1.2s ease-in-out; } }
@@ -475,7 +479,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </dialog>
       <input id="pq" type="search" placeholder="Search name, email or item" aria-label="Search purchases">
       <p class="note" id="pur-sum"></p>
-      <div class="scroll"><table id="pur-table"></table></div>
+      <div class="scroll"><table id="pur-table" class="sepcols"></table></div>
     </section>
 
     <section id="p-docs" class="panel">
@@ -2266,7 +2270,7 @@ function noteAnswers(ans) {
     });
     if (!ready.length) add(rdy, el("p", "muted", q ? "Nobody matches that." : "No free time waiting."));
     if (ready.length) {
-      var rt = el("table", "rtable"), rh = el("thead"), rhr = el("tr");
+      var rt = el("table", "rtable sepcols"), rh = el("thead"), rhr = el("tr");
       ["When", "Customer", "Sale", "Dog", ""].forEach(function (x) { add(rhr, el("th", null, x)); }); add(rh, rhr); add(rt, rh);
       var rb = el("tbody");
       ready.slice(0, 40).forEach(function (g) {
