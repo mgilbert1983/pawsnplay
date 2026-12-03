@@ -161,6 +161,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 @keyframes wk-float { 0%,100% { transform: translateY(0) rotate(-1deg) } 50% { transform: translateY(-8px) rotate(1deg) } }
 @media (max-width: 820px) { .wkcard { grid-template-columns: 1fr; padding: 24px 20px; } .wk-art { display: none; } }
 .pur-intro { max-width: none; line-height: 1.7; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: normal; margin: 0 0 12px; } .pur-intro .stype { margin: 0 2px; vertical-align: 1px; }
+.pur-legend { margin: 6px 0 14px; display: grid; gap: 10px; } .pl-row { display: flex; align-items: center; gap: 16px; } .pl-row .stype { flex: none; width: 92px; text-align: center; margin: 0; } .pl-txt { color: var(--purple); line-height: 1.5; font-size: .95rem; }
 .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
 .pstat { background: #f6e6fb; border-radius: 16px; padding: 14px 18px; }
@@ -503,8 +504,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-purchases" class="panel">
       <h2>Purchases</h2>
-      <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. Register sales carry an <span class="stype st-store">In-store</span> badge and website orders carry an <span class="stype st-online">Online</span> badge. Every sale also earns 30 free play gym minutes for that day, which staff start from the Today tab.</p>
-      <p class="muted pur-intro">Admins can refund website orders from this page. Refunds for register sales are done on the Square register and appear here after the next sync. Use the search box below to find a customer, an email or an item.</p>
+      <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. Every sale also earns 30 free play gym minutes for that day, which staff start from the Today tab.</p>
+      <p class="muted pur-intro">The two badges below show where each sale came from. If a sale you just made is missing, give it a minute and it will appear. Use the search box below to find a customer, an email or an item.</p>
+      <div class="pur-legend">
+        <div class="pl-row"><span class="stype st-store">In-store</span><span class="pl-txt">Rung up on the Square register at the counter. Refunds for these are done on the register.</span></div>
+        <div class="pl-row"><span class="stype st-online">Online</span><span class="pl-txt">Paid on the website shop. Admins can refund these from this page.</span></div>
+      </div>
       <p class="msg" id="pur-msg" role="status"></p>
       <div class="wkcard hidden" id="wk-card">
         <div class="wk-main">
