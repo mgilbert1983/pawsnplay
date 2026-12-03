@@ -517,6 +517,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <p class="wk-sub">Every website order for one week, Saturday to Friday, as a PDF. Square also emails one automatically early every Saturday.</p>
           <div class="wk-glass">
             <div class="wk-chips" role="group" aria-label="Pick a week">
+              <button type="button" class="wk-chip" data-back="-1">This week so far</button>
               <button type="button" class="wk-chip" data-back="0">Last week</button>
               <button type="button" class="wk-chip" data-back="1">2 weeks ago</button>
               <button type="button" class="wk-chip" data-back="2">3 weeks ago</button>
@@ -526,7 +527,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           </div>
           <div class="wk-stats" aria-live="polite">
             <div><b id="wk-n">&ndash;</b><span>website orders</span></div>
-            <div><b id="wk-t">&ndash;</b><span>after refunds</span></div>
+            <div><b id="wk-t">&ndash;</b><span>website, after refunds</span></div>
+            <div><b id="wk-r">&ndash;</b><span id="wk-rs">register sales</span></div>
           </div>
           <button type="button" id="wk-btn"><span class="wk-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span> Download weekly record (PDF)</button>
           <p class="msg" id="wk-msg" role="status"></p>
@@ -2223,6 +2225,9 @@ function noteAnswers(ans) {
       var inWeek = (typeof purchases !== "undefined" ? purchases : []).filter(function (p) { var d = new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ }); return p.source !== "counter" && d >= w.start && d <= w.end; });
       $("wk-n").textContent = String(inWeek.length);
       $("wk-t").textContent = purMoney.format(inWeek.reduce(function (n, p) { return n + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100);
+      var reg = purchases.filter(function (p) { var d = new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ }); return p.source === "counter" && d >= w.start && d <= w.end; });
+      $("wk-r").textContent = purMoney.format(reg.reduce(function (n, p) { return n + (p.total_cents || 0) - (p.refunded_cents || 0); }, 0) / 100);
+      $("wk-rs").textContent = reg.length + " register sale" + (reg.length === 1 ? "" : "s") + " (not in the PDF)";
     } catch (e) { /* purchases not loaded yet */ }
   }
   Array.prototype.forEach.call(document.querySelectorAll(".wk-chip"), function (c) { c.onclick = function () { $("wk-end").value = wkAddDays(WK.lastFriday(ymdIn(new Date(), TZ)), -7 * Number(c.dataset.back)); wkPaint(); }; });
