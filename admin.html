@@ -125,9 +125,11 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .to-item .muted { margin: 4px 0 0; overflow-wrap: anywhere; }
 .to-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .to-act input { flex: 1 1 180px; min-width: 0; }
 
-.sepcols td:nth-child(2), .sepcols td:nth-child(3), .sepcols th:nth-child(2), .sepcols th:nth-child(3) { padding-left: 30px; }
+.sepcols td:nth-child(2), .sepcols td:nth-child(3), .sepcols th:nth-child(2), .sepcols th:nth-child(3) { padding-left: 34px; }
+.sepcols td:nth-child(1), .sepcols td:nth-child(2), .sepcols th:nth-child(1), .sepcols th:nth-child(2) { padding-right: 34px; }
+.rtable th:nth-child(1), .rtable th:nth-child(2) { width: 1%; }
 .sepcols td { position: relative; } .sepcols td:first-child { white-space: nowrap; } .rtable td:nth-child(2) { white-space: nowrap; }
-.sepcols td:nth-child(2)::before, .sepcols td:nth-child(3)::before { content: ""; position: absolute; left: 12px; top: 22%; bottom: 22%; width: 1.5px; background: var(--deep); transform: skewX(-18deg); }
+.sepcols td:nth-child(2)::before, .sepcols td:nth-child(3)::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1.5px; background: var(--deep); transform: skewX(-18deg); }
 @media (max-width: 700px) { .rtable.sepcols td::before { display: none !important; } .rtable td:nth-child(2) { white-space: normal; } .rtable.sepcols td:nth-child(n) { padding-left: 0; } }
 .rtable th:nth-child(3), .rtable td:nth-child(3) { width: 40%; } .rtable th:nth-child(4), .rtable td:nth-child(4) { width: 22%; } .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
@@ -136,8 +138,8 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pstat .pv { font-size: 1.9rem; font-weight: 800; color: var(--deep); line-height: 1.15; margin: 2px 0; }
 .pstat .ps { font-size: .85rem; color: var(--purple); }
 @media (max-width: 800px) { .pstats { grid-template-columns: repeat(2, 1fr); } }
-.ptable { table-layout: fixed; min-width: 860px; width: 100%; border-collapse: collapse; }
-.ptable th:nth-child(1) { width: 17%; } .ptable th:nth-child(2) { width: 24%; } .ptable th:nth-child(3) { width: 30%; } .ptable th:nth-child(4) { width: 14%; } .ptable th:nth-child(5) { width: 15%; }
+.ptable { min-width: 860px; width: 100%; border-collapse: collapse; }
+.ptable th:nth-child(1), .ptable th:nth-child(2) { width: 1%; } .ptable td:nth-child(1), .ptable td:nth-child(2) { white-space: nowrap; } .ptable th:nth-child(4) { width: 150px; } .ptable th:nth-child(5) { width: 150px; }
 .ptable th { background: var(--deep) !important; color: #fff !important; padding: 14px 16px; text-align: left; border: 0 !important; }
 .ptable th:first-child { padding-left: 22px; }
 .ptable td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #e6dcf7 !important; }
@@ -145,8 +147,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .ptable tbody tr:hover td { background: #f3e2fa !important; }
 .ptable td:first-child { padding-left: 18px; box-shadow: inset 5px 0 0 var(--purple); }
 .ptable tr.p-online td:first-child { box-shadow: inset 5px 0 0 #3fae6a; }
-.ptable td:nth-child(2), .ptable td:nth-child(3), .ptable th:nth-child(2), .ptable th:nth-child(3) { padding-left: 34px; }
-.ptable td:nth-child(2)::before, .ptable td:nth-child(3)::before { left: 14px; }
+
 .pwhen { gap: 10px; } .pwhen .wtxt { display: flex; flex-direction: column; line-height: 1.35; top: 0; } .pwhen .wtxt b { color: var(--deep); } .pwhen .wtxt .muted { font-size: .88rem; }
 .pname { font-weight: 700; color: var(--deep); } .ptotal { text-align: left; } .pamt { font-size: 1.15rem; font-weight: 800; color: var(--deep); }
 .prefund { display: inline-block; margin: 4px 0; padding: 2px 10px; border-radius: 999px; background: #fde4e4; color: #a12626; font-size: .78rem; font-weight: 700; }
