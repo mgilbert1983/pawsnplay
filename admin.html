@@ -156,6 +156,9 @@ body.staff { overflow-x: clip; }
 @keyframes ti-wiggle { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-14deg) } 45% { transform: rotate(12deg) } 70% { transform: rotate(-7deg) } }
 @keyframes ti-drive { 0% { transform: translateX(0) } 40% { transform: translateX(7px) } 41% { transform: translateX(-7px) } 100% { transform: translateX(0) } }
 @keyframes ti-pop { 0% { transform: scale(1) } 40% { transform: scale(1.22) } 70% { transform: scale(.94) } 100% { transform: scale(1) } }
+@keyframes ti-drop { 0% { transform: translateY(-1px); opacity: 0 } 15% { opacity: 1 } 40% { transform: translateY(-5px); opacity: 1 } 80% { transform: translateY(8px); opacity: 1 } 100% { transform: translateY(8px); opacity: 0 } }
+@keyframes ti-press { 0%,100% { transform: translateY(0) } 20%,35% { transform: translateY(1.8px) } }
+@keyframes ti-sweep { from { transform: rotate(0) } to { transform: rotate(360deg) } }
 @keyframes ti-spin { 0% { transform: rotate(0) } 100% { transform: rotate(360deg) } }
 @keyframes ti-tilt { 0%,100% { transform: rotate(0) scale(1) } 50% { transform: rotate(-10deg) scale(1.12) } }
 @keyframes ti-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.2) } }
@@ -165,8 +168,15 @@ body.staff { overflow-x: clip; }
   .tabs button[data-tab="customers"]:hover .ti { animation-name: ti-pop; }
   .tabs button[data-tab="gallery"]:hover .ti { animation-name: ti-tilt; }
   .tabs button[data-tab="records"]:hover .ti { animation-name: ti-wiggle; }
-  .tabs button[data-tab="purchases"]:hover .ti { animation-name: ti-drive; }
-  .tabs button[data-tab="clock"]:hover .ti { animation-name: ti-spin; animation-duration: .9s; }
+  .tabs button[data-tab="purchases"]:hover .ti, .tabs button[data-tab="clock"]:hover .ti { animation: none; }
+  .tabs .ti svg { overflow: visible; }
+  .tabs .cart-items .ci { opacity: 0; }
+  .tabs button[data-tab="purchases"]:hover .ci { animation: ti-drop .95s ease-in both; }
+  .tabs button[data-tab="purchases"]:hover .c2 { animation-delay: .18s; }
+  .tabs button[data-tab="purchases"]:hover .c3 { animation-delay: .36s; }
+  .tabs .ck-hands, .tabs .ck-btn { transform-origin: 12px 13.5px; }
+  .tabs button[data-tab="clock"]:hover .ck-btn { animation: ti-press .9s ease-in-out both; transform-origin: 12px 4px; }
+  .tabs button[data-tab="clock"]:hover .ck-hands { animation: ti-sweep .9s .2s ease-in-out both; }
   .tabs button[data-tab="docs"]:hover .ti { animation-name: ti-bounce; }
   .tabs button[data-tab="staff"]:hover .ti { animation-name: ti-wiggle; }
   .tabs button[data-tab="help"]:hover .ti { animation-name: ti-pulse; }
@@ -321,8 +331,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <button type="button" data-tab="customers" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 20c.4-3.6 3-5.6 6.2-5.6s5.8 2 6.2 5.6"/><path d="M16 5.6a3.1 3.1 0 010 5.8M18.4 14.9c1.7.7 2.7 2.3 2.9 4.6"/></svg></span><span class="tl">Customers &amp; dogs</span></button>
       <button type="button" data-tab="gallery" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.7" r="1.7"/><path d="M4 17l4.6-4.4 3.4 3.2 3-2.8 5 4.4"/></svg></span><span class="tl">Dog gallery</span></button>
       <button type="button" data-tab="records" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="3"/><path d="M9 4.5V3.6h6v.9M8.8 13l2.3 2.3 4.2-4.6"/></svg></span><span class="tl">Waivers &amp; vaccinations</span></button>
-      <button type="button" data-tab="purchases" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4h2.7l2.1 11h9.8l2-8H6.3"/><circle cx="9.5" cy="19.2" r="1.5"/><circle cx="17" cy="19.2" r="1.5"/></svg></span><span class="tl">Purchases</span></button>
-      <button type="button" data-tab="clock" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.2"/><path d="M12 9.6v4.2l2.6 1.6M9.5 2.8h5M12 2.8v3.5M18.7 6.2l1.3-1.3"/></svg></span><span class="tl">Time clock</span></button>
+      <button type="button" data-tab="purchases" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4h2.7l2.1 11h9.8l2-8H6.3"/><circle cx="9.5" cy="19.2" r="1.5"/><circle cx="17" cy="19.2" r="1.5"/><g class="cart-items" stroke="none" fill="currentColor"><circle class="ci c1" cx="9.6" cy="6" r="1.5"/><circle class="ci c2" cx="12.8" cy="6" r="1.5"/><circle class="ci c3" cx="15.8" cy="6" r="1.5"/></g></svg></span><span class="tl">Purchases</span></button>
+      <button type="button" data-tab="clock" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.2"/><g class="ck-hands"><path d="M12 9.6v3.9"/><path d="M12 13.5l2.6 1.6"/></g><g class="ck-btn"><path d="M9.5 2.8h5M12 2.8v3.5"/></g><path d="M18.7 6.2l1.3-1.3"/></svg></span><span class="tl">Time clock</span></button>
       <button type="button" data-tab="docs" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2.5 2.5 0 012.5-2.5h3.6l2.2 2.4H18a2.5 2.5 0 012.5 2.5v7.6a2.5 2.5 0 01-2.5 2.5H6a2.5 2.5 0 01-2.5-2.5z"/><path d="M3.8 10.5h16.4"/></svg></span><span class="tl">Documents</span></button>
       <button type="button" data-tab="staff" aria-selected="false" id="tab-staff"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.4 12.4L20 3.8M16.2 7.6l2.4 2.4M18.6 5.2l1.8 1.8"/><circle cx="7" cy="16.4" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="tl">Accounts</span></button>
       <button type="button" data-tab="help" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 17.6h5.6M10 20.5h4M12 3.2a6 6 0 00-3.6 10.8c.7.6 1.1 1.3 1.1 2.2v.4h5v-.4c0-.9.4-1.6 1.1-2.2A6 6 0 0012 3.2z"/></svg></span><span class="tl">Help</span></button>
