@@ -129,6 +129,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .sepcols td { position: relative; } .sepcols td:first-child { white-space: nowrap; } .rtable td:nth-child(2) { white-space: nowrap; }
 .sepcols td:nth-child(2)::before, .sepcols td:nth-child(3)::before { content: ""; position: absolute; left: 12px; top: 22%; bottom: 22%; width: 1.5px; background: var(--deep); transform: skewX(-18deg); }
 @media (max-width: 700px) { .rtable.sepcols td::before { display: none !important; } .rtable td:nth-child(2) { white-space: normal; } .rtable.sepcols td:nth-child(n) { padding-left: 0; } }
+.rtable th:nth-child(3), .rtable td:nth-child(3) { width: 40%; } .rtable th:nth-child(4), .rtable td:nth-child(4) { width: 22%; } .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .when span { line-height: 1.5; position: relative; top: 2px; } .when { display: inline-flex; align-items: center; gap: 8px; color: var(--deep); } .wclock { flex: none; color: var(--deep); } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; }
 @keyframes wclock-turn { to { transform: rotate(1080deg); } } @keyframes wclock-hour { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) { .rtable tr:hover .wclock .wm, .wclock:hover .wm { animation: wclock-turn 1.2s ease-in-out; } .rtable tr:hover .wclock .whr, .wclock:hover .whr { animation: wclock-hour 1.2s ease-in-out; } }
@@ -2061,7 +2062,7 @@ function noteAnswers(ans) {
       var tr = el("tr");
       add(tr, el("td", null, new Date(p.paid_at).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })));
       var c = el("td"); add(c, el("div", null, p.buyer_name || "(name not given)"), el("div", "muted", p.source === "counter" ? "" : (p.buyer_email || "(no email)")), typeBadge(p.source === "counter" ? "store" : "online")); add(tr, c);
-      var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", null, i.qty + " × " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
+      var it = el("td"); (p.items || []).forEach(function (i) { add(it, el("div", "sitem", i.qty + "x " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); }); add(tr, it);
       var tc = el("td"); add(tc, el("div", null, purMoney.format((p.total_cents || 0) / 100)));
       if (p.refunded_cents > 0) { var rl = el("div", "muted", (p.refunded_cents >= p.total_cents ? "Refunded " : "Partly refunded ") + purMoney.format(p.refunded_cents / 100)); rl.style.color = "var(--bad)"; add(tc, rl); }
       if (role === "admin" && p.source !== "counter" && (p.total_cents || 0) - (p.refunded_cents || 0) > 0) { var rb = el("button", "alt sm", "Refund"); rb.type = "button"; rb.title = "Send money back to the customer"; rb.onclick = function () { openRefund(p); }; add(tc, rb); }
@@ -2275,7 +2276,7 @@ function noteAnswers(ans) {
       var rb = el("tbody");
       ready.slice(0, 40).forEach(function (g) {
         var tr = el("tr"), dog = el("input"), st = el("button", "act sm", "Start " + g.base_minutes + " min"), no = el("button", "alt sm", "Remove");
-        dog.placeholder = "Dog's name (optional)"; dog.maxLength = 60; dog.setAttribute("aria-label", "Dog name");
+        dog.placeholder = "Dog's name"; dog.maxLength = 60; dog.setAttribute("aria-label", "Dog name (optional)");
         st.type = no.type = "button";
         st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
         no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
@@ -2283,8 +2284,9 @@ function noteAnswers(ans) {
         var tc = el("td"); tc.setAttribute("data-l", "Customer"); add(tc, el("div", "gwho", gymWho(g)));
         if (g.owner_email && g.owner_name) add(tc, el("div", "muted", g.owner_email));
         var ts = el("td"); ts.setAttribute("data-l", "Sale"); add(ts, typeBadge(saleType(g)));
-        var note = (g.items && g.items.length) ? g.items.map(function (i) { return i.qty + " \u00d7 " + i.name + (i.variation ? " (" + i.variation + ")" : ""); }).join(", ") : (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim();
-        if (note && !(g.owner_email && !(g.items && g.items.length))) add(ts, el("div", null, note));
+        var hasItems = g.items && g.items.length;
+        if (hasItems) g.items.forEach(function (i) { add(ts, el("div", "sitem", i.qty + "x " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); });
+        else { var note = (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim(); if (note && !g.owner_email) add(ts, el("div", "sitem", note)); }
         var td = el("td"); td.setAttribute("data-l", "Dog"); add(td, dog);
         var ta = el("td", "ract"); add(ta, st, no);
         add(tr, tw, tc, ts, td, ta); add(rb, tr);
