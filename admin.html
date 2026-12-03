@@ -161,13 +161,6 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 @keyframes wk-float { 0%,100% { transform: translateY(0) rotate(-1deg) } 50% { transform: translateY(-8px) rotate(1deg) } }
 @media (max-width: 820px) { .wkcard { grid-template-columns: 1fr; padding: 24px 20px; } .wk-art { display: none; } }
 .pur-intro { max-width: none; line-height: 1.7; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: normal; margin: 0 0 12px; } .pur-intro .stype { margin: 0 2px; vertical-align: 1px; }
-.pur-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 18px 0 12px; }
-.pur-bar button { border: 2px solid var(--purple) !important; box-shadow: none !important; transition: background .15s, color .15s; }
-.pur-bar button.alt { background: var(--pink) !important; color: var(--deep) !important; }
-.pur-bar button:not(.alt) { background: var(--purple) !important; color: #fff !important; }
-.pur-bar button:hover:not(:disabled) { background: var(--deep) !important; border-color: var(--deep) !important; color: #fff !important; }
-.pur-slash { position: relative; width: 14px; height: 30px; flex: none; } .pur-slash::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--deep); transform: skewX(-18deg); }
-@media (max-width: 700px) { .pur-slash { display: none; } }
 .sitem { line-height: 1.5; } .stype + .sitem { margin-top: 4px; } .rtable td { padding-top: 14px; padding-bottom: 14px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
 .pstat { background: #f6e6fb; border-radius: 16px; padding: 14px 18px; }
@@ -511,14 +504,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     <section id="p-purchases" class="panel">
       <h2>Purchases</h2>
       <p class="muted pur-intro">Every sale from the website shop and the register lands here on its own, usually within a minute, so there is nothing to type in. Register sales carry an <span class="stype st-store">In-store</span> badge and website orders carry an <span class="stype st-online">Online</span> badge. Every sale also earns 30 free play gym minutes for that day, which staff start from the Today tab.</p>
-      <p class="muted pur-intro">Admins can refund website orders from this page. Refunds for register sales are done on the Square register and appear here after the next sync. Use the buttons below to narrow the list by type or by date, or to export exactly what you see for your bookkeeping.</p>
-      <div class="pur-bar" role="toolbar" aria-label="Purchase options">
-        <div class="pfilters" id="seg-type" role="group" aria-label="Show"><button type="button" class="sm" data-v="all" aria-pressed="true">All</button><button type="button" class="alt sm" data-v="web" aria-pressed="false">Online</button><button type="button" class="alt sm" data-v="counter" aria-pressed="false">In-store</button><button type="button" class="alt sm" data-v="refunded" aria-pressed="false">Refunded</button></div>
-        <span class="pur-slash" aria-hidden="true"></span>
-        <div class="pfilters" id="seg-range" role="group" aria-label="Period"><button type="button" class="alt sm" data-v="today" aria-pressed="false">Today</button><button type="button" class="alt sm" data-v="7" aria-pressed="false">7 days</button><button type="button" class="alt sm" data-v="30" aria-pressed="false">30 days</button><button type="button" class="sm" data-v="all" aria-pressed="true">All time</button></div>
-        <span class="pur-slash" aria-hidden="true"></span>
-        <div class="pfilters"><button type="button" class="sm" id="pur-csv">&#11015; Export CSV</button><button type="button" class="alt sm" id="pur-refresh">&#8635; Refresh</button></div>
-      </div>
+      <p class="muted pur-intro">Admins can refund website orders from this page. Refunds for register sales are done on the Square register and appear here after the next sync. Use the search box below to find a customer, an email or an item.</p>
       <p class="msg" id="pur-msg" role="status"></p>
       <div class="wkcard hidden" id="wk-card">
         <div class="wk-main">
@@ -2261,22 +2247,6 @@ function noteAnswers(ans) {
   $("wk-go").onclick = function () { var n = $("wk-name").value; $("wk-dlg").close(); doWk(n); };
 
   $("pq").addEventListener("input", drawPurchases);
-  [["seg-type", function (v) { purType = v; }], ["seg-range", function (v) { purRange = v; }]].forEach(function (g) {
-    Array.prototype.forEach.call($(g[0]).querySelectorAll("button"), function (b) { b.onclick = function () { g[1](b.dataset.v); Array.prototype.forEach.call($(g[0]).querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); x.classList.toggle("alt", x !== b); }); drawPurchases(); }; });
-  });
-  $("pur-refresh").onclick = function () { loadPurchases(); };
-  $("pur-csv").onclick = function () {
-    var q = ($("pq").value || "").trim().toLowerCase(), cell = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var list = purchases.filter(function (p) {
-      if (purType === "web" && p.source === "counter") return false; if (purType === "counter" && p.source !== "counter") return false; if (purType === "refunded" && !(p.refunded_cents > 0)) return false;
-      if (purRange !== "all") { var k = new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ }); if (purRange === "today" ? k !== new Date().toLocaleDateString("en-CA", { timeZone: TZ }) : new Date(p.paid_at).getTime() < Date.now() - Number(purRange) * 86400000) return false; }
-      var hay = ((p.buyer_name || "") + " " + (p.buyer_email || "") + " " + (p.items || []).map(function (i) { return i.name; }).join(" ") + " " + (p.notes || "")).toLowerCase(); return !q || hay.indexOf(q) >= 0; });
-    var out = [["Date", "Time", "Type", "Customer", "Email", "Items", "Total (CAD)", "Refunded (CAD)", "Receipt"].map(cell).join(",")];
-    list.forEach(function (p) { var d = new Date(p.paid_at); out.push([d.toLocaleDateString("en-CA", { timeZone: TZ }), d.toLocaleTimeString("en-CA", { timeZone: TZ, timeStyle: "short" }), p.source === "counter" ? "In-store" : "Online", p.buyer_name || "", p.buyer_email || "", (p.items || []).map(function (i) { return i.qty + "x " + i.name + (i.variation ? " (" + i.variation + ")" : ""); }).join("; "), ((p.total_cents || 0) / 100).toFixed(2), ((p.refunded_cents || 0) / 100).toFixed(2), p.receipt_url || ""].map(cell).join(",")); });
-    var blob = new Blob(["\ufeff" + out.join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "pawsnplay-purchases-" + new Date().toLocaleDateString("en-CA", { timeZone: TZ }) + ".csv"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    $("pur-msg").textContent = list.length ? "Exported " + list.length + " purchase" + (list.length === 1 ? "" : "s") + " to a CSV file." : "Nothing to export with these options.";
-  };
 
   function fitTabs() { var n = document.querySelector("nav.tabs"); if (!n) return; n.classList.remove("tabs-grid"); if (n.scrollWidth > n.clientWidth + 1) n.classList.add("tabs-grid"); }
   window.addEventListener("resize", fitTabs);
