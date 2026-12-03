@@ -151,10 +151,10 @@ body.staff { overflow-x: clip; }
 .tabs .ti svg { width: 100%; height: 100%; display: block; }
 .tabs button:hover .ti, .tabs button[aria-selected="true"] .ti { color: inherit; }
 .tabs button:not([aria-selected="true"]):hover .ti { transform: scale(1.12); }
-.tabs button[aria-selected="true"] { background: transparent !important; color: #fdf1fe !important; box-shadow: none !important; }
+.tabs button[aria-selected="true"] { background: transparent !important; color: color-mix(in srgb, var(--deep) 80%, #fff) !important; box-shadow: none !important; }
 .tabs button { position: relative; }
 .tabs button + button::before { content: ""; position: absolute; left: -.5px; top: 6px; bottom: 6px; width: 1px; background: var(--deep); pointer-events: none; }
-.tabs button:not([aria-selected="true"]):hover { background: transparent !important; color: #fdf1fe !important; transform: translateY(-2px); }
+.tabs button:not([aria-selected="true"]):hover { background: transparent !important; color: color-mix(in srgb, var(--deep) 80%, #fff) !important; transform: translateY(-2px); }
 @media (max-width: 960px) { .tabs { --tile-r: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .tabs button { min-height: 62px; } .tabs button:last-child:nth-child(odd) { grid-column: auto !important; } .tabs { row-gap: 6px !important; } .tabs button:nth-child(3n+1)::before { display: none; } }
 .band { margin: 0 calc(50% - 50vw); padding: 30px calc(50vw - 50%) 34px; }
 .band.white { background: #fff; } .band.pink { background: var(--pink); }
@@ -164,7 +164,7 @@ body.staff { overflow-x: clip; }
 .band.pink .muted { color: var(--deep); }
 body.staff button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item), body.staff .pill { background: var(--pink); color: var(--deep); border: 2px solid var(--purple); }
 body.staff button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item):hover:not(:disabled), body.staff .pill:hover { background: var(--purple); color: var(--pink); transform: scale(1.03); }
-.tabs button:not([aria-selected="true"]):hover { background: transparent !important; color: #fdf1fe !important; border-color: transparent !important; }
+.tabs button:not([aria-selected="true"]):hover { background: transparent !important; color: color-mix(in srgb, var(--deep) 80%, #fff) !important; border-color: transparent !important; }
 body.staff .pfilters button:not(.alt), body.staff #doc-tabs button:not(.alt) { background: var(--purple); color: #fff; }
 body.staff .pfilters button:not(.alt):hover:not(:disabled), body.staff #doc-tabs button:not(.alt):hover:not(:disabled) { background: var(--deep); color: var(--pink); }
 body.staff .band.pink button:not(.danger):not(.no):not(.link):not([aria-selected]):not(.menu-toggle):not(.menu-item) { background: #fff; }
