@@ -10,8 +10,8 @@
    From script:    PNPDogs.make("purple", { size: 120, bg: "white" })  returns the element */
 (function () {
   var DOGS = {
-    orange: { src: "pet-orange.png", alt: "Orange poodle illustration", size: 142, w: 93.75, x: 3.4, y: 29, dx: 15 },
-    purple: { src: "pet-purple.png", alt: "Purple poodle illustration", size: 120, w: 82.5, x: 1.4, y: 32.5, dx: 15 }
+    orange: { src: "pet-orange.png", alt: "Orange poodle illustration", size: 142, w: 107.8, x: 3.4, y: 32.9, dx: 15 },
+    purple: { src: "pet-purple.png", alt: "Purple poodle illustration", size: 120, w: 94.9, x: 1.4, y: 41, dx: 15 }
   };
   var BG = { pink: "#fbd5fc", white: "#ffffff", purple: "#7b68ee" };
   var css = ".pnp-dog{--d:142px;--py:0px;--pr:0deg;position:relative;display:inline-block;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:#fbd5fc;isolation:isolate;transform:translateZ(0)}" +
@@ -30,11 +30,11 @@
       if (!e.on) return;
       var t = target(e);
       if (e.cur == null) e.cur = t;
-      e.cur += (t - e.cur) * 0.18;                                    // glide toward the scroll position
+      e.cur += (t - e.cur) * 0.35;                                    // glide toward the scroll position
       if (Math.abs(t - e.cur) > 0.002) busy = true; else e.cur = t;
       var d = e.el.getBoundingClientRect().height || 1;
-      e.el.style.setProperty("--py", (-e.cur * d * 0.10 * e.k).toFixed(2) + "px");
-      e.el.style.setProperty("--pr", (-e.cur * 3 * e.k).toFixed(2) + "deg");
+      e.el.style.setProperty("--py", (-e.cur * d * 0.16 * e.k).toFixed(2) + "px");
+      e.el.style.setProperty("--pr", (-e.cur * 4 * e.k).toFixed(2) + "deg");
     });
     if (busy) requestAnimationFrame(frame); else running = false;
   }

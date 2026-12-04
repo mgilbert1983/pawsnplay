@@ -9,7 +9,7 @@ A pink circle with a dog masked inside it and a gentle scroll parallax. Reusable
 
 ## Use it
 
-Add the script once to a page: `<script src="pnp-dogs.js?v=4"></script>`
+Add the script once to a page: `<script src="pnp-dogs.js?v=5"></script>`
 
 Then put this wherever the dog should appear:
 
