@@ -15,7 +15,6 @@
   };
   var BG = { pink: "#fbd5fc", white: "#ffffff", purple: "#7b68ee" };
   var css = ".pnp-dog{--d:142px;--py:0px;--pr:0deg;position:relative;display:inline-block;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:#fbd5fc;isolation:isolate;transform:translateZ(0)}" +
-    ".pnp-dog::before{content:'';position:absolute;z-index:0;left:14%;top:14%;width:72%;height:72%;border-radius:50%;background:rgba(255,255,255,.38);transform:translateY(calc(var(--py) * -0.7));will-change:transform}" +
     ".pnp-dog img{position:absolute;z-index:1;left:50%;top:50%;width:var(--w,75%);max-width:none;height:auto;transform:translate(calc(-50% + var(--ox,0%)),calc(-50% + var(--oy,0%) + var(--py))) rotate(var(--pr));will-change:transform;pointer-events:none;user-select:none;-webkit-user-drag:none}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -34,8 +33,8 @@
       e.cur += (t - e.cur) * 0.18;                                    // glide toward the scroll position
       if (Math.abs(t - e.cur) > 0.002) busy = true; else e.cur = t;
       var d = e.el.getBoundingClientRect().height || 1;
-      e.el.style.setProperty("--py", (e.cur * d * 0.2 * e.k).toFixed(2) + "px");
-      e.el.style.setProperty("--pr", (e.cur * 5 * e.k).toFixed(2) + "deg");
+      e.el.style.setProperty("--py", (-e.cur * d * 0.16 * e.k).toFixed(2) + "px");
+      e.el.style.setProperty("--pr", (-e.cur * 4 * e.k).toFixed(2) + "deg");
     });
     if (busy) requestAnimationFrame(frame); else running = false;
   }
