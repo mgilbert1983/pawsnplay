@@ -231,6 +231,22 @@ button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer 
   :is(.rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock):hover .wclock .wm { animation: wclock-turn 1.2s ease-in-out; }
   :is(.rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock):hover .wclock .whr { animation: wclock-hour 1.2s ease-in-out; }
 }
+/* Today hero: full-bleed purple band, no pink */
+#td-band.band.pink { background: linear-gradient(120deg, #6a55e8 0%, #4b36e0 52%, #3f30f2 100%); color: #fff; position: relative; overflow: hidden; }
+#td-band::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 90% -20%, rgba(255,255,255,.22), transparent 45%), radial-gradient(circle at 0% 120%, rgba(255,255,255,.12), transparent 40%); }
+#td-band > * { position: relative; }
+#td-band .tdhero { background: none !important; border-radius: 0; padding: 0; color: #fff; }
+#td-band .tdhero::before { display: none; }
+#td-band .tdhelp { color: rgba(255,255,255,.92); margin: 18px 2px 0; } #td-band .tdhelp b { color: #fff; }
+#td-band .msg { color: #fff !important; }
+#td-band #gn-go { background: #fff !important; color: var(--purple) !important; } #td-band #gn-go:hover { background: rgba(255,255,255,.82) !important; color: var(--deep) !important; }
+.tdh-clock { display: flex !important; flex-direction: column; align-items: flex-end; gap: 4px; }
+.tdh-clock .tdc-row { display: flex !important; align-items: center; gap: 10px; }
+.tdh-clock .tdc-row #td-clock { display: block; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; line-height: 1; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.tdh-clock .wclock { width: 30px; height: 30px; color: #fff !important; stroke-width: 2; }
+.tdh-clock small { display: block; margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
+.tdh-clock .wclock .wm, .tdh-clock .wclock .whr { transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+@media (max-width: 700px) { .tdh-clock .wclock { width: 24px; height: 24px; } .tdh-clock small { letter-spacing: .08em; font-size: .62rem; } }
 /* Today: lower sections, tidied */
 .band:has(> .tdpet) { display: flex; flex-direction: column; justify-content: center; }
 #p-today h2 + p, #p-today h3 + p { margin: 4px 0 18px; }
@@ -1739,6 +1755,10 @@ function noteAnswers(ans) {
     c.textContent = d.toLocaleTimeString("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
     var h = +d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }), g = $("td-h");
     if (g) g.textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    var mm = +d.toLocaleTimeString("en-GB", { timeZone: TZ, minute: "2-digit" }), hand = document.querySelector(".tdh-clock .wclock");
+    if (hand) { var wmE = hand.querySelector(".wm"), wh = hand.querySelector(".whr");
+      if (wmE) wmE.style.transform = "rotate(" + (mm * 6) + "deg)";
+      if (wh) wh.style.transform = "rotate(" + (((h % 12) * 30 + mm * 0.5) - 120.5) + "deg)"; }
   }
   function tdPaint() {
     var t = $("td-tiles"); if (!t) return; t.textContent = "";
