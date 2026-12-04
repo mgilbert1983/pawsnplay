@@ -222,6 +222,15 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #gym-add > div { padding: 4px 20px 20px !important; margin: 0 !important; }
 #gym-add input, #gym-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
+/* Every clock icon turns its hands on hover: same motion everywhere */
+.wclock { flex: none; color: inherit; } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; transform-box: view-box; }
+.rdy-t .wclock { width: 22px; height: 22px; } .wclock.mini { width: 18px; height: 18px; }
+button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer { display: inline-flex; align-items: center; gap: 7px; }
+.tdc-row { display: inline-flex !important; align-items: center; gap: 8px; } .tdc-row .wclock { width: 28px; height: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock):hover .wclock .wm { animation: wclock-turn 1.2s ease-in-out; }
+  :is(.rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock):hover .wclock .whr { animation: wclock-hour 1.2s ease-in-out; }
+}
 /* Today: lower sections, tidied */
 .band:has(> .tdpet) { display: flex; flex-direction: column; justify-content: center; }
 #p-today h2 + p, #p-today h3 + p { margin: 4px 0 18px; }
@@ -610,7 +619,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <div class="tdhero" id="td-hero">
           <div class="tdh-top">
             <div><div class="tdh-k">Right now</div><div class="tdh-big" id="td-big">Checking the play gym&hellip;</div></div>
-            <div class="tdh-clock"><span id="td-clock"></span><small>Vancouver time</small></div>
+            <div class="tdh-clock"><span class="tdc-row"><svg class="wclock" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg><span id="td-clock"></span></span><small>Vancouver time</small></div>
           </div>
           <div class="tdtiles" id="td-tiles"></div>
           <div class="tdstart" id="gym-now">
@@ -1672,7 +1681,7 @@ function noteAnswers(ans) {
   }
 
   function timerBlock(a) {
-    var box = el("div"), go = el("button", "act", "⏱ Start play timer"), panel = el("div", "timer-panel hidden");
+    var box = el("div"), go = el("button", "act clk", ""), _g1 = (go.innerHTML = CLOCK_MINI + "<span>Start play timer</span>"), panel = el("div", "timer-panel hidden");
     go.type = "button"; box.style.marginBottom = "10px";
     var sel = el("select"); sel.setAttribute("aria-label", "Minutes");
     [30, 15, 45, 60, 90, 120].forEach(function (m) { var o = el("option", null, m + " min"); o.value = m; add(sel, o); });
@@ -1702,7 +1711,7 @@ function noteAnswers(ans) {
     if (a.notes) add(tags, badge("Has notes", ""));
     var canTimer = !/groom|walk|party/i.test(a.service || ""), tb = canTimer ? timerBlock(a) : null, side = el("span", "appt-side");
     if (canTimer) {
-      var chip = el("span", "appt-timer hidden"), qs = el("button", "act sm appt-tstart", "⏱ Start timer"); qs.type = "button";
+      var chip = el("span", "appt-timer hidden"), qs = el("button", "act sm appt-tstart clk", ""); qs.innerHTML = CLOCK_MINI + "<span>Start timer</span>"; qs.type = "button";
       chip.dataset.dog = String(a.dog_name || "").trim().toLowerCase(); chip.dataset.owner = String(a.owner_name || "").trim().toLowerCase();
       qs.onclick = function (e) { e.preventDefault(); e.stopPropagation(); c.open = true; tb.openPanel(); };
       add(side, chip, qs);
@@ -2585,6 +2594,7 @@ function noteAnswers(ans) {
     try { if (D && D.profiles) renderCustomers(); } catch (e) { /* customers tab not ready */ }
   }
   var purType = "all", purRange = "all";
+  var CLOCK_MINI = '<svg class="wclock mini" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
   var CLOCK_SVG = '<svg class="wclock" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
   function purDaily() {
     var node = $("pur-daily"); if (!node) return;
@@ -2925,7 +2935,7 @@ function noteAnswers(ans) {
         st.type = no.type = "button";
         st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
         no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
-        var tm = el("div", "rdy-t"); tm.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 12V6"/><path d="M12 12l3.4 2"/></svg>'; add(tm, el("span", null, fmtTime(g.created_at)));
+        var tm = el("div", "rdy-t"); tm.innerHTML = CLOCK_SVG; add(tm, el("span", null, fmtTime(g.created_at)));
         var mid = el("div", "rdy-m"), top = el("div", "rdy-who"); add(top, el("b", null, gymWho(g)), typeBadge(saleType(g))); add(mid, top);
         if (g.owner_email && g.owner_name) add(mid, el("div", "muted", g.owner_email));
         var hasItems = g.items && g.items.length;
@@ -2970,7 +2980,7 @@ function noteAnswers(ans) {
       var g = running.filter(function (r) { var rd = String(r.dog_name || "").trim().toLowerCase(), ro = String(r.owner_name || "").trim().toLowerCase(); return (dog && rd === dog) || (owner && ro === owner); })[0];
       if (!g) { chip.classList.add("hidden"); if (btn) btn.classList.remove("hidden"); return; }
       var left = Date.parse(g.ends_at) - Date.now();
-      chip.textContent = "⏱ " + fmtDurS(left) + (left < 0 ? " over" : " left"); chip.classList.toggle("over", left < 0); chip.classList.toggle("soon", left >= 0 && left < 15 * 60000);
+      if (!chip.querySelector(".wclock")) chip.innerHTML = CLOCK_MINI + "<span></span>"; chip.lastChild.textContent = fmtDurS(left) + (left < 0 ? " over" : " left"); chip.classList.toggle("over", left < 0); chip.classList.toggle("soon", left >= 0 && left < 15 * 60000);
       chip.classList.remove("hidden"); if (btn) btn.classList.add("hidden");
     });
   }
