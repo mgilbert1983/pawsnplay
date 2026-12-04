@@ -9,7 +9,7 @@ A pink circle with a dog masked inside it and a gentle scroll parallax. Reusable
 
 ## Use it
 
-Add the script once to a page: `<script src="pnp-dogs.js?v=1"></script>`
+Add the script once to a page: `<script src="pnp-dogs.js?v=2"></script>`
 
 Then put this wherever the dog should appear:
 
@@ -21,3 +21,5 @@ Options (all optional): `data-size` (circle width in px), `data-bg` (`pink`, `wh
 Parallax is switched off automatically for people who have "reduce motion" turned on.
 
 Files: `pnp-dogs.js`, `pet-orange.png`, `pet-purple.png`. Used today on the Staff Area Today page (orange in the greeting bar, purple in "See another week").
+
+Framing: each dog is auto-fitted so it sits fully inside the circle at rest (centred on its visual centre). Parallax: the dog glides up and down and tilts slightly with scroll, while a soft lighter disc behind it moves the other way, and everything eases toward the scroll position so it stays smooth.
