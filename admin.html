@@ -196,6 +196,18 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .gcard .gbar::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--purple); transition: width 1s linear; }
 .gcard.warn .gbar::after { background: #e0a526; } .gcard.over .gbar::after { background: var(--bad); }
 #gym-running .gcard { border-radius: 24px !important; }
+/* Free time waiting: card rows */
+.rdylist { display: flex; flex-direction: column; gap: 10px; }
+.rdy { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; background: #fff; border-radius: 22px; padding: 14px 18px; }
+.rdy-t { display: inline-flex; align-items: center; gap: 8px; justify-self: start; background: #fdf1fe; color: var(--deep); font-weight: 700; font-size: .85rem; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.rdy-m { min-width: 0; } .rdy-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--deep); font-size: 1.02rem; }
+.rdy-i { margin-top: 3px; font-size: .88rem; color: var(--purple); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rdy-a { display: flex; align-items: center; gap: 10px; }
+.rdy-a input { margin: 0; width: 160px; background: #fdf1fe !important; border: 0 !important; border-radius: 999px; padding: 11px 16px; }
+.rdy-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 11px 20px; white-space: nowrap; cursor: pointer; } .rdy-go:hover { background: var(--deep) !important; }
+.rdy-x { margin: 0; min-height: 0; border: 0 !important; background: transparent !important; color: var(--purple) !important; font-weight: 700; font-size: .82rem; padding: 8px 6px; text-decoration: underline; cursor: pointer; } .rdy-x:hover { color: var(--bad) !important; }
+.rdy-more { display: block; margin: 14px auto 0; border: 0 !important; background: var(--purple) !important; color: #fff !important; border-radius: 999px; font-weight: 800; padding: 11px 24px; min-height: 0; cursor: pointer; } .rdy-more:hover { background: var(--deep) !important; }
+@media (max-width: 860px) { .rdy { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; } .rdy-a { flex-wrap: wrap; } .rdy-a input { flex: 1 1 100%; width: auto; } .rdy-go { flex: 1 1 auto; } }
 /* Today: lower sections, tidied */
 .band:has(> .tdpet) { display: flex; flex-direction: column; justify-content: center; }
 #p-today h2 + p, #p-today h3 + p { margin: 4px 0 18px; }
@@ -2816,7 +2828,7 @@ function noteAnswers(ans) {
   };
 
   /* ---------- Play gym timers (free 30 minutes per purchase) ---------- */
-  var gymRows = [], gymReqs = [], gymTick = null, gymOn = true;
+  var gymRows = [], gymReqs = [], gymTick = null, gymOn = true, gymShowAll = false;
   function gymWho(g) { return g.owner_name || g.owner_email || "Guest"; }
   var gymTidied = 0;
   async function gymSelect(cols) {
@@ -2893,27 +2905,28 @@ function noteAnswers(ans) {
     });
     if (!ready.length) add(rdy, el("p", "muted", q ? "Nobody matches that." : "No free time waiting."));
     if (ready.length) {
-      var rt = el("table", "rtable sepcols"), rh = el("thead"), rhr = el("tr");
-      ["When", "Customer", "Sale", "Dog", ""].forEach(function (x) { add(rhr, el("th", null, x)); }); add(rh, rhr); add(rt, rh);
-      var rb = el("tbody");
-      ready.slice(0, 40).forEach(function (g) {
-        var tr = el("tr"), dog = el("input"), st = el("button", "act sm", "Start " + g.base_minutes + " min"), no = el("button", "alt sm", "Remove");
+      var lst = el("div", "rdylist"), shown = (gymShowAll || q) ? ready.slice(0, 40) : ready.slice(0, 5);
+      shown.forEach(function (g) {
+        var row = el("div", "rdy"), dog = el("input"), st = el("button", "rdy-go", "Start " + g.base_minutes + " min"), no = el("button", "rdy-x", "Remove");
         dog.placeholder = "Dog's name"; dog.maxLength = 60; dog.setAttribute("aria-label", "Dog name (optional)");
         st.type = no.type = "button";
         st.onclick = function () { gymDo(st, "staff_start_play_session", { p_id: g.id, p_dog: dog.value }); };
         no.onclick = function () { gymDo(no, "staff_end_play_session", { p_id: g.id }); };
-        var tw = el("td"); tw.setAttribute("data-l", "When"); var wh = el("span", "when"); wh.innerHTML = '<svg class="wclock" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>'; add(wh, el("span", null, fmtTime(g.created_at))); add(tw, wh);
-        var tc = el("td"); tc.setAttribute("data-l", "Customer"); add(tc, el("div", "gwho", gymWho(g)));
-        if (g.owner_email && g.owner_name) add(tc, el("div", "muted", g.owner_email));
-        var ts = el("td"); ts.setAttribute("data-l", "Sale"); add(ts, typeBadge(saleType(g)));
+        var tm = el("div", "rdy-t"); tm.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 12V6"/><path d="M12 12l3.4 2"/></svg>'; add(tm, el("span", null, fmtTime(g.created_at)));
+        var mid = el("div", "rdy-m"), top = el("div", "rdy-who"); add(top, el("b", null, gymWho(g)), typeBadge(saleType(g))); add(mid, top);
+        if (g.owner_email && g.owner_name) add(mid, el("div", "muted", g.owner_email));
         var hasItems = g.items && g.items.length;
-        if (hasItems) g.items.forEach(function (i) { add(ts, el("div", "sitem", i.qty + "x " + i.name + (i.variation ? " (" + i.variation + ")" : ""))); });
-        else { var note = (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim(); if (note && !g.owner_email) add(ts, el("div", "sitem", note)); }
-        var td = el("td"); td.setAttribute("data-l", "Dog"); add(td, dog);
-        var ta = el("td", "ract"); add(ta, st, no);
-        add(tr, tw, tc, ts, td, ta); add(rb, tr);
+        if (hasItems) add(mid, el("div", "rdy-i", g.items.map(function (i) { return i.qty + "x " + i.name + (i.variation ? " (" + i.variation + ")" : ""); }).join(", ")));
+        else { var note = (g.note || "").replace(/\s*Counter sale:\s*/i, "").trim(); if (note && !g.owner_email) add(mid, el("div", "rdy-i", note)); }
+        var act = el("div", "rdy-a"); add(act, dog, st, no);
+        add(row, tm, mid, act); add(lst, row);
       });
-      add(rt, rb); var sc = el("div", "scroll"); add(sc, rt); add(rdy, sc);
+      add(rdy, lst);
+      if (ready.length > 5 && !q) {
+        var more = el("button", "rdy-more", gymShowAll ? "Show fewer" : "Show all " + ready.length + " waiting");
+        more.type = "button"; more.onclick = function () { gymShowAll = !gymShowAll; renderGym(); };
+        add(rdy, more);
+      }
     }
     paintGym(); tdPaint();
     gymTick = setInterval(paintGym, 1000);
