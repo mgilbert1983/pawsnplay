@@ -196,16 +196,36 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .gcard .gbar::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--purple); transition: width 1s linear; }
 .gcard.warn .gbar::after { background: #e0a526; } .gcard.over .gbar::after { background: var(--bad); }
 #gym-running .gcard { border-radius: 24px !important; }
-.band:has(> .tdpet) { position: relative; }
-.tdpet { position: absolute; bottom: calc(100% - 2px); pointer-events: none; height: auto; z-index: 2; }
-.tdpet.r { right: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); width: 140px; } .tdpet.l { left: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); width: 130px; }
-.tdpet.l { bottom: -2px; } .band:has(> .tdpet.l) { padding-bottom: 140px; }
+/* Today: lower sections, tidied */
+.band:has(> .tdpet) { display: flex; flex-direction: column; justify-content: center; }
+#p-today h2 + p, #p-today h3 + p { margin: 4px 0 18px; }
+#p-today .gym-grid { margin-top: 18px; }
+#p-today .band h2, #p-today .band h3 { margin-top: 0; }
+#soon-list h3 { display: inline-block; margin: 22px 0 10px; padding: 6px 16px; border-radius: 999px; background: #fbd5fc; color: var(--deep); font-size: .9rem; font-weight: 800; letter-spacing: .04em; }
+#soon-list h3::before { display: none; } #soon-list h3:first-child { margin-top: 6px; }
+#gym-ready .scroll { background: #fff; border-radius: 24px; padding: 6px 18px 10px; }
+#gym-ready .rtable thead th { background: transparent !important; color: var(--purple) !important; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; border-bottom: 2px solid #f3d9f5; }
+#gym-ready .rtable tbody tr { border-bottom: 1px solid #f6e4f8 !important; } #gym-ready .rtable tbody tr:last-child { border-bottom: 0 !important; }
+#gym-ready .rtable td { padding-top: 12px; padding-bottom: 12px; } #gym-ready .rtable { border-bottom: 0 !important; } #gym-ready .rtable input { background: #fdf1fe !important; border: 0 !important; border-radius: 999px; padding: 10px 16px; } #gym-ready .scroll { border-bottom: 0 !important; } #appt-msg:empty { display: none; } #gym-ready .rtable td { border-bottom: 0 !important; } #gym-ready .rtable thead th { border-bottom-color: #f3d9f5 !important; } #gym-ready .rtable tbody tr { border-bottom-color: #f6e4f8 !important; } #gym-ready .rtable tbody tr:last-child { border-bottom: 0 !important; }
+@media (max-width: 700px) { details.appt > summary .slashed { padding-left: 0; } details.appt > summary .slashed::before { display: none; } details.appt > summary { gap: 12px; padding: 14px 16px; } #gym-ready .rtable td { padding: 3px 0 !important; } #gym-ready .rtable tr { padding: 14px 0 !important; } #gym-ready .scroll { padding: 4px 16px !important; } }
+#gym-add { margin-top: 16px; background: #fff !important; border-radius: 24px; padding: 14px 22px; }
+#gym-q { margin: 0 0 14px !important; border: 0 !important; background: #fff !important; border-radius: 999px; padding: 12px 20px; }
+#today-list { margin-top: 6px; } #today-list .appt, #soon-list .appt { margin-bottom: 10px; }
+#wl-card { background: #fff !important; border-radius: 28px; padding: 22px 26px; }
+#treq-list .card { background: #fff !important; border-radius: 22px; }
+#p-today .note { border-radius: 16px; margin: 0 0 14px; }
+.band:has(> .tdpet) { position: relative; min-height: 190px; display: flow-root; }
+.tdpet { position: absolute; top: 50%; transform: translateY(-50%); height: auto; pointer-events: none; }
+.tdpet.r { right: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); width: 150px; }
+#wl-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 26px; align-items: center; }
+#wl-card .wlpet { width: 120px; height: auto; }
+#wl-card .wlbody { min-width: 0; }
 @media (max-width: 700px) {
   .tdhero { padding: 20px 16px 18px; border-radius: 24px; } .tdh-top { gap: 10px; } .tdtiles { gap: 6px; margin: 16px 0 12px; }
   .tdtile { padding: 11px 2px !important; border-radius: 16px !important; } .tdtile .k { font-size: .56rem; letter-spacing: .04em; }
   .tds-row input { flex: 1 1 100%; } .tds-row select { flex: 1 1 40%; } .tds-row #gn-go { flex: 1 1 50%; }
   #gym-now.tdstart { padding: 14px; } #p-today h2, #p-today h3 { font-size: 1.25rem; }
-  .tdpet.r { width: 84px; right: 22px; } .tdpet.l { width: 80px; left: 22px; } .band:has(> .tdpet.l) { padding-bottom: 96px; }
+  .tdpet.r { width: 92px; right: 22px; } .band:has(> .tdpet) { min-height: 130px; } #wl-card { grid-template-columns: 1fr; } #wl-card .wlpet { width: 84px; }
   .hero { min-height: 0 !important; padding: 20px 20px 24px !important; } .hero .kicker, .hero .sub { display: none !important; } .hero h1 { font-size: 1.7rem !important; }
   body .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; row-gap: 2px !important; padding: 8px 0 !important; } body .tabs button { min-height: 58px !important; padding: 6px 2px !important; font-size: .66rem !important; } body .tabs .ti { width: 24px; height: 24px; } body .tabs button::before { display: none !important; } .tds-h span { display: none; }
 }
@@ -559,9 +579,9 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     <section id="p-today" class="panel on">
       <h2 id="td-h">Good day</h2>
       <p class="muted" id="td-date"></p>
+      <img class="tdpet r" src="pet-orange.png" alt="" width="150" height="142">
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
       <div class="band pink" id="td-band">
-        <img class="tdpet r" src="pet-orange.png" alt="" width="150" height="142">
         <div class="tdhero" id="td-hero">
           <div class="tdh-top">
             <div><div class="tdh-k">Right now</div><div class="tdh-big" id="td-big">Checking the play gym&hellip;</div></div>
@@ -606,9 +626,10 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <div id="treq-list"></div>
       <h3>Coming up (next 7 days)</h3>
       <div id="soon-list"></div>
-      <img class="tdpet l" src="pet-purple.png" alt="" width="150" height="150">
       <h3>See another week</h3>
       <div class="card" id="wl-card">
+        <img class="wlpet" src="pet-purple.png" alt="" width="120" height="120">
+        <div class="wlbody">
         <p class="muted">Pick any date to see every booking for that week (Monday to Sunday). Bookings show up to about two months ahead.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
           <div><label for="wl-date">A date in the week you want</label><input type="date" id="wl-date"></div>
@@ -619,6 +640,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <p class="msg" id="wl-msg" role="status"></p>
         <h3 id="wl-range" class="hidden"></h3>
         <div id="wl-list"></div>
+        </div>
       </div>
     </section>
 
