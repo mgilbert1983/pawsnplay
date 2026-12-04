@@ -10,12 +10,12 @@
    From script:    PNPDogs.make("purple", { size: 120, bg: "white" })  returns the element */
 (function () {
   var DOGS = {
-    orange: { src: "pet-orange.png", alt: "Orange poodle illustration", size: 142, w: 75, x: 3.4, y: -2.5 },
-    purple: { src: "pet-purple.png", alt: "Purple poodle illustration", size: 120, w: 66, x: 1.4, y: -1.4 }
+    orange: { src: "pet-orange.png", alt: "Orange poodle illustration", size: 142, w: 93.75, x: 3.4, y: 29, dx: 15 },
+    purple: { src: "pet-purple.png", alt: "Purple poodle illustration", size: 120, w: 82.5, x: 1.4, y: 32.5, dx: 15 }
   };
   var BG = { pink: "#fbd5fc", white: "#ffffff", purple: "#7b68ee" };
   var css = ".pnp-dog{--d:142px;--py:0px;--pr:0deg;position:relative;display:inline-block;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:#fbd5fc;isolation:isolate;transform:translateZ(0)}" +
-    ".pnp-dog img{position:absolute;z-index:1;left:50%;top:50%;width:var(--w,75%);max-width:none;height:auto;transform:translate(calc(-50% + var(--ox,0%)),calc(-50% + var(--oy,0%) + var(--py))) rotate(var(--pr));will-change:transform;pointer-events:none;user-select:none;-webkit-user-drag:none}";
+    ".pnp-dog img{position:absolute;z-index:1;left:50%;top:50%;width:var(--w,75%);max-width:none;height:auto;transform:translate(calc(-50% + var(--ox,0%) + var(--dx,0px)),calc(-50% + var(--oy,0%) + var(--py))) rotate(var(--pr));will-change:transform;pointer-events:none;user-select:none;-webkit-user-drag:none}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   var live = [], running = false, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,8 +33,8 @@
       e.cur += (t - e.cur) * 0.18;                                    // glide toward the scroll position
       if (Math.abs(t - e.cur) > 0.002) busy = true; else e.cur = t;
       var d = e.el.getBoundingClientRect().height || 1;
-      e.el.style.setProperty("--py", (-e.cur * d * 0.16 * e.k).toFixed(2) + "px");
-      e.el.style.setProperty("--pr", (-e.cur * 4 * e.k).toFixed(2) + "deg");
+      e.el.style.setProperty("--py", (-e.cur * d * 0.10 * e.k).toFixed(2) + "px");
+      e.el.style.setProperty("--pr", (-e.cur * 3 * e.k).toFixed(2) + "deg");
     });
     if (busy) requestAnimationFrame(frame); else running = false;
   }
@@ -53,7 +53,7 @@
     var bg = o.bg || el.getAttribute("data-bg") || "pink";
     var k = o.parallax != null ? +o.parallax : (el.getAttribute("data-parallax") != null ? +el.getAttribute("data-parallax") : 1);
     el.classList.add("pnp-dog"); el.style.setProperty("--d", size + "px"); el.style.background = BG[bg] || bg;
-    el.style.setProperty("--w", (d.w || 105) + "%"); el.style.setProperty("--ox", (d.x || 0) + "%"); el.style.setProperty("--oy", (d.y || 0) + "%");
+    el.style.setProperty("--w", (d.w || 105) + "%"); el.style.setProperty("--ox", (d.x || 0) + "%"); el.style.setProperty("--dx", ((d.dx || 0) * size / d.size).toFixed(1) + "px"); el.style.setProperty("--oy", (d.y || 0) + "%");
     el.setAttribute("role", "img"); el.setAttribute("aria-label", d.alt);
     var im = new Image(); im.src = d.src; im.alt = ""; im.decoding = "async"; el.appendChild(im);
     if (!reduce && k > 0) { live.push({ el: el, k: k, on: !io }); if (io) io.observe(el); ask(); }
