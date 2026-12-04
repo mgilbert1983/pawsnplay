@@ -1,0 +1,56 @@
+/* Paws n' Play named dog badges (reusable asset).
+   A pink circle, the dog masked inside it, and a scroll parallax.
+
+   Use anywhere:   <span class="pnp-dog" data-pnp-dog="orange"></span>
+   Names:          orange (Orange Poodle), purple (Purple Poodle)
+   Options (all optional, as data- attributes):
+     data-size="142"       circle width and height in pixels (default per dog)
+     data-bg="pink"        circle colour: pink (default) | white | purple
+     data-parallax="1"     how strong the scroll movement is (0 turns it off, 1 is normal)
+   From script:    PNPDogs.make("purple", { size: 120, bg: "white" })  returns the element */
+(function () {
+  var DOGS = {
+    orange: { src: "pet-orange.png", alt: "Orange poodle illustration", size: 142, w: 104, x: 0, y: 4 },
+    purple: { src: "pet-purple.png", alt: "Purple poodle illustration", size: 120, w: 108, x: 0, y: 2 }
+  };
+  var BG = { pink: "#fbd5fc", white: "#ffffff", purple: "#7b68ee" };
+  var css = ".pnp-dog{--d:142px;--py:0px;position:relative;display:inline-block;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:#fbd5fc;isolation:isolate;transform:translateZ(0)}" +
+    ".pnp-dog img{position:absolute;left:50%;top:50%;width:var(--w,105%);max-width:none;height:auto;transform:translate(calc(-50% + var(--ox,0%)),calc(-50% + var(--oy,0%) + var(--py)));will-change:transform;pointer-events:none;user-select:none}";
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  var live = [], ticking = false, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function paint() {
+    ticking = false;
+    var vh = window.innerHeight || 800;
+    live.forEach(function (e) {
+      if (!e.on) return;
+      var r = e.el.getBoundingClientRect(), d = r.height || 1;
+      var p = ((r.top + d / 2) - vh / 2) / (vh / 2 + d / 2);          // -1 (top of screen) .. 1 (bottom)
+      p = Math.max(-1, Math.min(1, p));
+      e.el.style.setProperty("--py", (p * d * 0.16 * e.k).toFixed(1) + "px");
+    });
+  }
+  function ask() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }
+  var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    es.forEach(function (x) { live.forEach(function (e) { if (e.el === x.target) e.on = x.isIntersecting; }); }); ask();
+  }) : null;
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+
+  function build(el, name, o) {
+    var d = DOGS[name]; if (!d) return el;
+    o = o || {};
+    if (el.querySelector("img")) return el;
+    var size = +o.size || +el.getAttribute("data-size") || d.size;
+    var bg = o.bg || el.getAttribute("data-bg") || "pink";
+    var k = o.parallax != null ? +o.parallax : (el.getAttribute("data-parallax") != null ? +el.getAttribute("data-parallax") : 1);
+    el.classList.add("pnp-dog"); el.style.setProperty("--d", size + "px"); el.style.background = BG[bg] || bg;
+    el.style.setProperty("--w", (d.w || 105) + "%"); el.style.setProperty("--ox", (d.x || 0) + "%"); el.style.setProperty("--oy", (d.y || 0) + "%");
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", d.alt);
+    var im = new Image(); im.src = d.src; im.alt = ""; im.decoding = "async"; el.appendChild(im);
+    if (!reduce && k > 0) { live.push({ el: el, k: k, on: !io }); if (io) io.observe(el); ask(); }
+    return el;
+  }
+  function scan(root) { (root || document).querySelectorAll("[data-pnp-dog]").forEach(function (el) { build(el, el.getAttribute("data-pnp-dog")); }); }
+  window.PNPDogs = { names: Object.keys(DOGS), scan: scan, make: function (name, o) { return build(document.createElement("span"), name, o); } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { scan(); }); else scan();
+})();

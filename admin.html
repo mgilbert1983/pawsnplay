@@ -249,17 +249,17 @@ button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer 
 #treq-list .card { background: #fff !important; border-radius: 22px; }
 #p-today .note { border-radius: 16px; margin: 0 0 14px; }
 .band:has(> .tdpet) { position: relative; min-height: 190px; display: flow-root; }
-.tdpet { position: absolute; top: 50%; transform: translateY(-50%); height: auto; pointer-events: none; }
-.tdpet.r { right: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); width: 150px; }
+.tdpet, .pnp-dog.tdpet { position: absolute; top: 50%; margin-top: calc(var(--d, 142px) / -2); pointer-events: none; }
+.tdpet.r { right: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); }
 #wl-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 26px; align-items: center; }
-#wl-card .wlpet { width: 120px; height: auto; }
+#wl-card .wlpet { justify-self: center; }
 #wl-card .wlbody { min-width: 0; }
 @media (max-width: 700px) {
   .tdhero { padding: 20px 16px 18px; border-radius: 24px; } .tdh-top { gap: 10px; } .tdtiles { gap: 6px; margin: 16px 0 12px; }
   .tdtile { padding: 11px 2px !important; border-radius: 16px !important; } .tdtile .k { font-size: .56rem; letter-spacing: .04em; }
   .tds-row input { flex: 1 1 100%; } .tds-row select { flex: 1 1 40%; } .tds-row #gn-go { flex: 1 1 50%; }
   #gym-now.tdstart { padding: 14px; } #p-today h2, #p-today h3 { font-size: 1.25rem; }
-  .tdpet.r { width: 92px; right: 22px; } .band:has(> .tdpet) { min-height: 130px; } #wl-card { grid-template-columns: 1fr; } #wl-card .wlpet { width: 84px; }
+  .tdpet.r { --d: 92px !important; right: 22px; } .band:has(> .tdpet) { min-height: 130px; } #wl-card { grid-template-columns: 1fr; } #wl-card .wlpet { --d: 84px !important; justify-self: start; }
   .hero { min-height: 0 !important; padding: 20px 20px 24px !important; } .hero .kicker, .hero .sub { display: none !important; } .hero h1 { font-size: 1.7rem !important; }
   body .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; row-gap: 2px !important; padding: 8px 0 !important; } body .tabs button { min-height: 58px !important; padding: 6px 2px !important; font-size: .66rem !important; } body .tabs .ti { width: 24px; height: 24px; } body .tabs button::before { display: none !important; } .tds-h span { display: none; }
 }
@@ -613,7 +613,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     <section id="p-today" class="panel on">
       <h2 id="td-h">Good day</h2>
       <p class="muted" id="td-date"></p>
-      <img class="tdpet r" src="pet-orange.png" alt="" width="150" height="142">
+      <span class="tdpet r" data-pnp-dog="orange"></span>
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
       <div class="band pink" id="td-band">
         <div class="tdhero" id="td-hero">
@@ -662,7 +662,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <div id="soon-list"></div>
       <h3>See another week</h3>
       <div class="card" id="wl-card">
-        <img class="wlpet" src="pet-purple.png" alt="" width="120" height="120">
+        <span class="wlpet" data-pnp-dog="purple"></span>
         <div class="wlbody">
         <p class="muted">Pick any date to see every booking for that week (Monday to Sunday). Bookings show up to about two months ahead.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
@@ -3405,5 +3405,6 @@ function noteAnswers(ans) {
   paint();
 })();
 </script>
+<script src="pnp-dogs.js?v=1"></script>
 </body>
 </html>
