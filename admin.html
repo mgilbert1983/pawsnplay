@@ -166,24 +166,49 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
 .paynudge { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--pink); color: var(--deep); font-weight: 700; border-radius: 16px; padding: 12px 18px; margin: 0 0 14px; }
 .band.pink .paynudge { background: #fff; }
+/* ===== Today: command deck ===== */
+.tdhero { position: relative; background: linear-gradient(135deg, #6a55e8 0%, #4b36e0 55%, #3f30f2 100%); color: #fff; border-radius: 30px; padding: 28px 30px 26px; }
+.tdhero::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at 88% -10%, rgba(255,255,255,.22), transparent 46%), radial-gradient(circle at 0% 110%, rgba(251,213,252,.25), transparent 40%); }
+.tdhero > * { position: relative; }
+.tdh-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.tdh-k { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.tdh-big { font-size: clamp(1.45rem, 3.4vw, 2.2rem); font-weight: 800; line-height: 1.15; margin-top: 6px; }
+.tdh-clock { text-align: right; flex: 0 0 auto; } .tdh-clock span { display: block; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; } .tdh-clock small { font-size: .72rem; opacity: .75; letter-spacing: .06em; }
+.tdtiles { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 22px 0 16px; }
+.tdtile { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 14px 6px !important; border-radius: 20px !important; background: rgba(255,255,255,.14) !important; color: #fff !important; backdrop-filter: blur(6px); text-align: center; transition: transform .15s, background .2s; }
+.tdtile:hover { background: rgba(255,255,255,.26) !important; color: #fff !important; transform: translateY(-2px); }
+.tdtile .v { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tdtile .k { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.tdtile.hot { background: #fff !important; color: var(--purple) !important; } .tdtile.hot:hover { background: #fff !important; color: var(--deep) !important; }
+.tdtile.alert { background: #ffe9a8 !important; color: #8a4b00 !important; position: relative; } .tdtile.alert:hover { background: #ffdf80 !important; color: #6b3a00 !important; }
+.tdtile.alert::after { content: ""; position: absolute; top: 9px; right: 11px; width: 9px; height: 9px; border-radius: 50%; background: #e0522a; animation: tdping 1.6s ease-out infinite; }
+@keyframes tdping { 0% { box-shadow: 0 0 0 0 rgba(224,82,42,.6) } 100% { box-shadow: 0 0 0 10px rgba(224,82,42,0) } }
+#gym-now.tdstart { background: rgba(255,255,255,.12) !important; border-radius: 22px; padding: 16px 18px; box-shadow: none !important; }
+.tds-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; } .tds-h strong { font-size: 1.05rem; } .tds-h span { font-size: .85rem; opacity: .8; }
+.tds-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.tds-row input, .tds-row select { flex: 1 1 150px; min-width: 0; margin: 0; background: #fff !important; color: var(--deep); border: 0 !important; border-radius: 999px; padding: 12px 18px; } .tds-row select { flex: 0 0 auto; width: auto; min-width: 7.5rem; }
+#gym-now #gn-go { flex: 0 0 auto; margin: 0; background: #fbd5fc !important; color: var(--deep) !important; border: 0 !important; border-radius: 999px; font-weight: 800; padding: 12px 26px; min-height: 0; } #gym-now #gn-go:hover { background: #fff !important; color: var(--purple) !important; }
+.tdhelp { margin: 16px 4px 0; color: var(--deep); line-height: 1.55; font-size: .95rem; }
+#p-today h2, #p-today h3 { display: flex; align-items: center; gap: 12px; font-size: 1.45rem; }
+#p-today h2:not(#td-h)::before, #p-today h3::before { content: ""; flex: 0 0 auto; width: 7px; height: 1.15em; border-radius: 9px; background: var(--purple); }
+#p-today #td-h { font-size: clamp(1.9rem, 4.5vw, 2.6rem); font-weight: 800; margin-bottom: 0; } #td-date { margin: 2px 0 0; font-size: 1.05rem; }
+.gcard .gbar { height: 8px; border-radius: 99px; background: #fff; overflow: hidden; margin-bottom: 10px; }
+.gcard .gbar::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--purple); transition: width 1s linear; }
+.gcard.warn .gbar::after { background: #e0a526; } .gcard.over .gbar::after { background: var(--bad); }
+#gym-running .gcard { border-radius: 24px !important; }
 .band:has(> .tdpet) { position: relative; }
-.tdpet { position: absolute; pointer-events: none; height: auto; }
-.tdpet.r { right: 28px; top: 50%; transform: translateY(-50%); width: 150px; }
-.tdpet.l { left: 28px; bottom: 14px; width: 170px; } .band:has(> .tdpet.l) { padding-bottom: 170px; }
-@media (prefers-reduced-motion: no-preference) { .tdpet.r { animation: tdbob 4s ease-in-out infinite; } }
-@keyframes tdbob { 0%,100% { transform: translateY(-50%) rotate(-2deg) } 50% { transform: translateY(-56%) rotate(2deg) } }
-@media (max-width: 700px) { .tdpet { display: none; } .band:has(> .tdpet.l) { padding-bottom: 28px; } }
-.tdtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 14px; }
-.tdtile { display: block; text-align: left; width: 100%; border: 0 !important; border-radius: 16px; background: #fff !important; color: var(--deep) !important; padding: 14px 18px; cursor: pointer; font: inherit; min-height: 0; margin: 0; }
-.tdtile:hover { background: var(--purple) !important; color: #fff !important; }
-.tdtile.hot { background: var(--purple) !important; color: #fff !important; } .tdtile.hot:hover { background: var(--deep) !important; }
-.tdtile.alert { background: #fff !important; color: var(--bad) !important; } .tdtile.alert:hover { background: var(--bad) !important; color: #fff !important; }
-.tdtile .k { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
-.tdtile .v { display: block; font-size: 2rem; font-weight: 800; line-height: 1.15; margin: 2px 0; }
-.tdtile .s { display: block; font-size: .85rem; opacity: .9; }
-.tdhelp { margin: 0 0 14px; color: var(--deep); line-height: 1.6; }
-#gym-now select { width: auto; flex: 0 0 auto; } #gym-now #gn-go { background: var(--purple) !important; color: #fff !important; border: 0 !important; border-radius: 999px; font-weight: 700; padding: 11px 22px; } #gym-now #gn-go:hover { background: var(--deep) !important; }
-#gym-now { background: #fff !important; border: 0 !important; box-shadow: none !important; }
+.tdpet { position: absolute; bottom: calc(100% - 2px); pointer-events: none; height: auto; z-index: 2; }
+.tdpet.r { right: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); width: 140px; } .tdpet.l { left: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); width: 130px; }
+.tdpet.l { bottom: -2px; } .band:has(> .tdpet.l) { padding-bottom: 140px; }
+@media (max-width: 700px) {
+  .tdhero { padding: 20px 16px 18px; border-radius: 24px; } .tdh-top { gap: 10px; } .tdtiles { gap: 6px; margin: 16px 0 12px; }
+  .tdtile { padding: 11px 2px !important; border-radius: 16px !important; } .tdtile .k { font-size: .56rem; letter-spacing: .04em; }
+  .tds-row input { flex: 1 1 100%; } .tds-row select { flex: 1 1 40%; } .tds-row #gn-go { flex: 1 1 50%; }
+  #gym-now.tdstart { padding: 14px; } #p-today h2, #p-today h3 { font-size: 1.25rem; }
+  .tdpet.r { width: 84px; right: 22px; } .tdpet.l { width: 80px; left: 22px; } .band:has(> .tdpet.l) { padding-bottom: 96px; }
+  .hero { min-height: 0 !important; padding: 20px 20px 24px !important; } .hero .kicker, .hero .sub { display: none !important; } .hero h1 { font-size: 1.7rem !important; }
+  body .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; row-gap: 2px !important; padding: 8px 0 !important; } body .tabs button { min-height: 58px !important; padding: 6px 2px !important; font-size: .66rem !important; } body .tabs .ti { width: 24px; height: 24px; } body .tabs button::before { display: none !important; } .tds-h span { display: none; }
+}
 .pstat { background: #fff; border-radius: 16px; padding: 14px 18px; }
 .pstat.hot { background: var(--purple); } .pstat.hot .pk, .pstat.hot .pv, .pstat.hot .ps { color: #fff; opacity: 1; }
 .pband-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; }
@@ -532,24 +557,28 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     </nav>
 
     <section id="p-today" class="panel on">
-      <h2 id="td-h">Today</h2>
+      <h2 id="td-h">Good day</h2>
       <p class="muted" id="td-date"></p>
-      <img class="tdpet r" src="pet-orange.png" alt="" width="150" height="150">
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
       <div class="band pink" id="td-band">
-        <div class="pband-lbl">Right now</div>
-        <div class="tdtiles" id="td-tiles"></div>
-        <p class="tdhelp"><b>How the day works:</b> every sale earns 30 free play minutes, good today only. When a dog goes in, tap <b>Start</b>. At 15 minutes left the customer can ask for more time and it appears here.</p>
-      <div class="card" id="gym-now">
-        <strong>Start a timer now</strong>
-        <div class="muted" style="margin:2px 0 8px">For anyone in the play gym who doesn't have free time waiting: a cafe guest, a booking, a walk-in. Type their name and tap Start.</div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
-          <input id="gn-n" placeholder="Name (e.g. Steve)" maxlength="80" aria-label="Person's name" style="flex:1 1 160px;min-width:0">
-          <input id="gn-d" placeholder="Dog's name (e.g. Pearl)" maxlength="60" aria-label="Dog's name" style="flex:1 1 160px;min-width:0">
-          <select id="gn-m" aria-label="Minutes"><option value="30">30 min</option><option value="15">15 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option></select>
-          <button type="button" id="gn-go" class="act">Start timer</button>
+        <img class="tdpet r" src="pet-orange.png" alt="" width="150" height="142">
+        <div class="tdhero" id="td-hero">
+          <div class="tdh-top">
+            <div><div class="tdh-k">Right now</div><div class="tdh-big" id="td-big">Checking the play gym&hellip;</div></div>
+            <div class="tdh-clock"><span id="td-clock"></span><small>Vancouver time</small></div>
+          </div>
+          <div class="tdtiles" id="td-tiles"></div>
+          <div class="tdstart" id="gym-now">
+            <div class="tds-h"><strong>Start a timer</strong><span>for a cafe guest, a booking or a walk-in</span></div>
+            <div class="tds-row">
+              <input id="gn-n" placeholder="Name" maxlength="80" aria-label="Person's name">
+              <input id="gn-d" placeholder="Dog's name" maxlength="60" aria-label="Dog's name">
+              <select id="gn-m" aria-label="Minutes"><option value="30">30 min</option><option value="15">15 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option></select>
+              <button type="button" id="gn-go">Start timer</button>
+            </div>
+          </div>
         </div>
-      </div>
+        <p class="tdhelp">Every sale earns <b>30 free play minutes</b>, good today only. At 15 minutes left the customer can ask for more time, and it shows up here.</p>
         <p class="msg" id="gym-msg" role="status"></p>
       </div>
       <h2 id="gym-h">Dogs in the play gym</h2>
@@ -577,6 +606,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <div id="treq-list"></div>
       <h3>Coming up (next 7 days)</h3>
       <div id="soon-list"></div>
+      <img class="tdpet l" src="pet-purple.png" alt="" width="150" height="150">
       <h3>See another week</h3>
       <div class="card" id="wl-card">
         <p class="muted">Pick any date to see every booking for that week (Monday to Sunday). Bookings show up to about two months ahead.</p>
@@ -590,7 +620,6 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <h3 id="wl-range" class="hidden"></h3>
         <div id="wl-list"></div>
       </div>
-    <img class="tdpet l" src="pet-purple.png" alt="" width="170" height="170">
     </section>
 
     <section id="p-customers" class="panel">
@@ -1649,20 +1678,26 @@ function noteAnswers(ans) {
   setInterval(function () { try { var n = Date.now(), k = D.appts.filter(function (a) { return !hiddenAppts[a.id] && new Date(a.start_time).getTime() < D.bounds.end.getTime() && new Date(a.end_time).getTime() <= n; }).map(function (a) { return a.id; }).join(","); if (k !== pastKey) renderToday(); } catch (e) { /* not loaded yet */ } }, 60000);
   /* ---- Today: the "right now" tiles ---- */
   var tdStat = { playing: 0, attn: 0, waiting: 0, left: 0, reqs: 0 };
+  function tdClock() {
+    var c = $("td-clock"); if (!c) return; var d = new Date();
+    c.textContent = d.toLocaleTimeString("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+    var h = +d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }), g = $("td-h");
+    if (g) g.textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  }
   function tdPaint() {
     var t = $("td-tiles"); if (!t) return; t.textContent = "";
-    var n = function (v, one, many) { return v + " " + (v === 1 ? one : many); };
-    [["Dogs playing", tdStat.playing, "in the play gym now", "hot", "gym-h"],
-     ["Need attention", tdStat.attn, tdStat.attn ? "time running out or a request" : "all timers are fine", tdStat.attn ? "alert" : "", "gym-h"],
-     ["Free time waiting", tdStat.waiting, "sales not started yet", "", "rdy-h"],
-     ["Bookings left", tdStat.left, "still to come today", "", "bk-h"],
-     ["Time requests", tdStat.reqs, tdStat.reqs ? "waiting for a yes or no" : "nothing waiting", tdStat.reqs ? "alert" : "", "rq-h"]].forEach(function (x) {
-      var b = el("button", "tdtile" + (x[3] ? " " + x[3] : "")); b.type = "button";
-      add(b, el("span", "k", x[0]), el("span", "v", String(x[1])), el("span", "s", x[2]));
-      b.onclick = function () { var h = $(x[4]); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    [["Playing", tdStat.playing, "hot", "gym-h"], ["Alerts", tdStat.attn, tdStat.attn ? "alert" : "", "gym-h"], ["Waiting", tdStat.waiting, "", "rdy-h"],
+     ["Bookings", tdStat.left, "", "bk-h"], ["Requests", tdStat.reqs, tdStat.reqs ? "alert" : "", "rq-h"]].forEach(function (x) {
+      var b = el("button", "tdtile" + (x[2] ? " " + x[2] : "")); b.type = "button";
+      add(b, el("span", "v", String(x[1])), el("span", "k", x[0]));
+      b.onclick = function () { var h = $(x[3]); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); };
       add(t, b); });
-    var d = $("td-date"); if (d) d.textContent = new Date().toLocaleDateString("en-CA", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }) + ". Here is everything happening in the shop today.";
+    var big = $("td-big");
+    if (big) big.textContent = tdStat.playing ? tdStat.playing + (tdStat.playing === 1 ? " dog is" : " dogs are") + " playing now" + (tdStat.attn ? ", " + tdStat.attn + (tdStat.attn === 1 ? " needs you" : " need you") : "") : "Quiet in the play gym" + (tdStat.waiting ? ", " + tdStat.waiting + " waiting to start" : "");
+    var d = $("td-date"); if (d) d.textContent = new Date().toLocaleDateString("en-CA", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" });
+    tdClock();
   }
+  setInterval(tdClock, 15000);
   function renderToday() {
     var visible = D.appts.filter(function (a) { return !hiddenAppts[a.id]; });
     var ov = overlapIds(visible), todayEnd = D.bounds.end.getTime();
@@ -2817,7 +2852,7 @@ function noteAnswers(ans) {
     running.forEach(function (g) {
       var c = el("div", "gcard"); c.id = "gcard-" + g.id;
       var clock = el("div", "clock"); clock.id = "gc-" + g.id; var sub = el("div", "muted"); sub.id = "gs-" + g.id;
-      add(c, el("div", "gwho", gymWho(g) + (g.dog_name ? " \u2022 " + g.dog_name : "")), clock, sub);
+      var gb = el("div", "gbar"); add(c, gb, el("div", "gwho", gymWho(g) + (g.dog_name ? " \u2022 " + g.dog_name : "")), clock, sub);
       var rq = gymReqs.filter(function (x) { return x.session_id === g.id; })[0];
       if (rq) {
         var box = el("div", "greq"), ap = el("button", "act sm", "Approve"), no = el("button", "alt sm", "Decline");
@@ -2867,6 +2902,7 @@ function noteAnswers(ans) {
       var c = $("gcard-" + g.id), clock = $("gc-" + g.id), sub = $("gs-" + g.id); if (!c || !clock) return;
       var ms = Date.parse(g.ends_at) - now;
       clock.textContent = fmtDurS(ms);
+      var st0 = Date.parse(g.started_at || g.created_at), tot = Date.parse(g.ends_at) - st0; c.style.setProperty("--p", tot > 0 ? Math.max(0, Math.min(1, 1 - ms / tot)).toFixed(3) : 1);
       c.className = "gcard" + (ms <= 0 ? " over" : ms <= 15 * 60000 ? " warn" : ""); clock.className = "clock" + (ms <= 0 ? " over" : ms <= 15 * 60000 ? " warn" : "");
       sub.textContent = ms <= 0 ? "over time. Was due at " + fmtTime(g.ends_at) : "left \u2022 ends " + fmtTime(g.ends_at) + (g.extra_minutes ? " (+" + g.extra_minutes + " added)" : "");
       if (ms <= 15 * 60000 || gymReqs.some(function (x) { return x.session_id === g.id; })) attn++;
