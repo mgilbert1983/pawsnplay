@@ -1439,19 +1439,23 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .refer-steps b { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--pink); color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: .72rem; }
 
 .refer-tix { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 0; }
-.refer-ticket { position: relative; display: flex; align-items: center; gap: 12px; flex: 0 1 205px; min-width: 0; background: var(--pink); color: var(--purple-deep); border-radius: 14px; padding: 12px 16px 12px 12px; animation: refer-float 4.5s ease-in-out infinite; transition: transform .25s ease; }
+.refer-ticket { --r: 9px; position: relative; display: flex; align-items: stretch; flex: 0 1 215px; min-width: 0; color: var(--purple-deep); padding: 0; animation: refer-float 4.5s ease-in-out infinite; transition: transform .25s ease;
+  background:
+    radial-gradient(circle at 0 0, transparent var(--r), var(--pink) calc(var(--r) + .5px)) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--r), var(--pink) calc(var(--r) + .5px)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--r), var(--pink) calc(var(--r) + .5px)) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--r), var(--pink) calc(var(--r) + .5px)) 100% 100% / 51% 51% no-repeat; }
 .refer-ticket.t1 { transform: rotate(-3deg); }
 .refer-ticket.t2 { transform: rotate(2.5deg); animation-delay: -2.2s; }
-.refer-ticket::before, .refer-ticket::after { content: ""; position: absolute; left: 56px; width: 14px; height: 14px; border-radius: 50%; background: var(--purple); transform: translateX(-50%); }
-.refer-ticket::before { top: -7px; }
-.refer-ticket::after { bottom: -7px; }
-.rt-ico { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 6px; border-radius: 50%; background: var(--purple); color: #fff; display: grid; place-items: center; font-size: 1.1rem; position: relative; }
-.rt-ico::after { content: ""; position: absolute; right: -11px; top: -6px; bottom: -6px; border-right: 2px dashed rgba(91,71,207,.35); }
-.rt-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.rt-body small { font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
-.rt-body strong { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.05; margin: 2px 0; white-space: nowrap; }
-.rt-body span { font-size: .72rem; font-weight: 600; opacity: .85; }
-.refer-plus { flex: 0 0 auto; z-index: 2; width: 30px; height: 30px; margin: 0 -9px; border-radius: 50%; background: #fff; color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.2rem; line-height: 1; }
+.rt-stub { flex: 0 0 24px; display: grid; place-items: center; writing-mode: vertical-rl; font-size: .56rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; margin: 9px 0; }
+.rt-stub:first-child { transform: rotate(180deg); border-left: 0; border-right: 1.5px solid rgba(91,71,207,.45); padding-left: 0; }
+.rt-stub:last-child { border-left: 1.5px solid rgba(91,71,207,.45); }
+.rt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 9px 6px; line-height: 1.1; }
+.refer .rt-body, .refer .rt-body * { text-align: center; }
+.rt-body small { display: block; width: 100%; padding-bottom: 3px; border-bottom: 1.5px solid rgba(91,71,207,.45); font-size: .6rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.rt-body strong { font-family: var(--font-display); font-size: 1.3rem; line-height: 1; margin: 5px 0 4px; white-space: nowrap; text-transform: uppercase; }
+.rt-body span { display: block; width: 100%; padding-top: 3px; border-top: 1.5px solid rgba(91,71,207,.45); font-size: .66rem; font-weight: 700; letter-spacing: .04em; }
+.refer-plus { flex: 0 0 auto; z-index: 2; width: 28px; height: 28px; margin: 0 6px; border-radius: 50%; background: #fff; color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.2rem; line-height: 1; }
 @keyframes refer-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @media (hover: hover) {
   .refer-ticket:hover { transform: rotate(0deg) scale(1.04); animation-play-state: paused; }
@@ -1477,14 +1481,13 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   .refer-steps li { font-size: .7rem; padding: 3px 9px 3px 3px; gap: 5px; }
   .refer-steps b { width: 17px; height: 17px; font-size: .62rem; }
   .refer h2 { margin-bottom: 10px; }
-  .refer-ticket { flex: 1 1 0; padding: 10px 10px 10px 8px; gap: 8px; }
-  .refer-ticket::before, .refer-ticket::after { left: 42px; width: 12px; height: 12px; }
-  .refer-ticket::before { top: -6px; } .refer-ticket::after { bottom: -6px; }
-  .rt-ico { width: 34px; height: 34px; margin-right: 4px; font-size: .9rem; }
-  .rt-ico::after { right: -9px; }
-  .rt-body strong { font-size: 1rem; white-space: normal; }
-  .rt-body span { font-size: .66rem; }
-  .rt-body small { font-size: .56rem; }
+  .refer-ticket { --r: 7px; flex: 1 1 0; }
+  .rt-stub { flex-basis: 17px; font-size: .46rem; margin: 7px 0; }
+  .rt-body { padding: 7px 3px; }
+  .rt-body small { font-size: .5rem; letter-spacing: .16em; }
+  .rt-body strong { font-size: .95rem; margin: 4px 0 3px; white-space: normal; }
+  .rt-body span { font-size: .56rem; }
+}
 }
 
 /* =========================================================
@@ -1631,13 +1634,15 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     </div>
     <div class="refer-tix">
       <div class="refer-ticket t1">
-        <span class="rt-ico"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
-        <span class="rt-body"><small>For you</small><strong>Free coffee</strong><span>on your first visit</span></span>
+        <span class="rt-stub" aria-hidden="true">No. 0001</span>
+        <span class="rt-body"><small>Admit one</small><strong>Free coffee</strong><span>For being referred</span></span>
+        <span class="rt-stub" aria-hidden="true">No. 0001</span>
       </div>
       <span class="refer-plus" aria-hidden="true">+</span>
       <div class="refer-ticket t2">
-        <span class="rt-ico"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
-        <span class="rt-body"><small>For them</small><strong>Free coffee</strong><span>on their next visit</span></span>
+        <span class="rt-stub" aria-hidden="true">No. 0002</span>
+        <span class="rt-body"><small>Admit one</small><strong>Free coffee</strong><span>For referring</span></span>
+        <span class="rt-stub" aria-hidden="true">No. 0002</span>
       </div>
     </div>
     <span class="refer-dog" data-pnp-dog="green" data-size="96" data-bg="pink"></span>
