@@ -221,6 +221,25 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #gym-add .addch { width: 9px; height: 9px; border-right: 2.5px solid var(--purple); border-bottom: 2.5px solid var(--purple); transform: rotate(45deg); transition: transform .2s; margin-right: 6px; } #gym-add[open] .addch { transform: rotate(-135deg); }
 #gym-add > div { padding: 4px 20px 20px !important; margin: 0 !important; }
 #gym-add input, #gym-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
+
+#bk-add { margin-top: 12px; background: #fff !important; border-radius: 22px !important; padding: 0 !important; }
+#bk-add > summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 14px 20px; cursor: pointer; }
+#bk-add > summary::-webkit-details-marker { display: none; }
+#bk-add .addic { flex: 0 0 auto; position: relative; width: 38px; height: 38px; border-radius: 50%; background: var(--purple); transition: transform .25s, background .2s; }
+#bk-add .addic::before, #bk-add .addic::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2.5px; margin: -1.25px 0 0 -8px; border-radius: 2px; background: #fff; } #bk-add .addic::after { transform: rotate(90deg); }
+#bk-add > summary:hover .addic { background: var(--deep); } #bk-add[open] .addic { transform: rotate(45deg); }
+#bk-add .addtx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; } #bk-add .addtx b { color: var(--deep); font-size: 1rem; } #bk-add .addtx small { color: var(--purple); font-size: .82rem; font-weight: 500; }
+#bk-add .addch { width: 9px; height: 9px; border-right: 2.5px solid var(--purple); border-bottom: 2.5px solid var(--purple); transform: rotate(45deg); transition: transform .2s; margin-right: 6px; } #bk-add[open] .addch { transform: rotate(-135deg); }
+#bk-add > div { padding: 4px 20px 20px !important; margin: 0 !important; }
+#bk-add input, #bk-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
+#bk-add .hidden { display: none !important; }
+#bk-add textarea { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 22px; padding: 12px 18px; width: 100%; font: inherit; min-height: 64px; resize: vertical; }
+#bk-add .bkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 6px; }
+#bk-add .bkgrid label { display: block; font-size: .8rem; font-weight: 700; color: var(--deep); margin: 0 0 4px 6px; }
+#bk-add .bkgrid .wide { grid-column: 1 / -1; }
+#bk-add .bkrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+#bk-add .bkrow label.chk { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 600; color: var(--deep); }
+#bk-add .bkwarn { background: var(--pink); color: var(--deep); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
 .wclock .wm, .wclock .whr { transition: transform 1.2s cubic-bezier(.45,.05,.2,1); } .wclock.ck-now .wm, .wclock.ck-now .whr { transition: none !important; }
@@ -660,6 +679,28 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         </div>
       </details>
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+      <details class="card" id="bk-add"><summary><span class="addic" aria-hidden="true"></span><span class="addtx"><b>Add a booking</b><small>For a phone call or walk-in. It goes on the Google Calendar.</small></span><span class="addch" aria-hidden="true"></span></summary>
+        <div>
+          <div class="bkgrid">
+            <div><label for="bk-svc">Service</label><select id="bk-svc"><option>Dog Cafe</option><option>Dog Play Center</option><option>Dog Walking - Group Walk</option><option>Dog Walking - Private Walk</option><option>Dog Grooming</option><option>Teeth Cleaning</option><option>Birthday Party</option><option>Other</option></select></div>
+            <div id="bk-other-w" class="hidden"><label for="bk-other">What is it for?</label><input id="bk-other" maxlength="40" placeholder="e.g. Photo session"></div>
+            <div><label for="bk-name">Customer name</label><input id="bk-name" maxlength="80" autocomplete="off"></div>
+            <div><label for="bk-dog">Dog's name</label><input id="bk-dog" maxlength="60" autocomplete="off"></div>
+            <div><label for="bk-email">Email (optional)</label><input id="bk-email" type="email" maxlength="120" autocomplete="off"></div>
+            <div><label for="bk-phone">Phone (optional)</label><input id="bk-phone" type="tel" maxlength="30" autocomplete="off"></div>
+            <div><label for="bk-date">Date</label><input id="bk-date" type="date"></div>
+            <div><label for="bk-time">Start time</label><input id="bk-time" type="time" step="900" value="10:00"></div>
+            <div><label for="bk-min">Length</label><select id="bk-min"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></div>
+            <div class="wide"><label for="bk-notes">Notes (optional)</label><textarea id="bk-notes" maxlength="500" placeholder="Anything the team should know"></textarea></div>
+          </div>
+          <div class="bkrow">
+            <label class="chk" id="bk-notify-w"><input type="checkbox" id="bk-notify" checked> Email the customer a confirmation</label>
+            <button type="button" id="bk-go" class="act">Add to calendar</button>
+          </div>
+          <div id="bk-warn" class="bkwarn hidden" role="alert"></div>
+          <p class="msg" id="bk-msg" role="status"></p>
+        </div>
+      </details>
       <h2 id="bk-h">Today's bookings</h2>
       <p class="muted" id="today-sub"></p>
       <p class="msg" id="appt-msg" role="status"></p>
@@ -3025,6 +3066,48 @@ function noteAnswers(ans) {
     });
   }
   setInterval(tickApptTimers, 1000);
+  /* ---- Add a booking by hand: creates the Google Calendar event through the booking web app ---- */
+  (function () {
+    var svc = $("bk-svc"), goBtn = $("bk-go"), msg = $("bk-msg"), warn = $("bk-warn"), allow = false;
+    function reset() { allow = false; warn.classList.add("hidden"); goBtn.textContent = "Add to calendar"; }
+    svc.onchange = function () { $("bk-other-w").classList.toggle("hidden", svc.value !== "Other"); };
+    ["bk-name", "bk-dog", "bk-email", "bk-date", "bk-time", "bk-min", "bk-svc"].forEach(function (id) { $(id).addEventListener("input", reset); });
+    $("bk-email").addEventListener("input", function () { $("bk-notify-w").style.display = $("bk-email").value.trim() ? "" : "none"; });
+    $("bk-notify-w").style.display = "none";
+    $("bk-date").value = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    goBtn.onclick = async function () {
+      msg.style.color = "var(--bad)"; msg.textContent = "";
+      var name = $("bk-name").value.trim(), date = $("bk-date").value, time = $("bk-time").value;
+      if (!name) { msg.textContent = "Please add the customer's name."; return; }
+      if (!date || !time) { msg.textContent = "Please pick a date and a start time."; return; }
+      if (svc.value === "Other" && !$("bk-other").value.trim()) { msg.textContent = "Please say what the booking is for."; return; }
+      if (!BOOKING_API) { msg.textContent = "Adding from here is not switched on: the page has no booking address. Hard-refresh (Ctrl+Shift+R) and try again."; return; }
+      goBtn.disabled = true; msg.style.color = ""; msg.textContent = "Adding to the calendar\u2026";
+      try {
+        var sess = (await sb.auth.getSession()).data.session;
+        if (!sess) throw new Error("You were signed out. Please sign in again.");
+        var email = $("bk-email").value.trim();
+        var res = await fetch(BOOKING_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
+          action: "manual_book", token: sess.access_token, service: svc.value, otherService: $("bk-other").value, name: name, dog: $("bk-dog").value,
+          email: email, phone: $("bk-phone").value, notes: $("bk-notes").value, date: date, time: time, minutes: Number($("bk-min").value),
+          notify: !!(email && $("bk-notify").checked), allowOverlap: allow }) });
+        var txt = await res.text(), j;
+        try { j = JSON.parse(txt); } catch (e) { throw new Error("The booking system gave an unexpected reply. It probably needs the latest version deployed (see ADD-BOOKING-SETUP.md)."); }
+        if (j.conflict) {
+          allow = true; warn.textContent = j.error + " Press the button again to book it anyway."; warn.classList.remove("hidden"); goBtn.textContent = "Book it anyway"; msg.textContent = "";
+          return;
+        }
+        if (!j.ok) throw new Error(j.error || "The booking system refused the request.");
+        reset(); msg.style.color = "";
+        msg.textContent = "Added to Google Calendar" + (j.emailed ? " and the customer was emailed" : "") + (j.recorded ? "." : ". It will show in the lists below within 5 minutes.");
+        ["bk-name", "bk-dog", "bk-email", "bk-phone", "bk-notes", "bk-other"].forEach(function (id) { $(id).value = ""; });
+        $("bk-notify-w").style.display = "none";
+        await load();
+      } catch (e) {
+        msg.style.color = "var(--bad)"; msg.textContent = "Could not add it: " + (e && e.message ? e.message : "please try again, or add it in Google Calendar.");
+      } finally { goBtn.disabled = false; }
+    };
+  })();
   $("gym-q").addEventListener("input", renderGym);
   $("gym-go").onclick = async function () {
     var btn = this, name = $("gym-n").value.trim(), email = $("gym-e").value.trim();
