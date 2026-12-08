@@ -223,14 +223,11 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #gym-add input, #gym-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
+.wclock .wm, .wclock .whr { transition: transform 1.2s cubic-bezier(.45,.05,.2,1); }
 .wclock { flex: none; color: inherit; } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; transform-box: view-box; }
 .rdy-t .wclock { width: 22px; height: 22px; } .wclock.mini { width: 18px; height: 18px; }
 button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer { display: inline-flex; align-items: center; gap: 7px; }
 .tdc-row { display: inline-flex !important; align-items: center; gap: 8px; } .tdc-row .wclock { width: 28px; height: 28px; }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock):hover .wclock .wm { animation: wclock-turn 1.2s ease-in-out; }
-  :is(.rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock):hover .wclock .whr { animation: wclock-hour 1.2s ease-in-out; }
-}
 /* Today hero: full-bleed purple band, no pink */
 #td-band.band.pink { background: linear-gradient(120deg, #6a55e8 0%, #4b36e0 52%, #3f30f2 100%); color: #fff; position: relative; overflow: hidden; }
 #td-band::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 90% -20%, rgba(255,255,255,.22), transparent 45%), radial-gradient(circle at 0% 120%, rgba(255,255,255,.12), transparent 40%); }
@@ -245,7 +242,6 @@ button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer 
 .tdh-clock .tdc-row #td-clock { display: block; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; line-height: 1; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .tdh-clock .wclock { width: 30px; height: 30px; color: #fff !important; stroke-width: 2; }
 .tdh-clock small { display: block; margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
-.tdh-clock .wclock .wm, .tdh-clock .wclock .whr { transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
 @media (max-width: 700px) { .tdh-clock .wclock { width: 24px; height: 24px; } .tdh-clock small { letter-spacing: .08em; font-size: .62rem; } }
 /* Today: lower sections, tidied */
 .band:has(> .tdpet) { display: flex; flex-direction: column; justify-content: center; }
@@ -305,10 +301,8 @@ button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer 
 .prefund { display: inline-block; margin: 4px 0; padding: 2px 10px; border-radius: 999px; background: #fde4e4; color: #a12626; font-size: .78rem; font-weight: 700; }
 a.rcpt { display: inline-block; padding: 7px 18px; border-radius: 999px; background: var(--deep); color: #fff !important; text-decoration: none !important; font-weight: 700; font-size: .85rem; border: 2px solid var(--deep); transition: background .15s, color .15s; }
 a.rcpt:hover { background: #fff; color: var(--deep) !important; }
-.ptable tr:hover .wclock .wm { animation: wclock-turn 1.2s ease-in-out; } .ptable tr:hover .wclock .whr { animation: wclock-hour 1.2s ease-in-out; }
 .when span { line-height: 1.5; position: relative; top: 2px; } .when { display: inline-flex; align-items: center; gap: 8px; color: var(--deep); } .wclock { flex: none; color: var(--deep); } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; }
 @keyframes wclock-turn { to { transform: rotate(1080deg); } } @keyframes wclock-hour { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: no-preference) { .rtable tr:hover .wclock .wm, .wclock:hover .wm { animation: wclock-turn 1.2s ease-in-out; } .rtable tr:hover .wclock .whr, .wclock:hover .whr { animation: wclock-hour 1.2s ease-in-out; } }
 .stype { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-top: 3px; }
 .st-online { background: #e3f8ea; color: #1d6b3a; }
 .st-store { background: var(--purple); color: #fff; }
@@ -1749,6 +1743,29 @@ function noteAnswers(ans) {
   var pastKey = "";
   setInterval(function () { try { var n = Date.now(), k = D.appts.filter(function (a) { return !hiddenAppts[a.id] && new Date(a.start_time).getTime() < D.bounds.end.getTime() && new Date(a.end_time).getTime() <= n; }).map(function (a) { return a.id; }).join(","); if (k !== pastKey) renderToday(); } catch (e) { /* not loaded yet */ } }, 60000);
   /* ---- Today: the "right now" tiles ---- */
+  /* ---- Clock icons: hands turn on hover/tap, settle where they land, and carry on from there next time ---- */
+  var CK_TRIG = ".rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock, .wclock";
+  var CK_REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function ckSet(svg) { var st = svg.__ck; if (!st) return null; var a = svg.querySelector(".wm"), b = svg.querySelector(".whr");
+    if (a) a.style.transform = "rotate(" + st.m + "deg)"; if (b) b.style.transform = "rotate(" + st.h + "deg)"; return st; }
+  var CK_MEM = {};                                                                // remembers resting hands when a list redraws
+  function ckKey(svg) { var t = svg.closest(".rdy, .rtable tr, .ptable tr, .appt, .gcard, .tdh-clock, .when"); return (t ? t.textContent.replace(/\s+/g, " ").slice(0, 70) : "") + "|" + (svg.parentNode && svg.parentNode.className || ""); }
+  function ckState(svg) { if (!svg.__ck) { var k = ckKey(svg), m = CK_MEM[k]; svg.__ck = { m: m ? m.m : 0, h: m ? m.h : 0, last: null, busy: 0, key: k }; if (m) ckSet(svg); } return svg.__ck; }
+  function ckSpin(trig) {
+    if (CK_REDUCE) return;
+    (trig.matches(".wclock") ? [trig] : [].slice.call(trig.querySelectorAll(".wclock"))).forEach(function (svg) {
+      var st = ckState(svg); if (st.busy && Date.now() < st.busy) return;
+      st.busy = Date.now() + 1250; st.m += 840; st.h += 70; ckSet(svg); CK_MEM[st.key] = { m: st.m, h: st.h };          // two and a third turns; the hour hand follows at one twelfth
+    });
+  }
+  function ckLive(svg, h, mm) {                                                   // the header clock keeps real time but never snaps back
+    var st = ckState(svg);
+    if (st.last == null) { st.m = mm * 6; st.h = (h % 12) * 30 + mm * 0.5 - 120.5; }
+    else { var dm = (mm - st.last + 60) % 60; st.m += dm * 6; st.h += dm * 0.5; }
+    st.last = mm; ckSet(svg);
+  }
+  document.addEventListener("mouseover", function (e) { var t = e.target.closest ? e.target.closest(CK_TRIG) : null; if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) ckSpin(t); });
+  document.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; var t = e.target.closest ? e.target.closest(CK_TRIG) : null; if (t) ckSpin(t); });
   var tdStat = { playing: 0, attn: 0, waiting: 0, left: 0, reqs: 0 };
   function tdClock() {
     var c = $("td-clock"); if (!c) return; var d = new Date();
@@ -1756,9 +1773,7 @@ function noteAnswers(ans) {
     var h = +d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }), g = $("td-h");
     if (g) g.textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
     var mm = +d.toLocaleTimeString("en-GB", { timeZone: TZ, minute: "2-digit" }), hand = document.querySelector(".tdh-clock .wclock");
-    if (hand) { var wmE = hand.querySelector(".wm"), wh = hand.querySelector(".whr");
-      if (wmE) wmE.style.transform = "rotate(" + (mm * 6) + "deg)";
-      if (wh) wh.style.transform = "rotate(" + (((h % 12) * 30 + mm * 0.5) - 120.5) + "deg)"; }
+    if (hand) ckLive(hand, h, mm);
   }
   function tdPaint() {
     var t = $("td-tiles"); if (!t) return; t.textContent = "";
