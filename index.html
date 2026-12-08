@@ -1430,10 +1430,11 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .refer p, .refer h2, .refer ol { max-width: none; width: auto; }
 .refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .refer-head { flex: 0 0 392px; min-width: 0; }
-.refer .refer-eyebrow { margin: 0 0 6px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
-.refer .refer-eyebrow i { margin-right: 6px; }
-.refer h2 { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.08; margin: 0 0 12px; color: #fff; }
-.refer h2 em { display: block; font-style: normal; color: var(--pink); }
+.refer .refer-eyebrow { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; background: var(--pink); font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--purple-deep); }
+.refer .refer-eyebrow i { margin-right: 6px; color: #e0457b; }
+.refer h2 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.05; margin: 0 0 16px; color: #fff; }
+.refer h2 em { position: relative; display: inline-block; margin-top: 4px; font-style: normal; color: var(--pink); transform: rotate(-2deg); transform-origin: left center; }
+.refer h2 em::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: -7px; height: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3 Q4 -1 8 3 T16 3' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; background-size: 16px 6px; }
 .refer-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 6px; }
 .refer-steps li { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.15); border-radius: 999px; padding: 3px 12px 3px 3px; font-weight: 600; font-size: .8rem; line-height: 1.2; white-space: nowrap; }
 .refer-steps b { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--pink); color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: .72rem; }
@@ -1455,7 +1456,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .rt-body small { display: block; width: 100%; padding-bottom: 3px; border-bottom: 1.5px solid rgba(91,71,207,.45); font-size: .6rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
 .rt-body strong { font-family: var(--font-display); font-size: 1.3rem; line-height: 1; margin: 5px 0 4px; white-space: nowrap; text-transform: uppercase; }
 .rt-body span { display: block; width: 100%; padding-top: 3px; border-top: 1.5px solid rgba(91,71,207,.45); font-size: .66rem; font-weight: 700; letter-spacing: .04em; }
-.refer-plus { flex: 0 0 auto; z-index: 2; width: 28px; height: 28px; margin: 0 6px; border-radius: 50%; background: #fff; color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.2rem; line-height: 1; }
+.refer-plus { flex: 0 0 auto; z-index: 2; margin: 0 10px; color: #fff; font-family: var(--font-display); font-size: 2.2rem; line-height: 1; font-weight: 900; }
 @keyframes refer-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @media (hover: hover) {
   .refer-ticket:hover { transform: rotate(0deg) scale(1.04); animation-play-state: paused; }
@@ -1474,13 +1475,12 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 @media (max-width: 760px) {
   .refer { padding: 18px 16px 12px; }
   .refer-in { gap: 14px; align-items: flex-start; }
-  .refer h2 { font-size: 1.4rem; }
+  .refer h2 { font-size: 1.6rem; margin-bottom: 14px; }
   .refer-dog { --d: 68px !important; }
   .refer-tix { margin-top: 2px; }
   .refer-steps { gap: 4px; flex-wrap: nowrap; }
   .refer-steps li { font-size: .7rem; padding: 3px 9px 3px 3px; gap: 5px; }
   .refer-steps b { width: 17px; height: 17px; font-size: .62rem; }
-  .refer h2 { margin-bottom: 10px; }
   .refer-ticket { --r: 7px; flex: 1 1 0; }
   .rt-stub { flex-basis: 17px; font-size: .46rem; margin: 7px 0; }
   .rt-body { padding: 7px 3px; }
@@ -1625,7 +1625,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   <div class="refer-in">
     <div class="refer-head">
       <p class="refer-eyebrow"><i class="fa-solid fa-heart" aria-hidden="true"></i> Refer a friend</p>
-      <h2 id="refer-h">Tell us who sent you. <em>Coffee's on us.</em></h2>
+      <h2 id="refer-h">Name-drop a friend. <em>Coffee's on us!</em></h2>
       <ol class="refer-steps">
         <li><b>1</b> Come in</li>
         <li><b>2</b> Say the member's name</li>

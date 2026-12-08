@@ -12,7 +12,7 @@
   var DOGS = {
     orange: { src: "pet-orange.png", alt: "Orange poodle illustration", size: 142, w: 107.8, x: 3.4, y: 32.9, dx: 15 },
     purple: { src: "pet-purple.png", alt: "Purple poodle illustration", size: 120, w: 94.9, x: 1.4, y: 41, dx: 15 },
-    green: { src: "pet-green.png", alt: "Green pup illustration", size: 120, w: 104, x: 11, y: 15, dx: 0 }
+    green: { src: "pet-green.png", alt: "Green pup illustration", size: 120, w: 104, x: 11, y: 31, dx: 0 }
   };
   var BG = { pink: "#fbd5fc", white: "#ffffff", purple: "#7b68ee" };
   var css = ".pnp-dog{--d:142px;--py:0px;--pr:0deg;position:relative;display:inline-block;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:#fbd5fc;isolation:isolate;transform:translateZ(0)}" +
