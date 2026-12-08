@@ -561,6 +561,8 @@ body { padding-bottom: 50px; }
 @media (min-width: 1000px) {
   .three-column-section { max-width: 1000px; margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
   .three-column-section .column { flex: 0 0 304px; min-width: 0; }
+  /* Reserve two heading lines so the paragraphs start on the same line in all three cards */
+  .three-column-section .column h2 { line-height: 1.2; min-height: 2.4em; display: flex; align-items: flex-end; }
 }
 .three-column-section > .centered-content { flex: 0 0 100%; max-width: 1000px; margin: 0 auto; text-align: left; }
 .three-column-section > .centered-content p { max-width: none; margin: 0; text-align: justify; hyphens: none; -webkit-hyphens: none; }
