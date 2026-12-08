@@ -6,6 +6,7 @@ A pink circle with a dog masked inside it and a gentle scroll parallax. Reusable
 |------|------------|
 | `orange` | Orange Poodle |
 | `purple` | Purple Poodle |
+| `green` | Green Pup (St. Bernard) |
 
 ## Use it
 
@@ -20,6 +21,6 @@ Options (all optional): `data-size` (circle width in px), `data-bg` (`pink`, `wh
 
 Parallax is switched off automatically for people who have "reduce motion" turned on.
 
-Files: `pnp-dogs.js`, `pet-orange.png`, `pet-purple.png`. Used today on the Staff Area Today page (orange in the greeting bar, purple in "See another week").
+Files: `pnp-dogs.js`, `pet-orange.png`, `pet-purple.png`, `pet-green.png`. Used today on the homepage referral band (green) and the Staff Area Today page (orange in the greeting bar, purple in "See another week").
 
 Framing: each dog is auto-fitted so it sits fully inside the circle at rest (centred on its visual centre). Parallax: the dog glides up and down and tilts slightly with scroll, against the scroll direction (it trails the page), and everything eases toward the scroll position so it stays smooth.

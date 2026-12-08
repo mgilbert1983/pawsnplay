@@ -1422,28 +1422,38 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 
 /* =========================================================
    REFERRAL BAND
+   Headline on the left, three connected steps, dog badge on the right,
+   small print under a hairline.
 ========================================================= */
-.refer { background: var(--purple); color: #fff; padding: 14px 6%; position: relative; z-index: 3; }
-.refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: 22px; }
-.refer-copy { flex: 1; min-width: 0; text-align: left; }
+.refer { background: var(--purple); color: #fff; padding: 16px 6% 12px; position: relative; z-index: 3; }
 .refer, .refer * { text-align: left; text-justify: auto; word-spacing: normal; letter-spacing: normal; }
 .refer p, .refer h2, .refer ol { max-width: none; width: auto; }
-.refer-steps li span { white-space: normal; }
-.refer h2 { font-family: var(--font-display); font-size: clamp(1.15rem, 2.6vw, 1.6rem); line-height: 1.1; margin: 0 0 8px; color: #fff; }
-.refer h2 i { color: var(--pink); margin-right: 8px; font-size: .85em; }
-.refer-steps { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.refer-steps li { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 14px 4px 4px; font-weight: 600; font-size: .9rem; line-height: 1.2; }
-.refer-steps b { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: .85rem; }
-.refer .refer-fine { margin: 0; font-size: .74rem; line-height: 1.35; color: rgba(255,255,255,.8); }
+.refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.refer-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 30px; }
+.refer-head { flex: 0 0 auto; }
+.refer .refer-eyebrow { margin: 0 0 4px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
+.refer .refer-eyebrow i { margin-right: 6px; }
+.refer h2 { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.1; margin: 0; color: #fff; }
+.refer h2 em { display: block; font-style: normal; color: var(--pink); }
+.refer-steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 0; flex: 1; min-width: 0; }
+.refer-steps li { position: relative; display: flex; align-items: center; gap: 10px; flex: 1 1 0; min-width: 0; font-weight: 600; font-size: .92rem; line-height: 1.2; padding-right: 20px; }
+.refer-steps li:not(:last-child)::after { content: "\203A"; position: absolute; right: 2px; top: 50%; transform: translateY(-54%); font-size: 1.6rem; line-height: 1; color: rgba(255,255,255,.5); }
+.refer-steps b { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: .95rem; }
 .refer-dog { flex: 0 0 auto; }
+.refer .refer-fine { max-width: 1000px; margin: 12px auto 0; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.2); font-size: .74rem; line-height: 1.4; color: rgba(255,255,255,.82); }
+@media (max-width: 900px) {
+  .refer-main { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .refer-steps { width: 100%; }
+}
 @media (max-width: 760px) {
-  .refer { padding: 12px 14px; }
-  .refer-in { gap: 12px; align-items: flex-start; }
-  .refer-dog { --d: 56px !important; margin-top: 2px; }
-  .refer-steps { gap: 6px; }
-  .refer-steps li { font-size: .8rem; padding: 3px 10px 3px 3px; }
-  .refer-steps b { width: 20px; height: 20px; font-size: .75rem; }
-  .refer .refer-fine { font-size: .68rem; }
+  .refer { padding: 16px 16px 12px; }
+  .refer-in { align-items: flex-start; gap: 14px; }
+  .refer-dog { --d: 64px !important; order: 2; }
+  .refer h2 { font-size: 1.35rem; }
+  .refer-steps { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .refer-steps li { flex: none; padding-right: 0; font-size: .9rem; }
+  .refer-steps li:not(:last-child)::after { display: none; }
+  .refer-steps b { width: 26px; height: 26px; font-size: .85rem; }
 }
 
 /* =========================================================
@@ -1579,17 +1589,20 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 <!-- REFERRAL -->
 <section class="refer" id="refer" aria-labelledby="refer-h">
   <div class="refer-in">
-    <div class="refer-copy">
-      <h2 id="refer-h"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Tell us who sent you. Coffee's on us.</h2>
+    <div class="refer-main">
+      <div class="refer-head">
+        <p class="refer-eyebrow"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Refer a friend</p>
+        <h2 id="refer-h">Tell us who sent you. <em>Coffee's on us.</em></h2>
+      </div>
       <ol class="refer-steps">
         <li><b>1</b><span>Come in for the first time</span></li>
-        <li><b>2</b><span>Name the member who sent you</span></li>
+        <li><b>2</b><span>Say the member's name</span></li>
         <li><b>3</b><span>You both get a free coffee</span></li>
       </ol>
-      <p class="refer-fine">New guests only. One free coffee per new guest; a member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</p>
     </div>
-    <span class="refer-dog" data-pnp-dog="purple" data-size="84" data-bg="pink"></span>
+    <span class="refer-dog" data-pnp-dog="green" data-size="92" data-bg="pink"></span>
   </div>
+  <p class="refer-fine">New guests only. One free coffee per new guest; a member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</p>
 </section>
 
 <!-- CAFÉ -->
