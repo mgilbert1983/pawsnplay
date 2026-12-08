@@ -1425,7 +1425,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
    Change the three colour variables to re-theme the whole band.
 ========================================================= */
 .refer { --rb: #89d5e3; --rink: #4631b8; --rline: rgba(70,49,184,.3);
-  background: var(--rb); color: var(--rink); padding: 12px 6% 7px; position: relative; z-index: 3; overflow: hidden; }
+  background: var(--rb); color: var(--rink); padding: 14px 6% 14px; position: relative; z-index: 3; overflow: hidden; }
 .refer, .refer * { text-align: left; text-justify: auto; word-spacing: normal; letter-spacing: normal; }
 .refer p, .refer h2 { max-width: none; width: auto; }
 .refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -1455,10 +1455,12 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .refer-plus { flex: 0 0 auto; z-index: 2; margin: 0 8px; color: var(--rink); font-family: var(--font-display); font-size: 2rem; line-height: 1; font-weight: 900; }
 @keyframes refer-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
 @media (hover: hover) { .refer-ticket:hover { transform: rotate(0deg) scale(1.04); animation-play-state: paused; } }
-@media (prefers-reduced-motion: reduce) { .refer-ticket { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .refer-ticket, .refer-star { animation: none; } }
 
 .refer-dog { flex: 0 0 auto; }
-.refer .refer-fine { max-width: 1000px; margin: 8px auto 0; padding-top: 5px; border-top: 1px solid var(--rline); font-size: .68rem; line-height: 1.3; opacity: .85; }
+.refer .refer-fine { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; font-size: .68rem; line-height: 1.3; opacity: .9; }
+.refer-star { flex: 0 0 auto; width: 1.7em; height: 1.7em; margin: -.35em 0 0 -.1em; color: var(--rink); animation: refer-spin 4s linear infinite; }
+@keyframes refer-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 960px) {
   .refer-in { flex-wrap: wrap; gap: 12px; }
@@ -1467,7 +1469,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   .refer-tix { order: 3; flex: 1 1 100%; }
 }
 @media (max-width: 760px) {
-  .refer { padding: 14px 16px 8px; }
+  .refer { padding: 14px 16px 14px; }
   .refer h2 { font-size: 1.45rem; }
   .refer .refer-sub { font-size: .8rem; margin-top: 8px; }
   .refer-dog { --d: 62px !important; }
@@ -1616,6 +1618,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     <div class="refer-head">
       <h2 id="refer-h">Name-drop a friend. <em>Coffee's on us!</em></h2>
       <p class="refer-sub">Say the member's name and you both get a free coffee.</p>
+      <p class="refer-fine"><svg class="refer-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>New guests only. One per new guest. A member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</span></p>
     </div>
     <div class="refer-tix">
       <div class="refer-ticket t1">
@@ -1632,7 +1635,6 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     </div>
     <span class="refer-dog" data-pnp-dog="yellow" data-size="84" data-bg="pink"></span>
   </div>
-  <p class="refer-fine">New guests only. One per new guest. A member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</p>
 </section>
 
 <!-- CAFÉ -->
