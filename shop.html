@@ -29,73 +29,135 @@
 .hero h1 { font-weight: 900; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.12; }
 .hero .sub { margin: 12px auto 0; max-width: 60ch; font-size: 1.05rem; font-weight: 600; }
 
-.shop-wrap { width: min(1120px, 100% - 32px); margin: 0 auto; padding: 22px 0 90px; }
+/* ===== pickup strip ===== */
+.strip { background: var(--pink); }
+.strip-in { width: min(1120px, 100% - 32px); margin: 0 auto; padding: 12px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; font-size: .92rem; font-weight: 700; color: var(--deep); }
+.strip-in span { display: inline-flex; align-items: center; gap: 8px; }
+.strip-in svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--purple); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.shop-wrap { width: min(1120px, 100% - 32px); margin: 0 auto; padding: 26px 0 90px; }
 .thanks { margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; background: #e8f7ee; border: 1px solid #b8e6c9; color: var(--ok); font-weight: 700; }
 .preview-note { margin: 0 0 18px; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 20px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
-.chip { min-height: 40px; margin: 0; padding: 6px 16px; border: 2px solid var(--purple); border-radius: 999px; background: var(--white); color: var(--deep); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
-.chip:hover:not(:disabled) { background: #f3f0ff; transform: none; }
-.chip[aria-pressed="true"] { background: var(--purple); color: var(--white); }
-.search { flex: 0 1 260px; margin: 0; }
-.search input { width: 100%; margin: 0; padding: 10px 16px; border: 2px solid var(--line); border-radius: 999px; font: inherit; color: var(--deep); background: var(--white); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
-.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin: 4px 0 8px; }
-.detail .dimg { aspect-ratio: 1 / 1; overflow: hidden; border-radius: 26px; background: #f6c9f1; border: 1px solid var(--line); box-shadow: var(--shadow); }
-.detail .dimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.detail .dimg .dogpic { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
-.detail h1 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.12; color: var(--deep); }
-.detail .dprice { margin: 0 0 14px; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--deep); }
-.detail .ddesc { margin: 0 0 18px; font-size: 1.05rem; line-height: 1.6; color: var(--ink, #3b2f7a); white-space: pre-line; }
-.detail select { width: 100%; margin: 0 0 12px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; font: inherit; color: var(--deep); background: var(--white); }
-.detail select, .detail .dbuy button { box-sizing: border-box; }
-.detail .dbuy button { width: 100%; margin: 0; min-height: 50px; }
-.back { display: inline-block; margin: 0 0 16px; font-weight: 700; }
-.related-h { margin: 36px 0 14px; font-size: 1.3rem; }
+
+/* ===== toolbar ===== */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 22px; }
+.chips { display: flex; gap: 8px; flex: 1 1 360px; min-width: 0; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chips::-webkit-scrollbar { display: none; }
+button.chip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; margin: 0; padding: 6px 18px; border: 0; border-radius: 999px; background: var(--pink); color: var(--deep); font: inherit; font-weight: 800; font-size: .95rem; transition: background-color .2s, color .2s, transform .2s; }
+button.chip:hover:not(:disabled) { background: #f6c3f8; transform: none; }
+button.chip .n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #fff; color: var(--deep); font-size: .74rem; }
+button.chip[aria-pressed="true"] { background: var(--purple); color: #fff; }
+button.chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--purple); }
+button.chip[aria-pressed="true"] .n { background: var(--pink); }
+.search { position: relative; flex: 0 1 270px; margin: 0; }
+.search svg { position: absolute; left: 16px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--purple); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+.search input { width: 100%; margin: 0; padding: 11px 16px 11px 44px; border: 2px solid var(--line); border-radius: 999px; font: inherit; color: var(--deep); background: #fff; }
+
+/* ===== product grid + cards ===== */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 22px; }
+.prod { display: flex; flex-direction: column; background: var(--pink); border-radius: 28px; overflow: hidden; transition: transform .25s ease; }
+@media (hover: hover) { .prod:hover { transform: translateY(-5px); } .prod:hover .pimg img { transform: scale(1.07); } }
+.prod.spot { outline: 3px solid var(--purple); outline-offset: 3px; }
+.pimg { position: relative; aspect-ratio: 1 / 1; margin: 10px 10px 0; border-radius: 20px; background: #f6c9f1; overflow: hidden; }
+.pimg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.pimg .dogpic { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
 .prod .pimg a, .prod .pname a { color: inherit; text-decoration: none; display: block; }
 .prod .pname a:hover, .prod .pname a:focus-visible { text-decoration: underline; }
-@media (max-width: 720px) { .detail { grid-template-columns: 1fr; gap: 18px; } }
-.prod.spot { outline: 3px solid var(--purple); outline-offset: 3px; }
-.prod { display: flex; flex-direction: column; overflow: hidden; background: var(--white); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
-.pimg { position: relative; aspect-ratio: 1 / 1; background: #f6c9f1; overflow: hidden; }
-.pimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pimg .dogpic { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
-.pbody { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
-.pcat { margin: 0 0 4px; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.pname { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; line-height: 1.2; color: var(--deep); }
-.pdesc { margin: 6px 0 0; font-size: .92rem; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pbuy { margin-top: auto; padding-top: 12px; }
-.price { margin: 0 0 8px; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; color: var(--deep); }
-.price small { font-family: var(--font-body); font-weight: 600; font-size: .8rem; color: var(--muted); }
-.pbuy select { width: 100%; margin: 0 0 8px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; font: inherit; color: var(--deep); background: var(--white); }
-.pbuy button, .pbuy a.pill { width: 100%; margin: 0; min-height: 44px; text-align: center; }
+.ptag { position: absolute; z-index: 2; left: 10px; top: 10px; padding: 4px 12px; border-radius: 999px; background: #fff; color: var(--deep); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+.pbody { display: flex; flex-direction: column; flex: 1; padding: 14px 18px 18px; }
+.pname { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; line-height: 1.15; color: var(--deep); }
+.pdesc { margin: 6px 0 0; font-size: .92rem; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+button.opt { margin: 0; min-height: 32px; padding: 4px 13px; border: 2px solid var(--purple); border-radius: 999px; background: #fff; color: var(--deep); font: inherit; font-weight: 800; font-size: .82rem; }
+button.opt:hover:not(:disabled) { background: #f3f0ff; transform: none; }
+button.opt[aria-checked="true"] { background: var(--purple); color: #fff; }
+.pbuy select { width: 100%; margin: 12px 0 0; padding: 8px 12px; border: 2px solid #fff; border-radius: 14px; font: inherit; color: var(--deep); background: #fff; }
+.prow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; }
+.price { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 1.45rem; line-height: 1; color: var(--deep); }
+.price small { font-family: var(--font-body); font-weight: 700; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--purple); margin-right: 4px; }
+button.addbtn, a.addbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: inherit; font-weight: 800; text-decoration: none; transition: background-color .2s, color .2s, transform .2s; }
+button.addbtn:hover:not(:disabled), a.addbtn:hover { background: #624fd8; color: #fff; transform: scale(1.05); }
+button.addbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--sun); color: var(--deep); }
 .empty { padding: 40px 10px; text-align: center; color: var(--muted); }
-.trust { margin: 28px 0 0; text-align: center; font-size: .92rem; color: var(--muted); }
+.trust svg { flex: none; }
+.trust { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 34px 0 0; padding: 14px 18px; border-radius: 999px; background: var(--pink); text-align: center; font-size: .92rem; font-weight: 600; color: var(--deep); }
 .more-link { display: block; margin-top: 14px; text-align: center; }
 
-/* cart button + drawer */
-.cart-fab { position: fixed; right: 18px; bottom: 18px; z-index: 300; display: flex; align-items: center; gap: 10px; margin: 0; min-height: 52px; padding: 10px 20px; box-shadow: 0 10px 26px rgba(91, 71, 207, .4); }
-.cart-fab .count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #fff; color: var(--deep); font-size: .85rem; font-weight: 800; }
+/* ===== loading skeleton + friendly states ===== */
+.skel { border-radius: 28px; background: var(--pink); padding: 10px 10px 18px; }
+.skel i { display: block; border-radius: 16px; background: linear-gradient(100deg, #f6c9f1 30%, #fde9fe 50%, #f6c9f1 70%) 0 0 / 220% 100%; animation: skel 1.3s linear infinite; }
+.skel i:nth-child(1) { aspect-ratio: 1 / 1; border-radius: 20px; }
+.skel i:nth-child(2) { height: 20px; width: 70%; margin: 16px 8px 0; }
+.skel i:nth-child(3) { height: 14px; width: 90%; margin: 10px 8px 0; }
+.skel i:nth-child(4) { height: 40px; width: 55%; margin: 18px 8px 0; border-radius: 999px; }
+@keyframes skel { to { background-position: -220% 0; } }
+.statebox { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 20px auto 0; padding: 34px 22px; max-width: 520px; border-radius: 28px; background: var(--pink); text-align: center; font-weight: 700; color: var(--deep); }
+.statebox p { margin: 0; }
+
+/* ===== product page ===== */
+.back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 8px 18px; border-radius: 999px; background: var(--pink); color: var(--deep); text-decoration: none; font-weight: 800; }
+.back:hover { background: #f6c3f8; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 38px; align-items: start; margin: 4px 0 8px; }
+.detail .dimg { aspect-ratio: 1 / 1; overflow: hidden; border-radius: 32px; background: #f6c9f1; border: 12px solid var(--pink); }
+.detail .dimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detail .dimg .dogpic { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.dtag { display: inline-block; margin: 0 0 12px; padding: 5px 14px; border-radius: 999px; background: var(--pink); color: var(--deep); font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.detail h1 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.9rem, 4.4vw, 2.9rem); line-height: 1.05; color: var(--deep); }
+.detail .dprice { margin: 0 0 16px; font-family: var(--font-display); font-weight: 900; font-size: 2rem; color: var(--purple); }
+.detail .ddesc { margin: 0 0 20px; font-size: 1.08rem; line-height: 1.6; color: var(--text); white-space: pre-line; }
+.dlabel { margin: 0 0 8px; font-weight: 800; color: var(--deep); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; }
+.detail .opts { margin: 0 0 20px; }
+.detail button.opt { min-height: 42px; padding: 6px 20px; font-size: .95rem; }
+.dbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stepper { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--pink); }
+.stepper button { margin: 0; width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: #fff; color: var(--deep); font-size: 1.2rem; line-height: 1; }
+.stepper button:hover:not(:disabled) { background: var(--purple); color: #fff; transform: none; }
+.stepper b { min-width: 34px; text-align: center; font-weight: 800; color: var(--deep); }
+.dbar button.addbtn { flex: 1 1 200px; min-height: 52px; font-size: 1.05rem; }
+.perks { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+.perks li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: var(--pink); color: var(--deep); font-weight: 700; font-size: .95rem; }
+.perks svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--purple); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.related-h { margin: 44px 0 16px; font-size: 1.5rem; }
+@media (max-width: 720px) { .detail { grid-template-columns: 1fr; gap: 20px; } .detail .dimg { border-width: 8px; } }
+
+/* ===== cart button + drawer ===== */
+.cart-fab { position: fixed; right: 18px; bottom: 18px; z-index: 300; display: flex; align-items: center; gap: 10px; margin: 0; min-height: 56px; padding: 8px 20px 8px 18px; border-radius: 999px; box-shadow: 0 10px 26px rgba(91, 71, 207, .4); font-weight: 800; }
+.cart-fab svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cart-fab .count { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--sun); color: var(--deep); font-size: .86rem; font-weight: 900; }
 .shade { position: fixed; inset: 0; z-index: 400; background: rgba(46, 28, 110, .55); }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 401; display: flex; flex-direction: column; width: min(420px, 100%); background: var(--white); box-shadow: -10px 0 32px rgba(46, 28, 110, .3); }
-.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-.drawer-head h2 { margin: 0; font-size: 1.4rem; }
-.drawer-body { flex: 1; overflow: auto; padding: 8px 20px; }
-.line { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.line .lt { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; background: #f6c9f1; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 401; display: flex; flex-direction: column; width: min(430px, 100%); background: var(--white); box-shadow: -10px 0 32px rgba(46, 28, 110, .3); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; background: var(--pink); }
+.drawer-head h2 { margin: 0; font-size: 1.5rem; }
+.drawer-body { flex: 1; overflow: auto; padding: 12px 18px; }
+.line { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; margin: 0 0 10px; padding: 10px; border-radius: 22px; background: #fdf1fe; }
+.line .lt { width: 64px; height: 64px; border-radius: 16px; overflow: hidden; background: #f6c9f1; }
 .line .lt img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.line .ln { font-weight: 700; color: var(--deep); line-height: 1.2; }
+.line .ln { font-weight: 800; color: var(--deep); line-height: 1.2; }
 .line .lv { font-size: .85rem; color: var(--muted); }
 .qty { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
-.qty button { min-height: 32px; width: 32px; margin: 0; padding: 0; border-radius: 50%; font-size: 1.1rem; line-height: 1; }
-.qty span { min-width: 24px; text-align: center; font-weight: 700; color: var(--deep); }
-.line .lp { font-weight: 800; color: var(--deep); text-align: right; }
-.line .rm { display: block; margin-top: 6px; padding: 0; min-height: 0; background: none; border: 0; color: var(--bad); font-size: .82rem; font-weight: 700; text-decoration: underline; text-align: right; }
-.drawer-foot { padding: 16px 20px 20px; border-top: 1px solid var(--line); }
-.subtotal { display: flex; justify-content: space-between; margin: 0 0 4px; font-weight: 800; font-size: 1.1rem; color: var(--deep); }
-.drawer-foot button { width: 100%; margin: 12px 0 0; }
+.qty button { min-height: 30px; width: 30px; margin: 0; padding: 0; border-radius: 50%; font-size: 1.05rem; line-height: 1; }
+.qty span { min-width: 24px; text-align: center; font-weight: 800; color: var(--deep); }
+.line .lp { font-weight: 900; color: var(--deep); text-align: right; }
+.line .rm { display: block; margin: 6px 0 0 auto; padding: 0; min-height: 0; background: none; border: 0; color: var(--bad); font-size: .8rem; font-weight: 700; text-decoration: underline; text-align: right; }
+.line .rm:hover:not(:disabled) { background: none; transform: none; }
+.drawer-foot { padding: 16px 22px 22px; border-top: 2px solid var(--pink); }
+.subtotal { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; font-weight: 800; font-size: 1.1rem; color: var(--deep); }
+.subtotal span:last-child { font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; }
+#cakeBox { padding: 14px 16px; border-radius: 20px; background: var(--pink); }
+.drawer-foot button#checkout { width: 100%; margin: 12px 0 0; min-height: 54px; border-radius: 999px; font-size: 1.05rem; font-weight: 800; }
 .cart-msg { min-height: 1.3em; margin: 8px 0 0; font-weight: 700; font-size: .92rem; color: var(--bad); }
-@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } .pbody { padding: 10px 12px 12px; } .pname { font-size: 1rem; } .pdesc { -webkit-line-clamp: 2; } }
+.cart-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 10px; text-align: center; color: var(--deep); font-weight: 700; }
+.cart-empty p { margin: 0; }
+@media (max-width: 520px) {
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .pbody { padding: 10px 12px 14px; } .pname { font-size: 1rem; } .pdesc { -webkit-line-clamp: 2; font-size: .84rem; }
+  .pimg { margin: 8px 8px 0; border-radius: 16px; } .ptag { left: 8px; top: 8px; font-size: .62rem; padding: 3px 9px; }
+  .prow { flex-direction: column; align-items: stretch; gap: 8px; } .price { font-size: 1.25rem; }
+  button.addbtn, a.addbtn { width: 100%; min-height: 42px; padding: 0 12px; }
+  .strip-in { justify-content: flex-start; font-size: .84rem; gap: 6px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .skel i { animation: none; } .prod, .pimg img { transition: none; } }
 </style>
 </head>
 <body>
@@ -133,14 +195,22 @@
   </div>
 </section>
 
+<div class="strip" aria-label="How ordering works">
+  <div class="strip-in">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Order online, pick up at 261 Keefer Street</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Secure checkout with Square</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Cakes need 2 days' notice</span>
+  </div>
+</div>
+
 <main class="shop-wrap" id="main">
   <p class="thanks hidden" id="thanks" role="status">Thank you! Your payment is being processed and Square will email your receipt. We'll have your order ready for pickup.</p>
   <p class="note preview-note hidden" id="preview">Preview only: these are sample items, nothing here can be bought.</p>
-  <p class="note hidden" id="state" role="status"></p>
+  <div class="statebox hidden" id="state" role="status"></div>
 
   <div class="toolbar hidden" id="toolbar">
     <div class="chips" id="chips" role="group" aria-label="Categories"></div>
-    <label class="search"><span class="hidden">Search the shop</span><input id="q" type="search" placeholder="Search the shop" autocomplete="off" maxlength="60"></label>
+    <label class="search"><span class="hidden">Search the shop</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search the shop" autocomplete="off" maxlength="60"></label>
   </div>
   <section class="hidden" id="detailWrap" aria-live="polite">
     <a class="back" href="shop.html" id="backLink">&larr; Back to the shop</a>
@@ -150,11 +220,11 @@
   </section>
   <div class="grid" id="grid" aria-live="polite"></div>
   <p class="empty hidden" id="none">Nothing matches that search. Try another word or category.</p>
-  <p class="trust" id="trust">Payments are handled securely by Square. Paws n' Play never sees or stores your card number.</p>
+  <p class="trust" id="trust"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7b68ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Payments are handled securely by Square. Paws n' Play never sees or stores your card number.</span></p>
   <a class="more-link hidden" id="more" target="_blank" rel="noopener">See more</a>
 </main>
 
-<button type="button" class="cart-fab hidden" id="cartFab" aria-haspopup="dialog">Cart <span class="count" id="cartCount">0</span></button>
+<button type="button" class="cart-fab hidden" id="cartFab" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Cart <span class="count" id="cartCount">0</span></button>
 <div class="shade hidden" id="shade"></div>
 <aside class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
   <div class="drawer-head"><h2 id="drawerTitle">Your cart</h2><button type="button" class="alt sm" id="cartClose" style="margin:0">Close</button></div>
@@ -182,6 +252,7 @@
   <p style="font-size:.8rem;opacity:.85;max-width:480px">This site uses cookies for anonymous visitor statistics (Google Analytics). By continuing to use the site, you accept this.</p>
 </footer>
 <script src="pnp-menu.js?v=3"></script>
+<script src="pnp-dogs.js?v=5" defer></script>
 
 <script>
 /* ============ SETTINGS (the only part you ever need to edit) ============ */
@@ -199,7 +270,14 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   function fmt(cents) { try { return money.format(cents / 100); } catch (e) { return "$" + (cents / 100).toFixed(2); } }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function safeImg(u) { return typeof u === "string" && /^https:\/\//i.test(u) ? u : ""; }
-  function setState(msg) { var s = $("state"); s.textContent = msg || ""; s.classList.toggle("hidden", !msg); }
+  function setState(msg, dog) {
+    var b = $("state"); b.textContent = ""; b.classList.toggle("hidden", !msg);
+    if (!msg) return;
+    if (dog && window.PNPDogs) b.appendChild(window.PNPDogs.make(dog, { size: 110 }));
+    b.appendChild(el("p", null, msg));
+  }
+  function skeleton() { var g = $("grid"); g.textContent = ""; for (var k = 0; k < 6; k++) { var c = el("div", "skel"); c.setAttribute("aria-hidden", "true"); for (var j = 0; j < 4; j++) c.appendChild(el("i")); g.appendChild(c); } }
+  var CART_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
 
   /* ---------- sample items for ?demo=1 only ---------- */
   var SAMPLE = [
@@ -211,9 +289,10 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   /* ---------- cart ---------- */
   function loadCart() { try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]").filter(function (l) { return l && l.id && l.qty > 0; }); } catch (e) { cart = []; } }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* storage blocked: the cart just lasts for this visit */ } }
-  function addToCart(item, v) {
+  function addToCart(item, v, n) {
+    n = n || 1;
     var l = cart.filter(function (x) { return x.id === v.id; })[0];
-    if (l) l.qty = Math.min(20, l.qty + 1); else cart.push({ id: v.id, qty: 1, name: item.name, vname: v.name, cents: v.cents, image: item.image, cat: item.category });
+    if (l) l.qty = Math.min(20, l.qty + n); else cart.push({ id: v.id, qty: n, name: item.name, vname: v.name, cents: v.cents, image: item.image, cat: item.category });
     saveCart(); drawCart(); bump();
   }
   function bump() { var f = $("cartFab"); f.animate && f.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 260 }); }
@@ -226,7 +305,11 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     $("subtotal").textContent = fmt(total());
     $("cakeBox").classList.toggle("hidden", !hasCake());
     var body = $("cartBody"); body.textContent = "";
-    if (!cart.length) { body.appendChild(el("p", "empty", "Your cart is empty.")); $("checkout").disabled = true; return; }
+    if (!cart.length) {
+      var ce = el("div", "cart-empty"); if (window.PNPDogs) ce.appendChild(window.PNPDogs.make("purple", { size: 96 }));
+      ce.appendChild(el("p", null, "Your cart is empty.")); ce.appendChild(el("p", "muted small", "Add a treat or a toy and it will show up here."));
+      body.appendChild(ce); $("checkout").disabled = true; return;
+    }
     $("checkout").disabled = false;
     cart.forEach(function (l) {
       var row = el("div", "line"), t = el("div", "lt"), mid = el("div"), right = el("div");
@@ -270,53 +353,82 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   };
 
   /* ---------- products ---------- */
-  function priceLabel(item) {
-    var cents = item.variations.map(function (v) { return v.cents; }), lo = Math.min.apply(null, cents), hi = Math.max.apply(null, cents);
-    return lo === hi ? fmt(lo) : fmt(lo) + " – " + fmt(hi);
+  /* ---------- products ---------- */
+  function ph() { var d = el("div", "dogpic nophoto"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "No photo yet"); return d; }
+  function photo(box, item, lazy) {
+    var im = safeImg(item.image);
+    if (im) { var i = el("img"); i.src = im; i.alt = item.name; if (lazy) i.loading = "lazy"; i.decoding = "async"; i.onerror = function () { i.remove(); box.appendChild(ph()); }; box.appendChild(i); } else box.appendChild(ph());
+  }
+  /* option picker: pills for up to 4 options, a menu for more */
+  function picker(item, onChange) {
+    var vs = item.variations, idx = 0, node = null;
+    if (vs.length > 1 && vs.length <= 4) {
+      node = el("div", "opts"); node.setAttribute("role", "radiogroup"); node.setAttribute("aria-label", "Option for " + item.name);
+      vs.forEach(function (v, k) {
+        var b = el("button", "opt", v.name); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(k === 0));
+        b.onclick = function () { idx = k; [].forEach.call(node.children, function (x, j) { x.setAttribute("aria-checked", String(j === k)); }); onChange(k); };
+        node.appendChild(b);
+      });
+    } else if (vs.length > 4) {
+      node = el("select"); node.setAttribute("aria-label", "Option for " + item.name);
+      vs.forEach(function (v, k) { var o = el("option", null, v.name + " – " + fmt(v.cents)); o.value = String(k); node.appendChild(o); });
+      node.onchange = function () { idx = +node.value; onChange(idx); };
+    }
+    return { node: node, get: function () { return idx; } };
+  }
+  function addButton(onAdd, label) {
+    label = label || "Add to cart";
+    var b = el("button", "addbtn"); b.type = "button"; b.innerHTML = CART_ICON; var t = el("span", null, label); b.appendChild(t);
+    b.onclick = function () { onAdd(); b.classList.add("done"); t.textContent = "Added"; clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("done"); t.textContent = label; }, 1300); };
+    return b;
   }
   function card(item) {
-    var c = el("article", "prod" + (state.focus === item.id ? " spot" : "")), pi = el("div", "pimg"), im = safeImg(item.image);
-    if (im) { var i = el("img"); i.src = im; i.alt = item.name; i.loading = "lazy"; i.decoding = "async"; i.onerror = function () { i.remove(); pi.appendChild(ph()); }; pi.appendChild(i); } else pi.appendChild(ph());
-    function ph() { var d = el("div", "dogpic nophoto"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "No photo yet"); return d; }
+    var linkable = !item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "");
+    var c = el("article", "prod" + (state.focus === item.id ? " spot" : "")), pi = el("div", "pimg");
+    photo(pi, item, true); pi.appendChild(el("span", "ptag", item.category));
     var link = function (kid, label) { var a = el("a"); a.href = "shop.html?item=" + encodeURIComponent(item.id); if (label) a.setAttribute("aria-label", label); a.appendChild(kid); return a; };
-    if (!item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "")) { c.appendChild(link(pi, "See details for " + item.name)); } else c.appendChild(pi);
-    var b = el("div", "pbody"); b.appendChild(el("p", "pcat", item.category)); var h3 = el("h3", "pname");
-    if (!item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "")) h3.appendChild(link(document.createTextNode(item.name))); else h3.textContent = item.name; b.appendChild(h3);
+    c.appendChild(linkable ? link(pi, "See details for " + item.name) : pi);
+    var b = el("div", "pbody"), h3 = el("h3", "pname");
+    if (linkable) h3.appendChild(link(document.createTextNode(item.name))); else h3.textContent = item.name; b.appendChild(h3);
     if (item.description) b.appendChild(el("p", "pdesc", item.description));
-    var buy = el("div", "pbuy"), price = el("p", "price", priceLabel(item)); buy.appendChild(price);
-    if (item.url) {                                   // manual mode: straight to the Stripe page for this item
-      var a = el("a", "pill solid", "Buy now"); a.href = item.url; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Buy " + item.name + " now"); buy.appendChild(a);
+    var price = el("p", "price", fmt(item.variations[0].cents)), row = el("div", "prow");
+    var pick = picker(item, function (k) { price.textContent = fmt(item.variations[k].cents); });
+    if (pick.node) { b.appendChild(pick.node); }
+    row.appendChild(price);
+    if (item.url) {                                   // manual mode: straight to the payment page for this item
+      var a = el("a", "addbtn", "Buy now"); a.href = item.url; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Buy " + item.name + " now"); row.appendChild(a);
     } else {
-      var sel = null;
-      if (item.variations.length > 1) {
-        sel = el("select"); sel.setAttribute("aria-label", "Option for " + item.name);
-        item.variations.forEach(function (v, k) { var o = el("option", null, v.name + " – " + fmt(v.cents)); o.value = String(k); sel.appendChild(o); });
-        sel.onchange = function () { price.textContent = fmt(item.variations[+sel.value].cents); }; price.textContent = fmt(item.variations[0].cents); buy.appendChild(sel);
-      }
-      var add = el("button", null, "Add to cart"); add.type = "button"; add.setAttribute("aria-label", "Add " + item.name + " to cart");
-      add.onclick = function () { addToCart(item, item.variations[sel ? +sel.value : 0]); add.textContent = "Added ✓"; setTimeout(function () { add.textContent = "Add to cart"; }, 1200); };
-      buy.appendChild(add);
+      var add = addButton(function () { addToCart(item, item.variations[pick.get()]); }, "Add"); add.setAttribute("aria-label", "Add " + item.name + " to cart"); row.appendChild(add);
     }
-    b.appendChild(buy); c.appendChild(b); return c;
+    var pb = el("div", "pbuy"); pb.appendChild(row); b.appendChild(pb); pb.style.marginTop = "auto";
+    c.appendChild(b); return c;
   }
+  var PERK_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  var PERK_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
+  var PERK_CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>';
   function detailView(item) {
     var d = $("detail"); d.textContent = ""; document.title = item.name + " | Paws n' Play Shop";
-    var im = safeImg(item.image), box = el("div", "dimg");
-    if (im) { var i = el("img"); i.src = im; i.alt = item.name; i.decoding = "async"; i.onerror = function () { i.remove(); box.appendChild(ph()); }; box.appendChild(i); } else box.appendChild(ph());
-    function ph() { var x = el("div", "dogpic nophoto"); x.setAttribute("role", "img"); x.setAttribute("aria-label", "No photo yet"); return x; }
-    var info = el("div"); info.appendChild(el("p", "pcat", item.category)); info.appendChild(el("h1", null, item.name));
-    var price = el("p", "dprice", priceLabel(item)); info.appendChild(price);
+    var box = el("div", "dimg"); photo(box, item, false);
+    var info = el("div"); info.appendChild(el("span", "dtag", item.category)); info.appendChild(el("h1", null, item.name));
+    var price = el("p", "dprice", fmt(item.variations[0].cents)); info.appendChild(price);
     if (item.description) info.appendChild(el("p", "ddesc", item.description));
-    var buy = el("div", "dbuy"), sel = null;
-    if (item.variations.length > 1) {
-      var lab = el("label", null, "Choose an option"); lab.setAttribute("for", "dsel"); buy.appendChild(lab);
-      sel = el("select"); sel.id = "dsel";
-      item.variations.forEach(function (v, k) { var o = el("option", null, v.name + " – " + fmt(v.cents)); o.value = String(k); sel.appendChild(o); });
-      sel.onchange = function () { price.textContent = fmt(item.variations[+sel.value].cents); }; price.textContent = fmt(item.variations[0].cents); buy.appendChild(sel);
+    var pick = picker(item, function (k) { price.textContent = fmt(item.variations[k].cents); });
+    if (pick.node) { info.appendChild(el("p", "dlabel", "Choose an option")); info.appendChild(pick.node); }
+    var bar = el("div", "dbar"), n = 1;
+    if (item.url) {
+      var a = el("a", "addbtn", "Buy now"); a.href = item.url; a.target = "_blank"; a.rel = "noopener"; bar.appendChild(a);
+    } else {
+      var st = el("div", "stepper"), mi = el("button", null, "−"), pl = el("button", null, "+"), num = el("b", null, "1");
+      mi.type = pl.type = "button"; mi.setAttribute("aria-label", "One less"); pl.setAttribute("aria-label", "One more");
+      mi.onclick = function () { n = Math.max(1, n - 1); num.textContent = String(n); }; pl.onclick = function () { n = Math.min(10, n + 1); num.textContent = String(n); };
+      st.append(mi, num, pl); bar.appendChild(st);
+      bar.appendChild(addButton(function () { addToCart(item, item.variations[pick.get()], n); }));
     }
-    var add = el("button", null, "Add to cart"); add.type = "button";
-    add.onclick = function () { addToCart(item, item.variations[sel ? +sel.value : 0]); add.textContent = "Added ✓"; setTimeout(function () { add.textContent = "Add to cart"; }, 1200); };
-    buy.appendChild(add); info.appendChild(buy);
+    info.appendChild(bar);
+    var perks = el("ul", "perks");
+    [[PERK_PIN, "Pick up in store at 261 Keefer Street"], [PERK_LOCK, "Pay securely with Square"]].forEach(function (p) { var li = el("li"); li.innerHTML = p[0]; li.appendChild(el("span", null, p[1])); perks.appendChild(li); });
+    if (/(^|\s)cake/i.test(item.name) || /birthday cakes/i.test(item.category || "")) { var lc = el("li"); lc.innerHTML = PERK_CAL; lc.appendChild(el("span", null, "Cakes need at least 2 days' notice")); perks.appendChild(lc); }
+    info.appendChild(perks);
     d.append(box, info);
     var rel = $("related"); rel.textContent = "";
     var more = state.items.filter(function (x) { return x.id !== item.id && x.category === item.category; }).slice(0, 4);
@@ -337,7 +449,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     var cats = ["All"].concat(state.items.map(function (i) { return i.category; }).filter(function (c, k, a) { return a.indexOf(c) === k; }).sort());
     var box = $("chips"); box.textContent = "";
     cats.forEach(function (name) {
-      var b = el("button", "chip", name); b.type = "button"; b.setAttribute("aria-pressed", String(name === state.cat));
+      var b = el("button", "chip", name), cnt = name === "All" ? state.items.length : state.items.filter(function (i) { return i.category === name; }).length; b.appendChild(el("span", "n", String(cnt))); b.type = "button"; b.setAttribute("aria-pressed", String(name === state.cat));
       b.onclick = function () { state.cat = name; state.focus = ""; chips(); render(); }; box.appendChild(b);
     });
     $("toolbar").classList.toggle("hidden", cats.length < 3 && !state.items.length);
@@ -348,7 +460,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   function show(items, mode) { state.items = items; state.mode = mode;
     var want = qs.get("item") || "";
     var found = want && items.filter(function (i) { return i.id === want; })[0];
-    chips(); render(); drawCart(); if (found) detailView(found); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-PLAY.");
+    chips(); render(); drawCart(); if (found) detailView(found); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-PLAY.", "orange");
     if (!items.length) $("trust").classList.add("hidden"); }
 
   async function start() {
@@ -358,7 +470,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     if (MORE_ITEMS_URL && /^https:\/\//i.test(MORE_ITEMS_URL)) { var m = $("more"); m.href = MORE_ITEMS_URL; m.classList.remove("hidden"); }
     if (DEMO) { $("preview").classList.remove("hidden"); show(SAMPLE, "auto"); return; }
     if (SHOP_API) {
-      setState("Loading the shop…");
+      skeleton();
       try {
         var r = await fetch(SHOP_API), j = await r.json();
         if (!j.ok) throw new Error(j.error);
@@ -366,7 +478,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
         var known = {}; j.items.forEach(function (i) { i.variations.forEach(function (v) { known[v.id] = 1; }); });
         cart = cart.filter(function (l) { return known[l.id]; }); saveCart();    // drop anything no longer sold
         show(j.items, "auto");
-      } catch (e) { setState("The shop could not load just now. Please try again in a minute, or call us at 778-737-PLAY."); $("trust").classList.add("hidden"); }
+      } catch (e) { $("grid").textContent = ""; setState("The shop could not load just now. Please try again in a minute, or call us at 778-737-PLAY.", "orange"); $("trust").classList.add("hidden"); }
       return;
     }
     if (MANUAL_ITEMS.length) {
