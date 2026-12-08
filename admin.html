@@ -234,11 +234,27 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #bk-add input, #bk-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
 #bk-add .hidden { display: none !important; }
 #bk-add textarea { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 22px; padding: 12px 18px; width: 100%; font: inherit; min-height: 64px; resize: vertical; }
-#bk-add .bkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 6px; }
+#bk-add .bkgrid select, #bk-add .bkgrid input { width: 100%; min-width: 0; }
+#bk-add .bkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 6px; }
 #bk-add .bkgrid label { display: block; font-size: .8rem; font-weight: 700; color: var(--deep); margin: 0 0 4px 6px; }
 #bk-add .bkgrid .wide { grid-column: 1 / -1; }
 #bk-add .bkrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
 #bk-add .bkrow label.chk { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 600; color: var(--deep); }
+#bk-add .bkh { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font-size: 1rem; color: var(--deep); }
+#bk-add .bkh span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--purple); color: #fff; font-size: .8rem; }
+#bk-add .bkseg { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+#bk-add .bkres { display: grid; gap: 6px; margin-top: 8px; }
+#bk-add .bkres button { text-align: left; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; width: 100%; margin: 0; border-radius: 16px; background: var(--pink); color: var(--deep); box-shadow: none; padding: 10px 14px; }
+#bk-add .bkres button small { color: var(--purple); font-weight: 500; }
+#bk-add .bkpick { background: var(--pink); color: var(--deep); border-radius: 16px; padding: 12px 16px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+#bk-add .bkpick b { font-size: 1.02rem; }
+#bk-add .bkpick small { color: var(--purple); }
+#bk-add .bkinv { border: 0; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+#bk-add .bkinv legend { font-weight: 700; color: var(--deep); padding: 0; margin-bottom: 6px; font-size: .9rem; }
+#bk-add .bkinv .chk, #bk-add .bkadd .chk { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--deep); }
+#bk-add .bkadd { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+#bk-add .bkinfo { margin: 10px 0 0; color: var(--deep); font-weight: 600; font-size: .92rem; }
+#bk-add .bkgrid + .bkgrid, #bk-add .bkgrid + .bkadd { margin-top: 12px; }
 #bk-add .bkwarn { background: var(--pink); color: var(--deep); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
@@ -681,24 +697,67 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
       <details class="card" id="bk-add"><summary><span class="addic" aria-hidden="true"></span><span class="addtx"><b>Add a booking</b><small>For a phone call or walk-in. It goes on the Google Calendar.</small></span><span class="addch" aria-hidden="true"></span></summary>
         <div>
+          <h4 class="bkh"><span>1</span> Who is it for?</h4>
+          <div class="bkseg"><button type="button" id="bk-m-ex" class="sm">Existing client</button><button type="button" id="bk-m-new" class="alt sm">New client</button></div>
+          <div id="bk-ex">
+            <input id="bk-q" type="search" placeholder="Search name, email, phone or dog" aria-label="Search clients" autocomplete="off">
+            <div id="bk-res" class="bkres"></div>
+            <div id="bk-picked" class="bkpick hidden"></div>
+            <div id="bk-dogw" class="bkgrid hidden">
+              <div><label for="bk-dogsel">Which dog?</label><select id="bk-dogsel"></select></div>
+              <div id="bk-dogother-w" class="hidden"><label for="bk-dogother">Dog's name</label><input id="bk-dogother" maxlength="60" autocomplete="off"></div>
+            </div>
+          </div>
+          <div id="bk-new" class="hidden">
+            <div class="bkgrid">
+              <div><label for="bk-name">Client's name</label><input id="bk-name" maxlength="80" autocomplete="off"></div>
+              <div><label for="bk-dog">Dog's name</label><input id="bk-dog" maxlength="60" autocomplete="off"></div>
+              <div><label for="bk-email">Email</label><input id="bk-email" type="email" maxlength="120" autocomplete="off"></div>
+              <div><label for="bk-phone">Phone</label><input id="bk-phone" type="tel" maxlength="30" autocomplete="off"></div>
+            </div>
+            <fieldset class="bkinv"><legend>Invite them to Paws n' Play?</legend>
+              <label class="chk"><input type="radio" name="bk-inv" value="email" checked> <span><b>By email</b> creates their account and sends a link to set a password</span></label>
+              <label class="chk"><input type="radio" name="bk-inv" value="phone"> <span><b>By text message</b> gives you a ready-to-send text with the waiver link</span></label>
+              <label class="chk"><input type="radio" name="bk-inv" value="none"> <span><b>Not now</b></span></label>
+            </fieldset>
+          </div>
+
+          <h4 class="bkh"><span>2</span> What is it?</h4>
           <div class="bkgrid">
-            <div><label for="bk-svc">Service</label><select id="bk-svc"><option>Dog Cafe</option><option>Dog Play Center</option><option>Dog Walking - Group Walk</option><option>Dog Walking - Private Walk</option><option>Dog Grooming</option><option>Teeth Cleaning</option><option>Birthday Party</option><option>Other</option></select></div>
-            <div id="bk-other-w" class="hidden"><label for="bk-other">What is it for?</label><input id="bk-other" maxlength="40" placeholder="e.g. Photo session"></div>
-            <div><label for="bk-name">Customer name</label><input id="bk-name" maxlength="80" autocomplete="off"></div>
-            <div><label for="bk-dog">Dog's name</label><input id="bk-dog" maxlength="60" autocomplete="off"></div>
-            <div><label for="bk-email">Email (optional)</label><input id="bk-email" type="email" maxlength="120" autocomplete="off"></div>
-            <div><label for="bk-phone">Phone (optional)</label><input id="bk-phone" type="tel" maxlength="30" autocomplete="off"></div>
+            <div><label for="bk-svc">Service</label><select id="bk-svc"><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="walk">Dog Walking</option><option value="groom">Dog Grooming</option><option value="teeth">Teeth Cleaning</option><option value="party">Birthday Party</option></select></div>
+            <div id="bk-p-len"><label for="bk-min">Length</label><select id="bk-min"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div>
+          </div>
+          <div id="bk-p-walk" class="bkgrid hidden">
+            <div><label for="bk-wtype">Type of walk</label><select id="bk-wtype"><option value="group">Group Walk, 60 min, $20</option><option value="p30">Private Walk, 30 min, $20</option><option value="p60">Private Walk, 60 min, $40</option><option value="p90">Private Walk, 90 min, $55</option></select></div>
+            <div id="bk-wextra-w"><label for="bk-wextra">Additional dogs, same household ($12 each)</label><select id="bk-wextra"><option value="0">None</option><option value="1">1 additional dog</option><option value="2">2 additional dogs</option><option value="3">3 additional dogs</option></select></div>
+          </div>
+          <div id="bk-p-groom" class="hidden">
+            <div class="bkgrid">
+              <div><label for="bk-gpkg">Grooming package</label><select id="bk-gpkg"><option value="bb">Bath &amp; Brush, $45+ to $100+</option><option value="bbt">Bath, Brush &amp; Tidy, $65+ to $130+</option><option value="full">Full Groom, $75+ to $150+</option><option value="deshed">Bath &amp; De-Shedding, bath charge + $15 per 15 min</option></select></div>
+              <div><label for="bk-gbreed">Dog's breed and size</label><input id="bk-gbreed" maxlength="80" placeholder="e.g. Goldendoodle, large"></div>
+            </div>
+            <div class="bkadd"><label class="chk"><input type="checkbox" class="bk-gadd" value="face"> Face Trim ($20)</label><label class="chk"><input type="checkbox" class="bk-gadd" value="nails"> Nail Trim &amp; Filing ($20)</label><label class="chk"><input type="checkbox" class="bk-gadd" value="pads"> Pad Trim &amp; Paw Shaping ($20)</label></div>
+          </div>
+          <div id="bk-p-party" class="bkgrid hidden">
+            <div><label for="bk-pguests">Guest dogs (not counting the birthday dog)</label><select id="bk-pguests"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option value="5">5 (the most we can host)</option></select></div>
+            <div><label for="bk-phumans">People coming</label><select id="bk-phumans"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div>
+            <div><label for="bk-pspace">Where</label><select id="bk-pspace"><option value="room">Private indoor play room</option><option value="playground">Playground</option><option value="unsure">Not sure yet</option></select></div>
+          </div>
+          <p class="bkinfo" id="bk-info"></p>
+
+          <h4 class="bkh"><span>3</span> When?</h4>
+          <div class="bkgrid">
             <div><label for="bk-date">Date</label><input id="bk-date" type="date"></div>
             <div><label for="bk-time">Start time</label><input id="bk-time" type="time" step="900" value="10:00"></div>
-            <div><label for="bk-min">Length</label><select id="bk-min"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></div>
             <div class="wide"><label for="bk-notes">Notes (optional)</label><textarea id="bk-notes" maxlength="500" placeholder="Anything the team should know"></textarea></div>
           </div>
           <div class="bkrow">
-            <label class="chk" id="bk-notify-w"><input type="checkbox" id="bk-notify" checked> Email the customer a confirmation</label>
+            <label class="chk" id="bk-notify-w"><input type="checkbox" id="bk-notify" checked> Email the client a booking confirmation</label>
             <button type="button" id="bk-go" class="act">Add to calendar</button>
           </div>
           <div id="bk-warn" class="bkwarn hidden" role="alert"></div>
           <p class="msg" id="bk-msg" role="status"></p>
+          <div id="bk-sms" class="bkpick hidden"></div>
         </div>
       </details>
       <h2 id="bk-h">Today's bookings</h2>
@@ -3066,31 +3125,129 @@ function noteAnswers(ans) {
     });
   }
   setInterval(tickApptTimers, 1000);
-  /* ---- Add a booking by hand: creates the Google Calendar event through the booking web app ---- */
+  /* ---- Add a booking by hand: the same services and steps as the front-page booking form; creates the Google Calendar event ---- */
   (function () {
-    var svc = $("bk-svc"), goBtn = $("bk-go"), msg = $("bk-msg"), warn = $("bk-warn"), allow = false;
-    function reset() { allow = false; warn.classList.add("hidden"); goBtn.textContent = "Add to calendar"; }
-    svc.onchange = function () { $("bk-other-w").classList.toggle("hidden", svc.value !== "Other"); };
-    ["bk-name", "bk-dog", "bk-email", "bk-date", "bk-time", "bk-min", "bk-svc"].forEach(function (id) { $(id).addEventListener("input", reset); });
-    $("bk-email").addEventListener("input", function () { $("bk-notify-w").style.display = $("bk-email").value.trim() ? "" : "none"; });
-    $("bk-notify-w").style.display = "none";
+    var WT = { group: [60, "Group Walk", 20], p30: [30, "Private Walk", 20], p60: [60, "Private Walk", 40], p90: [90, "Private Walk", 55] };
+    var GP = { bb: [60, "Bath & Brush", 45], bbt: [90, "Bath, Brush & Tidy", 65], full: [120, "Full Groom", 75], deshed: [90, "Bath & De-Shedding", 0] };
+    var svc = $("bk-svc"), goBtn = $("bk-go"), msg = $("bk-msg"), warn = $("bk-warn"), allow = false, mode = "ex", picked = null;
+    function show(id, on) { $(id).classList.toggle("hidden", !on); }
+    function mins(n) { var h = Math.floor(n / 60), m = n % 60; return (h ? h + " hr" : "") + (h && m ? " " : "") + (m ? m + " min" : ""); }
+    function resetWarn() { allow = false; warn.classList.add("hidden"); goBtn.textContent = "Add to calendar"; }
+    function addons() { return [].slice.call(document.querySelectorAll(".bk-gadd")).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+    function lengthNow() {
+      var k = svc.value;
+      if (k === "walk") return WT[$("bk-wtype").value][0];
+      if (k === "groom") return GP[$("bk-gpkg").value][0] + addons().length * 15;
+      if (k === "party") return 90;
+      return Number($("bk-min").value);
+    }
+    function paintSvc() {
+      var k = svc.value;
+      show("bk-p-len", k === "cafe" || k === "play" || k === "teeth"); show("bk-p-walk", k === "walk"); show("bk-p-groom", k === "groom"); show("bk-p-party", k === "party");
+      show("bk-wextra-w", k !== "walk" || $("bk-wtype").value === "group");
+      var t = "";
+      if (k === "walk") { var w = WT[$("bk-wtype").value], ex = $("bk-wtype").value === "group" ? Number($("bk-wextra").value) : 0; t = "About " + mins(w[0]) + ". Price: $" + (w[2] + ex * 12) + " + GST."; }
+      if (k === "groom") { var g = GP[$("bk-gpkg").value], ad = addons().length; t = "About " + mins(lengthNow()) + " (set by the package and add-ons). " + (g[2] ? "Starting at $" + g[2] : "Bath charge + $15 per 15 min") + (ad ? ", plus $" + ad * 20 + " in add-ons" : "") + ", plus GST. A $50 deposit secures it, so arrange that by phone."; }
+      if (k === "party") t = "Parties last 1.5 hours. Only add one once the quote is agreed.";
+      $("bk-info").textContent = t; show("bk-info", !!t);
+      resetWarn();
+    }
+    function customers() { return (D.profiles || []).filter(function (p) { return p.role === "customer"; }); }
+    function dogsOf(p) { return (D.dogs || []).filter(function (d) { return d.owner_id === p.id; }); }
+    function paintResults() {
+      var q = $("bk-q").value.trim().toLowerCase(), box = $("bk-res"); box.textContent = "";
+      if (picked || !q) return;
+      var hits = customers().filter(function (p) {
+        var hay = [p.full_name, p.email, p.phone].concat(dogsOf(p).map(function (d) { return d.name; })).join(" ").toLowerCase();
+        return hay.indexOf(q) >= 0;
+      }).slice(0, 6);
+      hits.forEach(function (p) {
+        var b = el("button", null), nm = el("b", null, p.full_name || p.email), sm = el("small", null, [p.email, p.phone].filter(Boolean).join("  ·  "));
+        var ds = dogsOf(p).map(function (d) { return d.name; }).join(", ");
+        b.type = "button"; add(b, nm, sm); if (ds) add(b, el("small", null, "Dogs: " + ds));
+        b.onclick = function () { pick(p); }; box.appendChild(b);
+      });
+      if (!hits.length) {
+        var n = el("button", null, "No one found. Add “" + $("bk-q").value.trim() + "” as a new client"); n.type = "button";
+        n.onclick = function () { setMode("new"); if (!$("bk-name").value) $("bk-name").value = $("bk-q").value.trim(); }; box.appendChild(n);
+      }
+    }
+    function pick(p) {
+      picked = p; $("bk-q").value = ""; $("bk-res").textContent = "";
+      var box = $("bk-picked"); box.textContent = ""; show("bk-picked", true);
+      var ch = el("button", "alt sm", "Change"); ch.type = "button"; ch.onclick = function () { picked = null; show("bk-picked", false); show("bk-dogw", false); $("bk-q").focus(); };
+      add(box, el("b", null, p.full_name || p.email), el("small", null, [p.email, p.phone].filter(Boolean).join("  ·  ")), ch);
+      var sel = $("bk-dogsel"); sel.textContent = "";
+      dogsOf(p).forEach(function (d) { var o = el("option", null, d.name + (d.breed ? " (" + d.breed + ")" : "")); o.value = d.id; add(sel, o); });
+      var oo = el("option", null, "Another dog…"); oo.value = "_other"; add(sel, oo);
+      show("bk-dogw", true); dogChanged();
+    }
+    function dogChanged() {
+      var other = $("bk-dogsel").value === "_other"; show("bk-dogother-w", other);
+      var d = (D.dogs || []).filter(function (x) { return x.id === $("bk-dogsel").value; })[0];
+      if (d && d.breed && !$("bk-gbreed").value) $("bk-gbreed").value = d.breed;
+    }
+    function setMode(m) {
+      mode = m; show("bk-ex", m === "ex"); show("bk-new", m === "new");
+      $("bk-m-ex").className = m === "ex" ? "sm" : "alt sm"; $("bk-m-new").className = m === "new" ? "sm" : "alt sm";
+      syncNotify(); resetWarn();
+    }
+    function currentEmail() { return mode === "ex" ? (picked && picked.email) || "" : $("bk-email").value.trim(); }
+    function syncNotify() { $("bk-notify-w").style.display = currentEmail() ? "" : "none"; }
+    function who() {
+      if (mode === "ex") {
+        if (!picked) return { err: "Please search for the client and pick them, or switch to New client." };
+        var dogName = $("bk-dogsel").value === "_other" ? $("bk-dogother").value.trim() : (((D.dogs || []).filter(function (x) { return x.id === $("bk-dogsel").value; })[0]) || {}).name || "";
+        return { name: picked.full_name || picked.email, dog: dogName, email: picked.email || "", phone: picked.phone || "", invite: false, channel: "" };
+      }
+      var email = $("bk-email").value.trim(), phone = $("bk-phone").value.trim(), ch = (document.querySelector("input[name=bk-inv]:checked") || {}).value || "none";
+      if (!$("bk-name").value.trim()) return { err: "Please add the client's name." };
+      if (!email && !phone) return { err: "Please add an email or a phone number so we can reach them." };
+      if (ch === "email" && !email) return { err: "To invite by email, add their email address (or choose text message / not now)." };
+      if (ch === "phone" && !phone) return { err: "To invite by text message, add their phone number (or choose email / not now)." };
+      return { name: $("bk-name").value.trim(), dog: $("bk-dog").value.trim(), email: email, phone: phone, invite: ch === "email", channel: ch };
+    }
+    function niceWhen(date, time) {
+      return new Date(date + "T" + time + ":00").toLocaleString("en-CA", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    function paintSms(w, svcLabel) {
+      var box = $("bk-sms"); box.textContent = ""; show("bk-sms", true);
+      var first = (w.name || "").split(" ")[0] || "there";
+      var text = "Hi " + first + "! Your Paws n' Play booking is set: " + svcLabel + (w.dog ? " for " + w.dog : "") + ", " + niceWhen($("bk-date").value, $("bk-time").value) + ". Please fill in our Dog Owner Waiver before your visit: https://pawsnplay.ca/#waiver  Questions? 778-737-7529";
+      var a = el("a", "act", "Open in Messages"); a.href = "sms:" + w.phone.replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(text);
+      var cp = el("button", "alt sm", "Copy the text"); cp.type = "button";
+      cp.onclick = function () { try { navigator.clipboard.writeText(text).then(function () { cp.textContent = "Copied"; }, function () { cp.textContent = "Press and hold to copy"; }); } catch (e) { cp.textContent = "Select the text and copy"; } };
+      add(box, el("b", null, "Text " + first + " the details"), el("small", null, text), a, cp);
+    }
+    svc.onchange = function () { paintSvc(); };
+    ["bk-wtype", "bk-wextra", "bk-gpkg", "bk-min"].forEach(function (id) { $(id).addEventListener("change", paintSvc); });
+    [].forEach.call(document.querySelectorAll(".bk-gadd"), function (c) { c.addEventListener("change", paintSvc); });
+    $("bk-dogsel").addEventListener("change", dogChanged);
+    $("bk-q").addEventListener("input", paintResults);
+    $("bk-email").addEventListener("input", syncNotify);
+    $("bk-m-ex").onclick = function () { setMode("ex"); }; $("bk-m-new").onclick = function () { setMode("new"); };
+    ["bk-name", "bk-dog", "bk-email", "bk-phone", "bk-date", "bk-time", "bk-dogsel"].forEach(function (id) { $(id).addEventListener("input", resetWarn); });
     $("bk-date").value = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    paintSvc(); setMode("ex");
+
     goBtn.onclick = async function () {
-      msg.style.color = "var(--bad)"; msg.textContent = "";
-      var name = $("bk-name").value.trim(), date = $("bk-date").value, time = $("bk-time").value;
-      if (!name) { msg.textContent = "Please add the customer's name."; return; }
+      msg.style.color = "var(--bad)"; msg.textContent = ""; show("bk-sms", false);
+      var w = who(); if (w.err) { msg.textContent = w.err; return; }
+      if (!w.dog) { msg.textContent = "Please add the dog's name."; return; }
+      var date = $("bk-date").value, time = $("bk-time").value;
       if (!date || !time) { msg.textContent = "Please pick a date and a start time."; return; }
-      if (svc.value === "Other" && !$("bk-other").value.trim()) { msg.textContent = "Please say what the booking is for."; return; }
+      if (svc.value === "groom" && !$("bk-gbreed").value.trim()) { msg.textContent = "Please add the dog's breed and size."; return; }
       if (!BOOKING_API) { msg.textContent = "Adding from here is not switched on: the page has no booking address. Hard-refresh (Ctrl+Shift+R) and try again."; return; }
-      goBtn.disabled = true; msg.style.color = ""; msg.textContent = "Adding to the calendar\u2026";
+      goBtn.disabled = true; msg.style.color = ""; msg.textContent = "Adding to the calendar…";
+      var label = svc.options[svc.selectedIndex].text;
       try {
         var sess = (await sb.auth.getSession()).data.session;
         if (!sess) throw new Error("You were signed out. Please sign in again.");
-        var email = $("bk-email").value.trim();
         var res = await fetch(BOOKING_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
-          action: "manual_book", token: sess.access_token, service: svc.value, otherService: $("bk-other").value, name: name, dog: $("bk-dog").value,
-          email: email, phone: $("bk-phone").value, notes: $("bk-notes").value, date: date, time: time, minutes: Number($("bk-min").value),
-          notify: !!(email && $("bk-notify").checked), allowOverlap: allow }) });
+          action: "manual_book", token: sess.access_token, service: svc.value, name: w.name, dog: w.dog, email: w.email, phone: w.phone, notes: $("bk-notes").value,
+          date: date, time: time, minutes: lengthNow(), walkType: $("bk-wtype").value, extraDogs: Number($("bk-wextra").value), pkg: $("bk-gpkg").value, addons: addons(), breed: $("bk-gbreed").value,
+          guests: Number($("bk-pguests").value), humans: Number($("bk-phumans").value), space: $("bk-pspace").value,
+          notify: !!(w.email && $("bk-notify").checked), invite: w.invite, allowOverlap: allow }) });
         var txt = await res.text(), j;
         try { j = JSON.parse(txt); } catch (e) { throw new Error("The booking system gave an unexpected reply. It probably needs the latest version deployed (see ADD-BOOKING-SETUP.md)."); }
         if (j.conflict) {
@@ -3098,10 +3255,12 @@ function noteAnswers(ans) {
           return;
         }
         if (!j.ok) throw new Error(j.error || "The booking system refused the request.");
-        reset(); msg.style.color = "";
-        msg.textContent = "Added to Google Calendar" + (j.emailed ? " and the customer was emailed" : "") + (j.recorded ? "." : ". It will show in the lists below within 5 minutes.");
-        ["bk-name", "bk-dog", "bk-email", "bk-phone", "bk-notes", "bk-other"].forEach(function (id) { $(id).value = ""; });
-        $("bk-notify-w").style.display = "none";
+        resetWarn(); msg.style.color = "";
+        msg.textContent = "Added to Google Calendar" + (j.emailed ? ", and the client was emailed a confirmation" : "") + (j.invited ? ". An invitation to set up their account was emailed" : (j.existed && w.invite ? ". They already have an account, so no invitation was sent" : "")) + (j.recorded ? "." : ". It will show in the lists below within 5 minutes.") + (j.inviteError ? " " + j.inviteError : "");
+        if (w.channel === "phone") paintSms(w, label);
+        ["bk-notes", "bk-gbreed"].forEach(function (id) { $(id).value = ""; });
+        [].forEach.call(document.querySelectorAll(".bk-gadd"), function (c) { c.checked = false; }); paintSvc();
+        if (mode === "new") { ["bk-name", "bk-dog", "bk-email", "bk-phone"].forEach(function (id) { $(id).value = ""; }); syncNotify(); }
         await load();
       } catch (e) {
         msg.style.color = "var(--bad)"; msg.textContent = "Could not add it: " + (e && e.message ? e.message : "please try again, or add it in Google Calendar.");
