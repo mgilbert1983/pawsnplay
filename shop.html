@@ -174,6 +174,10 @@ button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--
 .prod button.addbtn:hover:not(:disabled), .prod a.addbtn:hover { transform: translateY(2px); box-shadow: 0 3px 0 rgba(70,49,184,.45); }
 .prod button.addbtn.done, .prod button.addbtn.done:hover:not(:disabled) { background: #fff; color: var(--deep); }
 @media (max-width: 520px) { .search { width: 100%; max-width: none; } .pimg .price { font-size: .82rem; padding: 7px 10px; top: 8px; right: 8px; } .pbody { padding: 14px 12px 14px; } }
+.kind { position: absolute; z-index: 2; top: 12px; left: 12px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--deep); box-shadow: 0 2px 8px rgba(70,49,184,.2); pointer-events: none; }
+.kind svg { width: 24px; height: 24px; }
+.prod button.addbtn, .prod a.addbtn, .prod button.addbtn:hover:not(:disabled), .prod a.addbtn:hover { box-shadow: none; }
+@media (max-width: 520px) { .kind { width: 34px; height: 34px; top: 8px; left: 8px; } .kind svg { width: 18px; height: 18px; } }
 </style>
 </head>
 <body>
@@ -398,10 +402,31 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     b.onclick = function () { onAdd(); b.classList.add("done"); t.textContent = "Added"; clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("done"); t.textContent = label; }, 1300); };
     return b;
   }
+  var KIND_ICONS = {
+    food: '<path d="M4 13h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M7 13V9a5 5 0 0 1 10 0v4"/><path d="M12 4v-2"/>',
+    cloth: '<path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
+    toy: '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c4 2 4 11 0 13M18.5 5.5c-4 2-4 11 0 13"/>',
+    care: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+    paw: '<circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="18" cy="10" r="2"/><path d="M12 12c-3 0-5 3-5 5 0 2 2 2 5 1 3 1 5 1 5-1 0-2-2-5-5-5z"/>'
+  };
+  function kindOf(item) {
+    var t = ((item.category || "") + " " + (item.name || "")).toLowerCase();
+    if (/balm|shampoo|wash|spray|lotion|soap/.test((item.name || "").toLowerCase())) return "care";
+    if (/cake|treat|cookie|food|bone|snack|chew|bag|biscuit|bakery|meal/.test(t)) return "food";
+    if (/cloth|apparel|shirt|sweat|hoodie|jacket|coat|sock|bandana|collar|harness|leash|accessor|wear|hat/.test(t)) return "cloth";
+    if (/toy|ball|plush|squeak|rope|fetch|game/.test(t)) return "toy";
+    if (/balm|care|groom|shampoo|health|wash|spray/.test(t)) return "care";
+    return "paw";
+  }
+  function iconBadge(item) {
+    var s = el("span", "kind"); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + KIND_ICONS[kindOf(item)] + '</svg>';
+    return s;
+  }
   function card(item) {
     var linkable = !item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "");
     var c = el("article", "prod" + (state.focus === item.id ? " spot" : "")), pi = el("div", "pimg");
-    photo(pi, item, true);
+    photo(pi, item, true); pi.appendChild(iconBadge(item));
     var link = function (kid, label) { var a = el("a"); a.href = "shop.html?item=" + encodeURIComponent(item.id); if (label) a.setAttribute("aria-label", label); a.appendChild(kid); return a; };
     c.appendChild(linkable ? link(pi, "See details for " + item.name) : pi);
     var b = el("div", "pbody"), h3 = el("h3", "pname");
