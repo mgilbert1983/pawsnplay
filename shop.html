@@ -159,29 +159,21 @@ button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--
 }
 @media (prefers-reduced-motion: reduce) { .skel i { animation: none; } .prod, .pimg img { transition: none; } }
 
-/* ===== store look shared with the home page: purple cards, image-led, price stickers ===== */
-.prod { background: #4631b8; color: #fff; box-shadow: 0 14px 28px rgba(70,49,184,.28); }
-@media (hover: hover) { .prod:hover { transform: translateY(-6px); box-shadow: 0 22px 38px rgba(70,49,184,.4); } }
-.pimg { margin: 0; border-radius: 0; background: var(--pink); }
-.pimg .price { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 9px 13px; border-radius: 999px; background: var(--deep); color: #fff; font-size: .98rem; transform: rotate(4deg); box-shadow: 0 4px 0 rgba(0,0,0,.25); border: 2px solid #fff; transition: transform .25s ease; pointer-events: none; }
+/* ===== store look shared with the home page: pink cards, photo on top, price stickers ===== */
+.prod { background: var(--pink); color: var(--deep); box-shadow: 0 12px 26px rgba(123,104,238,.18); }
+@media (hover: hover) { .prod:hover { transform: translateY(-6px); box-shadow: 0 20px 36px rgba(123,104,238,.3); } }
+.pimg { margin: 0; border-radius: 0; background: #fde9fe; }
+.pimg .price { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 9px 13px; border-radius: 999px; background: var(--deep); color: #fff; font-size: .98rem; transform: rotate(4deg); box-shadow: 0 4px 0 rgba(0,0,0,.22); border: 2px solid #fff; transition: transform .25s ease; pointer-events: none; }
 @media (hover: hover) { .prod:hover .pimg .price { transform: rotate(0) scale(1.06); } }
-.ptag { background: rgba(255,255,255,.92); }
 .pbody { padding: 16px 18px 18px; }
-.pbody .ptag { position: static; display: block; margin: 0 0 6px; padding: 0; background: none; color: var(--pink); font-size: .68rem; text-align: left; }
-.pname, .prod .pname a { color: #fff; }
-.pdesc { color: rgba(255,255,255,.84); }
-button.opt { background: transparent; border-color: rgba(255,255,255,.5); color: #fff; }
-button.opt:hover:not(:disabled) { background: rgba(255,255,255,.16); }
-button.opt[aria-checked="true"] { background: #fff; border-color: #fff; color: var(--deep); }
-.pbuy select { border-color: transparent; }
+.pbody .ptag { position: static; display: block; margin: 0 0 6px; padding: 0; background: none; color: var(--purple); font-size: .68rem; text-align: left; }
+.pname, .prod .pname a { color: var(--deep); }
+.pdesc { color: var(--text); }
 .prow { padding-top: 16px; }
-.prod button.addbtn, .prod a.addbtn { width: 100%; background: var(--pink); color: var(--deep); box-shadow: 0 5px 0 rgba(0,0,0,.18); }
-.prod button.addbtn:hover:not(:disabled), .prod a.addbtn:hover { background: #fde6fe; color: var(--deep); transform: translateY(2px); box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.prod button.addbtn, .prod a.addbtn { width: 100%; box-shadow: 0 5px 0 rgba(70,49,184,.45); }
+.prod button.addbtn:hover:not(:disabled), .prod a.addbtn:hover { transform: translateY(2px); box-shadow: 0 3px 0 rgba(70,49,184,.45); }
 .prod button.addbtn.done, .prod button.addbtn.done:hover:not(:disabled) { background: #fff; color: var(--deep); }
-.skel { background: #4631b8; }
-.skel i { background: linear-gradient(100deg, #6d5ae0 30%, #8573ee 50%, #6d5ae0 70%) 0 0 / 220% 100%; }
-@media (max-width: 520px) { .search { width: 100%; max-width: none; } .pimg .price { font-size: .82rem; padding: 7px 10px; top: 8px; right: 8px; } .pbody { padding: 0 12px 14px; } }
-
+@media (max-width: 520px) { .search { width: 100%; max-width: none; } .pimg .price { font-size: .82rem; padding: 7px 10px; top: 8px; right: 8px; } .pbody { padding: 14px 12px 14px; } }
 </style>
 </head>
 <body>
