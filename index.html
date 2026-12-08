@@ -1422,38 +1422,69 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 
 /* =========================================================
    REFERRAL BAND
-   Headline on the left, three connected steps, dog badge on the right,
-   small print under a hairline.
+   Headline + steps on the left, two "free coffee" tickets in the middle
+   (one for the new guest, one for the member who sent them), dog badge on the right.
 ========================================================= */
-.refer { background: var(--purple); color: #fff; padding: 16px 6% 12px; position: relative; z-index: 3; }
+.refer { background: var(--purple); color: #fff; padding: 20px 6% 12px; position: relative; z-index: 3; overflow: hidden; }
 .refer, .refer * { text-align: left; text-justify: auto; word-spacing: normal; letter-spacing: normal; }
 .refer p, .refer h2, .refer ol { max-width: none; width: auto; }
 .refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
-.refer-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 30px; }
-.refer-head { flex: 0 0 auto; }
-.refer .refer-eyebrow { margin: 0 0 4px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
+.refer-head { flex: 0 0 392px; min-width: 0; }
+.refer .refer-eyebrow { margin: 0 0 6px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
 .refer .refer-eyebrow i { margin-right: 6px; }
-.refer h2 { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.1; margin: 0; color: #fff; }
+.refer h2 { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.08; margin: 0 0 12px; color: #fff; }
 .refer h2 em { display: block; font-style: normal; color: var(--pink); }
-.refer-steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 0; flex: 1; min-width: 0; }
-.refer-steps li { position: relative; display: flex; align-items: center; gap: 10px; flex: 1 1 0; min-width: 0; font-weight: 600; font-size: .92rem; line-height: 1.2; padding-right: 20px; }
-.refer-steps li:not(:last-child)::after { content: "\203A"; position: absolute; right: 2px; top: 50%; transform: translateY(-54%); font-size: 1.6rem; line-height: 1; color: rgba(255,255,255,.5); }
-.refer-steps b { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: .95rem; }
+.refer-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 6px; }
+.refer-steps li { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.15); border-radius: 999px; padding: 3px 12px 3px 3px; font-weight: 600; font-size: .8rem; line-height: 1.2; white-space: nowrap; }
+.refer-steps b { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--pink); color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: .72rem; }
+
+.refer-tix { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 0; }
+.refer-ticket { position: relative; display: flex; align-items: center; gap: 12px; flex: 0 1 205px; min-width: 0; background: var(--pink); color: var(--purple-deep); border-radius: 14px; padding: 12px 16px 12px 12px; animation: refer-float 4.5s ease-in-out infinite; transition: transform .25s ease; }
+.refer-ticket.t1 { transform: rotate(-3deg); }
+.refer-ticket.t2 { transform: rotate(2.5deg); animation-delay: -2.2s; }
+.refer-ticket::before, .refer-ticket::after { content: ""; position: absolute; left: 56px; width: 14px; height: 14px; border-radius: 50%; background: var(--purple); transform: translateX(-50%); }
+.refer-ticket::before { top: -7px; }
+.refer-ticket::after { bottom: -7px; }
+.rt-ico { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 6px; border-radius: 50%; background: var(--purple); color: #fff; display: grid; place-items: center; font-size: 1.1rem; position: relative; }
+.rt-ico::after { content: ""; position: absolute; right: -11px; top: -6px; bottom: -6px; border-right: 2px dashed rgba(91,71,207,.35); }
+.rt-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.rt-body small { font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.rt-body strong { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.05; margin: 2px 0; white-space: nowrap; }
+.rt-body span { font-size: .72rem; font-weight: 600; opacity: .85; }
+.refer-plus { flex: 0 0 auto; z-index: 2; width: 30px; height: 30px; margin: 0 -9px; border-radius: 50%; background: #fff; color: var(--purple-deep); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.2rem; line-height: 1; }
+@keyframes refer-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@media (hover: hover) {
+  .refer-ticket:hover { transform: rotate(0deg) scale(1.04); animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .refer-ticket { animation: none; } }
+
 .refer-dog { flex: 0 0 auto; }
-.refer .refer-fine { max-width: 1000px; margin: 12px auto 0; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.2); font-size: .74rem; line-height: 1.4; color: rgba(255,255,255,.82); }
-@media (max-width: 900px) {
-  .refer-main { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .refer-steps { width: 100%; }
+.refer .refer-fine { max-width: 1000px; margin: 14px auto 0; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.2); font-size: .74rem; line-height: 1.4; color: rgba(255,255,255,.82); }
+
+@media (max-width: 1120px) {
+  .refer-in { flex-wrap: wrap; gap: 16px; }
+  .refer-head { flex: 1 1 60%; }
+  .refer-dog { order: 2; margin-left: auto; }
+  .refer-tix { order: 3; flex: 1 1 100%; }
 }
 @media (max-width: 760px) {
-  .refer { padding: 16px 16px 12px; }
-  .refer-in { align-items: flex-start; gap: 14px; }
-  .refer-dog { --d: 64px !important; order: 2; }
-  .refer h2 { font-size: 1.35rem; }
-  .refer-steps { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .refer-steps li { flex: none; padding-right: 0; font-size: .9rem; }
-  .refer-steps li:not(:last-child)::after { display: none; }
-  .refer-steps b { width: 26px; height: 26px; font-size: .85rem; }
+  .refer { padding: 18px 16px 12px; }
+  .refer-in { gap: 14px; align-items: flex-start; }
+  .refer h2 { font-size: 1.4rem; }
+  .refer-dog { --d: 68px !important; }
+  .refer-tix { margin-top: 2px; }
+  .refer-steps { gap: 4px; flex-wrap: nowrap; }
+  .refer-steps li { font-size: .7rem; padding: 3px 9px 3px 3px; gap: 5px; }
+  .refer-steps b { width: 17px; height: 17px; font-size: .62rem; }
+  .refer h2 { margin-bottom: 10px; }
+  .refer-ticket { flex: 1 1 0; padding: 10px 10px 10px 8px; gap: 8px; }
+  .refer-ticket::before, .refer-ticket::after { left: 42px; width: 12px; height: 12px; }
+  .refer-ticket::before { top: -6px; } .refer-ticket::after { bottom: -6px; }
+  .rt-ico { width: 34px; height: 34px; margin-right: 4px; font-size: .9rem; }
+  .rt-ico::after { right: -9px; }
+  .rt-body strong { font-size: 1rem; white-space: normal; }
+  .rt-body span { font-size: .66rem; }
+  .rt-body small { font-size: .56rem; }
 }
 
 /* =========================================================
@@ -1589,18 +1620,27 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 <!-- REFERRAL -->
 <section class="refer" id="refer" aria-labelledby="refer-h">
   <div class="refer-in">
-    <div class="refer-main">
-      <div class="refer-head">
-        <p class="refer-eyebrow"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Refer a friend</p>
-        <h2 id="refer-h">Tell us who sent you. <em>Coffee's on us.</em></h2>
-      </div>
+    <div class="refer-head">
+      <p class="refer-eyebrow"><i class="fa-solid fa-heart" aria-hidden="true"></i> Refer a friend</p>
+      <h2 id="refer-h">Tell us who sent you. <em>Coffee's on us.</em></h2>
       <ol class="refer-steps">
-        <li><b>1</b><span>Come in for the first time</span></li>
-        <li><b>2</b><span>Say the member's name</span></li>
-        <li><b>3</b><span>You both get a free coffee</span></li>
+        <li><b>1</b> Come in</li>
+        <li><b>2</b> Say the member's name</li>
+        <li><b>3</b> Enjoy</li>
       </ol>
     </div>
-    <span class="refer-dog" data-pnp-dog="green" data-size="92" data-bg="pink"></span>
+    <div class="refer-tix">
+      <div class="refer-ticket t1">
+        <span class="rt-ico"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
+        <span class="rt-body"><small>For you</small><strong>Free coffee</strong><span>on your first visit</span></span>
+      </div>
+      <span class="refer-plus" aria-hidden="true">+</span>
+      <div class="refer-ticket t2">
+        <span class="rt-ico"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
+        <span class="rt-body"><small>For them</small><strong>Free coffee</strong><span>on their next visit</span></span>
+      </div>
+    </div>
+    <span class="refer-dog" data-pnp-dog="green" data-size="96" data-bg="pink"></span>
   </div>
   <p class="refer-fine">New guests only. One free coffee per new guest; a member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</p>
 </section>
