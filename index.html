@@ -1431,10 +1431,14 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .refer-head { flex: 1 1 0; min-width: 0; }
 .refer h2 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.02; margin: 0 0 4px; color: var(--rink); }
-.refer h2 em { position: relative; display: inline-block; margin-top: 2px; font-style: normal; transform: rotate(-2deg); transform-origin: left center; z-index: 0; }
+.refer .rl { display: block; width: max-content; max-width: none; white-space: nowrap; }
+.refer .refer-sub.wrap .rl { white-space: normal; width: auto; }
+.refer h2 em { position: relative; display: block; width: max-content; margin-top: 2px; font-style: normal; transform: rotate(-2deg); transform-origin: left center; z-index: 0; }
 .refer h2 em::before { content: ""; position: absolute; z-index: -1; left: -4px; right: -6px; bottom: 1px; height: 46%; background: var(--pink); border-radius: 4px; }
 .refer .refer-sub { margin: 8px 0 0; font-size: .84rem; font-weight: 600; line-height: 1.35; }
 
+.refer-slash { flex: 0 0 34px; align-self: stretch; color: var(--rink); }
+.refer-slash svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .refer-tix { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
 .refer-ticket { --r: 8px; position: relative; display: flex; align-items: stretch; flex: 0 0 196px; min-width: 0; color: var(--purple-deep); animation: refer-float 4.5s ease-in-out infinite; transition: transform .25s ease;
   background:
@@ -1459,10 +1463,12 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 
 .refer-dog { flex: 0 0 auto; }
 .refer .refer-fine { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; font-size: .68rem; line-height: 1.3; opacity: .9; }
-.refer-star { flex: 0 0 auto; width: 1.7em; height: 1.7em; margin: -.35em 0 0 -.1em; color: var(--rink); animation: refer-spin 4s linear infinite; }
+.refer-star { flex: 0 0 auto; width: 1.7em; height: 1.7em; margin: .1em 0 0 -.1em; color: var(--rink); animation: refer-spin 4s linear infinite; }
 @keyframes refer-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 960px) {
+  .refer-slash { display: none; }
+  .refer .refer-sub .rl { white-space: normal; width: auto; }
   .refer-in { flex-wrap: wrap; gap: 12px; }
   .refer-head { flex: 1 1 60%; }
   .refer-dog { order: 2; margin-left: auto; }
@@ -1616,10 +1622,11 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 <section class="refer" id="refer" aria-labelledby="refer-h">
   <div class="refer-in">
     <div class="refer-head">
-      <h2 id="refer-h">Name-drop a friend. <em>Coffee's on us!</em></h2>
-      <p class="refer-sub">Say the member's name and you both get a free coffee.</p>
+      <h2 id="refer-h"><span class="rl">Name-drop a friend.</span> <em class="rl">Coffee's on us!</em></h2>
+      <p class="refer-sub"><span class="rl">Say the member's name and you both get a free coffee.</span></p>
       <p class="refer-fine"><svg class="refer-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>New guests only. One per new guest. A member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</span></p>
     </div>
+    <span class="refer-slash" aria-hidden="true"><svg viewBox="0 0 40 100" preserveAspectRatio="none"><line x1="2" y1="100" x2="38" y2="0" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></span>
     <div class="refer-tix">
       <div class="refer-ticket t1">
         <span class="rt-stub" aria-hidden="true">No. 0001</span>
@@ -2164,6 +2171,28 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   </div>
 </div>
 <script>
+/* Referral band: on desktop, scale the headline and the line under it so the longest line spans the full width of the text column */
+(function () {
+  var head = document.querySelector('.refer-head');
+  if (!head) return;
+  var wide = window.matchMedia('(min-width: 961px)');
+  function fit(box, cap, min) {
+    box.style.fontSize = ''; box.classList.remove('wrap');
+    if (!wide.matches) return;
+    var lines = box.querySelectorAll('.rl'), w = head.clientWidth - 8, widest = 0, i;
+    for (i = 0; i < lines.length; i++) widest = Math.max(widest, lines[i].offsetWidth);
+    if (!widest || w <= 0) return;
+    var cur = parseFloat(getComputedStyle(box).fontSize), fs = Math.min(cap, cur * w / widest);
+    if (min && fs < min) { fs = min; box.classList.add('wrap'); }   /* too narrow to fit on one line: keep it readable and let it wrap */
+    box.style.fontSize = fs.toFixed(2) + 'px';
+  }
+  function run() { fit(head.querySelector('h2'), 46, 26); fit(head.querySelector('.refer-sub'), 22, 13.5); }
+  run();
+  window.addEventListener('resize', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+  window.addEventListener('load', run);
+})();
+
 (function () {
   'use strict';
 
