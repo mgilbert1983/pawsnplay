@@ -1445,6 +1445,26 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   .refer-steps b { width: 20px; height: 20px; font-size: .75rem; }
   .refer .refer-fine { font-size: .68rem; }
 }
+
+/* =========================================================
+   THREE FEATURE CARDS
+   Pink cards, photo on top, purple icon badge, left-aligned copy.
+========================================================= */
+.three-column-section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; max-width: 1040px; margin: 0 auto; padding: 56px 24px; align-items: stretch; }
+.three-column-section > .centered-content { grid-column: 1 / -1; flex: none; max-width: none; margin: 10px 0 0; }
+.three-column-section .column { display: flex; flex-direction: column; flex: none; min-width: 0; background: var(--pink); border-radius: 28px; overflow: hidden; text-align: left; transition: transform .25s ease; }
+.three-column-section .column img { display: block; flex: none; width: 100%; max-width: none; height: 210px; margin: 0; border-radius: 0; object-fit: cover; }
+.three-column-section .column .col-ico { flex: none; position: relative; z-index: 1; width: 48px; height: 48px; margin: -24px 0 0 24px; border-radius: 50%; background: var(--purple); color: #fff; border: 4px solid var(--pink); display: grid; place-items: center; font-size: 1.1rem; box-sizing: content-box; }
+.three-column-section .column h2 { display: block; font-size: 1.5rem; line-height: 1.15; min-height: 2.3em; margin: 14px 24px 8px; text-align: left; text-wrap: balance; }
+.three-column-section .column p { margin: 0 24px 26px; max-width: none; width: auto; text-align: left; line-height: 1.6; }
+@media (hover: hover) {
+  .three-column-section .column:hover { transform: translateY(-4px); }
+}
+.three-column-section .column img:hover { animation: none; }
+@media (max-width: 900px) {
+  .three-column-section { grid-template-columns: 1fr; max-width: 520px; gap: 20px; padding: 40px 18px; }
+  .three-column-section .column h2 { min-height: 0; }
+}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }</style></noscript>
@@ -1591,18 +1611,21 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 <section class="three-column-section">
   <div class="column">
     <img src="https://iili.io/KgohlEP.md.png" alt="" loading="lazy" decoding="async">
+    <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
     <h2>Pawsitive Social Spaces</h2>
     <p>At Paws n' Play, we've built a dog-friendly café where tails wag and conversations flow. Our open, social layout encourages pups and their people to mingle, relax, and make new friends in a cheerful, welcoming space.</p>
   </div>
 
   <div class="column">
     <img src="https://iili.io/KgxBdXI.md.png" alt="" loading="lazy" decoding="async">
+    <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-shield-dog"></i></span>
     <h2>Safe &amp; Sound</h2>
     <p>Your dog's safety and comfort come first. Our trained, dog-loving team maintains a clean, secure environment with supervised play areas designed for all sizes and temperaments.</p>
   </div>
 
   <div class="column">
     <img src="https://iili.io/KgxYDRS.md.png" alt="" loading="lazy" decoding="async">
+    <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-mug-hot"></i></span>
     <h2>Crafted Comforts</h2>
     <p>While your dog enjoys the good life, you can too. Our café serves artisanal, in-house coffee, hand-crafted desserts, and local treats made with care and quality ingredients.</p>
   </div>
