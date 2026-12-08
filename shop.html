@@ -161,13 +161,13 @@ button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--
 
 /* ===== store look shared with the home page: purple cards, image-led, price stickers ===== */
 .prod { background: #4631b8; color: #fff; box-shadow: 0 14px 28px rgba(70,49,184,.28); }
-@media (hover: hover) { .prod:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 22px 38px rgba(70,49,184,.4); } }
+@media (hover: hover) { .prod:hover { transform: translateY(-6px); box-shadow: 0 22px 38px rgba(70,49,184,.4); } }
 .pimg { margin: 0; border-radius: 0; background: var(--pink); }
-.pimg::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, #4631b8 0%, rgba(70,49,184,.55) 18%, rgba(70,49,184,0) 46%); }
-.pimg .price { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 9px 13px; border-radius: 999px; background: var(--pink); color: var(--deep); font-size: .98rem; transform: rotate(4deg); box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .25s ease; pointer-events: none; }
-@media (hover: hover) { .prod:hover .pimg .price { transform: rotate(-3deg) scale(1.08); } }
+.pimg .price { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 9px 13px; border-radius: 999px; background: var(--deep); color: #fff; font-size: .98rem; transform: rotate(4deg); box-shadow: 0 4px 0 rgba(0,0,0,.25); border: 2px solid #fff; transition: transform .25s ease; pointer-events: none; }
+@media (hover: hover) { .prod:hover .pimg .price { transform: rotate(0) scale(1.06); } }
 .ptag { background: rgba(255,255,255,.92); }
-.pbody { position: relative; z-index: 2; margin-top: -34px; padding: 0 18px 18px; }
+.pbody { padding: 16px 18px 18px; }
+.pbody .ptag { position: static; display: block; margin: 0 0 6px; padding: 0; background: none; color: var(--pink); font-size: .68rem; text-align: left; }
 .pname, .prod .pname a { color: #fff; }
 .pdesc { color: rgba(255,255,255,.84); }
 button.opt { background: transparent; border-color: rgba(255,255,255,.5); color: #fff; }
@@ -180,23 +180,8 @@ button.opt[aria-checked="true"] { background: #fff; border-color: #fff; color: v
 .prod button.addbtn.done, .prod button.addbtn.done:hover:not(:disabled) { background: #fff; color: var(--deep); }
 .skel { background: #4631b8; }
 .skel i { background: linear-gradient(100deg, #6d5ae0 30%, #8573ee 50%, #6d5ae0 70%) 0 0 / 220% 100%; }
-@media (max-width: 520px) { .ptag { display: none; } .search { width: 100%; max-width: none; } .pimg .price { font-size: .82rem; padding: 7px 10px; top: 8px; right: 8px; } .pbody { padding: 0 12px 14px; } }
+@media (max-width: 520px) { .search { width: 100%; max-width: none; } .pimg .price { font-size: .82rem; padding: 7px 10px; top: 8px; right: 8px; } .pbody { padding: 0 12px 14px; } }
 
-/* purple band behind the whole product area, like the home page */
-.shop-wrap { background: var(--deep); box-shadow: 0 0 0 100vmax var(--deep); clip-path: inset(0 -100vmax); padding: 40px 0 90px; }
-button.chip[aria-pressed="true"], button.chip[aria-pressed="true"]:hover:not(:disabled) { background: #fff; color: var(--deep); }
-button.chip[aria-pressed="true"] .n { background: var(--pink); }
-.search input { border-color: transparent; }
-.empty { color: #fff; }
-.detail h1 { color: #fff; }
-.detail .dprice { color: var(--pink); }
-.detail .ddesc { color: rgba(255,255,255,.88); }
-.dbar button.addbtn { background: var(--pink); color: var(--deep); box-shadow: 0 5px 0 rgba(0,0,0,.18); }
-.dbar button.addbtn:hover:not(:disabled) { background: #fde6fe; color: var(--deep); transform: translateY(2px); box-shadow: 0 3px 0 rgba(0,0,0,.18); }
-.dbar button.addbtn.done, .dbar button.addbtn.done:hover:not(:disabled) { background: #fff; }
-.stepper { background: rgba(255,255,255,.16); }
-.stepper b { color: #fff; }
-.detail .dimg { border-color: var(--pink); }
 </style>
 </head>
 <body>
@@ -424,11 +409,11 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   function card(item) {
     var linkable = !item.url && /^[A-Za-z0-9_-]+$/.test(item.id || "");
     var c = el("article", "prod" + (state.focus === item.id ? " spot" : "")), pi = el("div", "pimg");
-    photo(pi, item, true); pi.appendChild(el("span", "ptag", item.category));
+    photo(pi, item, true);
     var link = function (kid, label) { var a = el("a"); a.href = "shop.html?item=" + encodeURIComponent(item.id); if (label) a.setAttribute("aria-label", label); a.appendChild(kid); return a; };
     c.appendChild(linkable ? link(pi, "See details for " + item.name) : pi);
     var b = el("div", "pbody"), h3 = el("h3", "pname");
-    if (linkable) h3.appendChild(link(document.createTextNode(item.name))); else h3.textContent = item.name; b.appendChild(h3);
+    b.appendChild(el("span", "ptag", item.category)); if (linkable) h3.appendChild(link(document.createTextNode(item.name))); else h3.textContent = item.name; b.appendChild(h3);
     if (item.description) b.appendChild(el("p", "pdesc", item.description));
     var price = el("p", "price", fmt(item.variations[0].cents)), row = el("div", "prow");
     var pick = picker(item, function (k) { price.textContent = fmt(item.variations[k].cents); });

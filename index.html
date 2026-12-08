@@ -1169,13 +1169,13 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 .shop-featured { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 232px; gap: 16px; }
 .shop-featured a.sf-card { position: relative; display: block; overflow: hidden; border-radius: 28px; background: var(--pink); color: #fff; text-decoration: none; text-align: left; isolation: isolate; box-shadow: 0 14px 30px rgba(20,10,70,.3); transition: transform .25s ease, box-shadow .25s ease; }
 .shop-featured a.sf-card:first-child { grid-column: span 2; grid-row: span 2; }
-.shop-featured a.sf-card:hover, .shop-featured a.sf-card:focus-visible { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 22px 40px rgba(20,10,70,.42); outline: none; }
+.shop-featured a.sf-card:hover, .shop-featured a.sf-card:focus-visible { transform: translateY(-6px); box-shadow: 0 22px 40px rgba(20,10,70,.42); outline: none; }
 .sf-img { position: absolute; inset: 0; z-index: -2; display: flex; align-items: center; justify-content: center; font-size: 64px; background: var(--pink); }
 .sf-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
 .shop-featured a.sf-card:hover .sf-img img { transform: scale(1.07); }
 .sf-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(62,42,168,.94) 0%, rgba(62,42,168,.55) 34%, rgba(62,42,168,0) 62%); }
 .sf-price { position: absolute; top: 14px; right: 14px; margin: 0; background: var(--pink); color: var(--purple-deep); font-weight: 800; font-size: 15px; line-height: 1; padding: 9px 13px; border-radius: 999px; transform: rotate(4deg); box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .25s ease; }
-.shop-featured a.sf-card:hover .sf-price { transform: rotate(-3deg) scale(1.08); }
+.shop-featured a.sf-card:hover .sf-price { transform: scale(1.08); }
 .sf-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 64px 18px 20px; text-align: left; }
 .sf-name { margin: 0; font-weight: 800; font-size: 17px; line-height: 1.2; color: #fff; text-align: left; text-wrap: balance; }
 .sf-card:first-child .sf-name { font-size: clamp(22px, 2.6vw, 30px); }
