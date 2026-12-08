@@ -223,7 +223,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #gym-add input, #gym-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
-.wclock .wm, .wclock .whr { transition: transform 1.2s cubic-bezier(.45,.05,.2,1); }
+.wclock .wm, .wclock .whr { transition: transform 1.2s cubic-bezier(.45,.05,.2,1); } .wclock.ck-now .wm, .wclock.ck-now .whr { transition: none !important; }
 .wclock { flex: none; color: inherit; } .wclock .wm, .wclock .whr { transform-origin: 12px 12px; transform-box: view-box; }
 .rdy-t .wclock { width: 22px; height: 22px; } .wclock.mini { width: 18px; height: 18px; }
 button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer { display: inline-flex; align-items: center; gap: 7px; }
@@ -1746,11 +1746,13 @@ function noteAnswers(ans) {
   /* ---- Clock icons: hands turn on hover/tap, settle where they land, and carry on from there next time ---- */
   var CK_TRIG = ".rdy, .rdy-t, .rtable tr, .ptable tr, .when, .appt-timer, button.clk, .tdh-clock, .appt > summary, .gcard .clock, .wclock";
   var CK_REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function ckSet(svg) { var st = svg.__ck; if (!st) return null; var a = svg.querySelector(".wm"), b = svg.querySelector(".whr");
-    if (a) a.style.transform = "rotate(" + st.m + "deg)"; if (b) b.style.transform = "rotate(" + st.h + "deg)"; return st; }
+  function ckSet(svg, instant) { var st = svg.__ck; if (!st) return null; var a = svg.querySelector(".wm"), b = svg.querySelector(".whr");
+    if (instant) svg.classList.add("ck-now");
+    if (a) a.style.transform = "rotate(" + st.m + "deg)"; if (b) b.style.transform = "rotate(" + st.h + "deg)";
+    if (instant) { void svg.getBoundingClientRect(); svg.classList.remove("ck-now"); } return st; }
   var CK_MEM = {};                                                                // remembers resting hands when a list redraws
   function ckKey(svg) { var t = svg.closest(".rdy, .rtable tr, .ptable tr, .appt, .gcard, .tdh-clock, .when"); return (t ? t.textContent.replace(/\s+/g, " ").slice(0, 70) : "") + "|" + (svg.parentNode && svg.parentNode.className || ""); }
-  function ckState(svg) { if (!svg.__ck) { var k = ckKey(svg), m = CK_MEM[k]; svg.__ck = { m: m ? m.m : 0, h: m ? m.h : 0, last: null, busy: 0, key: k }; if (m) ckSet(svg); } return svg.__ck; }
+  function ckState(svg) { if (!svg.__ck) { var k = ckKey(svg), m = CK_MEM[k]; svg.__ck = { m: m ? m.m : 0, h: m ? m.h : 0, last: null, busy: 0, key: k }; if (m) ckSet(svg, true); } return svg.__ck; }
   function ckSpin(trig) {
     if (CK_REDUCE) return;
     (trig.matches(".wclock") ? [trig] : [].slice.call(trig.querySelectorAll(".wclock"))).forEach(function (svg) {
@@ -1760,11 +1762,14 @@ function noteAnswers(ans) {
   }
   function ckLive(svg, h, mm) {                                                   // the header clock keeps real time but never snaps back
     var st = ckState(svg);
-    if (st.last == null) { st.m = mm * 6; st.h = (h % 12) * 30 + mm * 0.5 - 120.5; }
-    else { var dm = (mm - st.last + 60) % 60; st.m += dm * 6; st.h += dm * 0.5; }
-    st.last = mm; ckSet(svg);
+    var jump = st.last == null, dm = 0;
+    if (jump) { st.m = mm * 6; st.h = (h % 12) * 30 + mm * 0.5 - 120.5; }
+    else { dm = (mm - st.last + 60) % 60; st.m += dm * 6; st.h += dm * 0.5; jump = dm > 2; }
+    st.last = mm; ckSet(svg, jump);
   }
-  document.addEventListener("mouseover", function (e) { var t = e.target.closest ? e.target.closest(CK_TRIG) : null; if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) ckSpin(t); });
+  var ckX = null, ckY = null;                                                     // a redraw under a resting pointer is not a hover
+  document.addEventListener("mousemove", function (e) { ckX = e.clientX; ckY = e.clientY; }, true);
+  document.addEventListener("mouseover", function (e) { if (e.clientX === ckX && e.clientY === ckY) return; var t = e.target.closest ? e.target.closest(CK_TRIG) : null; if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) ckSpin(t); });
   document.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; var t = e.target.closest ? e.target.closest(CK_TRIG) : null; if (t) ckSpin(t); });
   var tdStat = { playing: 0, attn: 0, waiting: 0, left: 0, reqs: 0 };
   function tdClock() {
