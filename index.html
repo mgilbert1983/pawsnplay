@@ -1424,7 +1424,9 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .refer { background: var(--purple); color: #fff; padding: 14px 6%; position: relative; z-index: 3; }
 .refer-in { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: 22px; }
 .refer-copy { flex: 1; min-width: 0; text-align: left; }
-.refer p, .refer h2, .refer ol { text-align: left; max-width: none; width: auto; }
+.refer, .refer * { text-align: left; text-justify: auto; word-spacing: normal; letter-spacing: normal; }
+.refer p, .refer h2, .refer ol { max-width: none; width: auto; }
+.refer-steps li span { white-space: normal; }
 .refer h2 { font-family: var(--font-display); font-size: clamp(1.15rem, 2.6vw, 1.6rem); line-height: 1.1; margin: 0 0 8px; color: #fff; }
 .refer h2 i { color: var(--pink); margin-right: 8px; font-size: .85em; }
 .refer-steps { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1555,7 +1557,6 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 <!-- REFERRAL -->
 <section class="refer" id="refer" aria-labelledby="refer-h">
   <div class="refer-in">
-    <span class="refer-dog" data-pnp-dog="orange" data-size="84" data-bg="pink"></span>
     <div class="refer-copy">
       <h2 id="refer-h"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Tell us who sent you. Coffee's on us.</h2>
       <ol class="refer-steps">
@@ -1565,6 +1566,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
       </ol>
       <p class="refer-fine">New guests only. One free coffee per new guest; a member can only be named once by the same person. The member who sent you gets theirs on their next visit. Ask at the counter.</p>
     </div>
+    <span class="refer-dog" data-pnp-dog="purple" data-size="84" data-bg="pink"></span>
   </div>
 </section>
 
