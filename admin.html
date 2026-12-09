@@ -300,6 +300,7 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .vxrow .act { margin: 0; }
 .vxalso { display: inline-flex; gap: 8px; align-items: center; }
 .vxalso input { margin: 0; }
+.dogcell { display: flex; align-items: center; gap: 12px; }
 .linkbtn { background: none; border: 0; box-shadow: none; padding: 0; color: var(--deep); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
 tr.hidden { display: none; }
 .pwx { margin-top: 12px; padding: 14px 16px; background: #fdf1fe; border-radius: 16px; display: grid; gap: 10px; }
@@ -2158,7 +2159,7 @@ function noteAnswers(ans) {
       add(btns, btn, mk, ex); add(row, left, btns); add(c, row, panel); add(pl, c);
     });
     var t = $("dog-status"); t.innerHTML = "";
-    var head = el("tr"); ["Dog", "Owner", "Waiver", "Rabies", "Kennel cough"].forEach(function (h) { add(head, el("th", null, h)); }); add(t, head);
+    var head = el("tr"); ["Dog", "Owner", "Waiver", "Rabies", "Kennel cough", ""].forEach(function (h) { add(head, el("th", null, h)); }); add(t, head);
     var only = $("only-problems").checked;
     D.dogs.forEach(function (d) {
       var owner = D.profiles.filter(function (p) { return p.id === d.owner_id; })[0] || {};
@@ -2168,13 +2169,14 @@ function noteAnswers(ans) {
       if (only && !bad) return;
       var tr = el("tr"), cell = function (s) { var td = el("td"); add(td, s); return td; };
       function vb(s) { return badge({ ok: "OK " + s.d, expired: "Expired " + s.d, pending: "Awaiting review", missing: "Missing" }[s.s], s.s === "ok" ? "ok" : s.s === "pending" ? "warn" : "bad"); }
-      var nm = el("button", "linkbtn", d.name); nm.type = "button"; nm.title = "Show this dog's vaccination files";
-      add(tr, cell(nm), cell(el("span", null, owner.full_name || owner.email || "")), cell(w ? badge("On file", "ok") : badge("None", "bad")), cell(vb(r1)), cell(vb(r2)));
+      var who = el("div", "dogcell"); add(who, dogAvatar(d, true), el("strong", null, d.name));
+      var nm = el("button", "act", "Vaccination files"); nm.type = "button"; nm.setAttribute("aria-expanded", "false");
+      add(tr, cell(who), cell(el("span", null, owner.full_name || owner.email || "")), cell(w ? badge("On file", "ok") : badge("None", "bad")), cell(vb(r1)), cell(vb(r2)), cell(nm));
       add(t, tr);
-      var dr = el("tr", "hidden"), dtd = el("td"); dtd.colSpan = 5; add(dr, dtd); add(t, dr);
-      nm.onclick = function () { if (dr.classList.contains("hidden")) { dtd.textContent = ""; add(dtd, vaxFilesBlock(d)); } dr.classList.toggle("hidden"); };
+      var dr = el("tr", "hidden"), dtd = el("td"); dtd.colSpan = 6; add(dr, dtd); add(t, dr);
+      nm.onclick = function () { if (dr.classList.contains("hidden")) { dtd.textContent = ""; add(dtd, vaxFilesBlock(d)); } dr.classList.toggle("hidden"); nm.setAttribute("aria-expanded", String(!dr.classList.contains("hidden"))); };
     });
-    if (t.rows.length === 1) { var tr2 = el("tr"), td2 = el("td", "muted", D.dogs.length ? "Every dog is up to date." : "No dogs added yet."); td2.colSpan = 5; add(tr2, td2); add(t, tr2); }
+    if (t.rows.length === 1) { var tr2 = el("tr"), td2 = el("td", "muted", D.dogs.length ? "Every dog is up to date." : "No dogs added yet."); td2.colSpan = 6; add(tr2, td2); add(t, tr2); }
   }
   $("only-problems").addEventListener("change", renderRecords);
   async function reviewVax(id, status, btns) {
