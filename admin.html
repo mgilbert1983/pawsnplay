@@ -294,6 +294,14 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #bk-add .bkadd { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 #bk-add .bkinfo { margin: 10px 0 0; color: var(--deep); font-weight: 600; font-size: .92rem; }
 #bk-add .bkgrid + .bkgrid, #bk-add .bkgrid + .bkadd { margin-top: 12px; }
+.vxfiles { margin-top: 12px; display: grid; gap: 8px; }
+.vxfiles h4 { margin: 0; }
+.vxrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; background: #fdf1fe; border-radius: 14px; padding: 10px 14px; }
+.vxrow .act { margin: 0; }
+.vxalso { display: inline-flex; gap: 8px; align-items: center; }
+.vxalso input { margin: 0; }
+.linkbtn { background: none; border: 0; box-shadow: none; padding: 0; color: var(--deep); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
+tr.hidden { display: none; }
 .pwx { margin-top: 12px; padding: 14px 16px; background: #fdf1fe; border-radius: 16px; display: grid; gap: 10px; }
 .pwx.hidden { display: none; }
 .pwx p { margin: 0; }
@@ -1783,6 +1791,46 @@ function noteAnswers(ans) {
     return row;
   }
   // everything staff want to know about a dog, in one block
+  /* Every vaccination file on record for one dog: view it, or file the same document under the other vaccine */
+  function vaxFilesBlock(d) {
+    var box = el("div", "vxfiles"), recs = D.vax.filter(function (r) { return r.dog_id === d.id; });
+    add(box, el("h4", null, "Vaccination files"));
+    if (!recs.length) { add(box, el("p", "muted", "No vaccination file has been uploaded for this dog. If the customer emailed or handed one over, use \u201cAdd a vaccination record\u201d in the Waivers & vaccinations tab.")); return box; }
+    var NAME = { rabies: "Rabies", bordetella: "Kennel cough" }, STAT = { approved: "approved", pending: "awaiting review", rejected: "not accepted" };
+    recs.forEach(function (r) {
+      var row = el("div", "vxrow"), msg = el("span", "muted");
+      add(row, el("strong", null, NAME[r.vaccine] || r.vaccine), el("span", "muted", " expires " + r.expiry_date + " \u2022 " + (STAT[r.status] || r.status) + " \u2022 uploaded " + fmtDay(r.uploaded_at)));
+      var view = el("button", "act", "View file"); view.type = "button";
+      view.onclick = async function () {
+        var u = await sb.storage.from("vaccination-records").createSignedUrl(r.file_path, 120);
+        if (u.error) { fail("Could not open that file."); return; }
+        window.open(u.data.signedUrl, "_blank", "noopener");
+      };
+      add(row, view);
+      var other = r.vaccine === "rabies" ? "bordetella" : "rabies";
+      if (r.status !== "rejected" && !recs.some(function (x) { return x.vaccine === other && x.status !== "rejected"; })) {
+        var also = el("button", "act alt", "This file also covers " + NAME[other]); also.type = "button";
+        also.onclick = function () {
+          also.hidden = true; var exp = el("input"), go = el("button", "act", "Save as " + NAME[other]), box2 = el("span", "vxalso");
+          exp.type = "date"; exp.value = r.expiry_date; exp.setAttribute("aria-label", NAME[other] + " expiry date"); go.type = "button";
+          go.onclick = async function () {
+            if (!exp.value) { msg.style.color = "var(--bad)"; msg.textContent = " Enter the " + NAME[other] + " expiry date from the document."; return; }
+            go.disabled = true; msg.style.color = ""; msg.textContent = " Saving\u2026";
+            var np = d.owner_id + "/" + Date.now() + "-copy-" + String(r.file_path).split("/").pop().slice(-50);
+            var cp = await sb.storage.from("vaccination-records").copy(r.file_path, np);
+            if (cp.error) { msg.style.color = "var(--bad)"; msg.textContent = " Could not copy the file. Use \u201cAdd a vaccination record\u201d instead."; go.disabled = false; return; }
+            var ins = await sb.from("vaccination_records").insert({ dog_id: d.id, owner_id: d.owner_id, vaccine: other, expiry_date: exp.value, file_path: np, status: "approved", reviewed_by: me.id, reviewed_at: new Date().toISOString() }).select("id");
+            if (ins.error || !ins.data || !ins.data.length) { await sb.storage.from("vaccination-records").remove([np]); msg.style.color = "var(--bad)"; msg.textContent = " Could not save it. Please try again."; go.disabled = false; return; }
+            msg.style.color = "var(--ok)"; msg.textContent = " Saved. " + NAME[other] + " now shows as approved."; await load();
+          };
+          add(box2, exp, go); row.insertBefore(box2, msg);
+        };
+        add(row, also);
+      }
+      add(row, msg); add(box, row);
+    });
+    return box;
+  }
   function dogInfo(d, owner, compact) {
     var wrap = el("div"), today = ymdIn(new Date(), TZ);
     add(wrap, kv((compact ? [] : [["Dog", d.name + (d.breed ? " (" + d.breed + ")" : "")]]).concat([["Licence tag", d.licence_tag || "not given"],
@@ -1794,7 +1842,7 @@ function noteAnswers(ans) {
       var st = vaxStatus(D.vax, d.id, v, today), label = v === "rabies" ? "Rabies" : "Kennel cough";
       add(vb, badge(label + ": " + ({ ok: "OK until " + st.d, expired: "EXPIRED " + st.d, pending: "awaiting review", missing: "missing" })[st.s], st.s === "ok" ? "ok" : st.s === "pending" ? "warn" : "bad"));
     });
-    add(wrap, vb, waiverRow(d, owner));
+    add(wrap, vb, waiverRow(d, owner), vaxFilesBlock(d));
     var w = owner && waiverFor(d, owner.id), notes = w ? noteAnswers(w.answers) : [];
     if (notes.length) { var nb = el("div", "notebox"); add(nb, el("h4", null, "Notes on file (from the waiver)")); add(nb, kv(notes)); add(wrap, nb); }
     return wrap;
@@ -2120,8 +2168,11 @@ function noteAnswers(ans) {
       if (only && !bad) return;
       var tr = el("tr"), cell = function (s) { var td = el("td"); add(td, s); return td; };
       function vb(s) { return badge({ ok: "OK " + s.d, expired: "Expired " + s.d, pending: "Awaiting review", missing: "Missing" }[s.s], s.s === "ok" ? "ok" : s.s === "pending" ? "warn" : "bad"); }
-      add(tr, cell(el("strong", null, d.name)), cell(el("span", null, owner.full_name || owner.email || "")), cell(w ? badge("On file", "ok") : badge("None", "bad")), cell(vb(r1)), cell(vb(r2)));
+      var nm = el("button", "linkbtn", d.name); nm.type = "button"; nm.title = "Show this dog's vaccination files";
+      add(tr, cell(nm), cell(el("span", null, owner.full_name || owner.email || "")), cell(w ? badge("On file", "ok") : badge("None", "bad")), cell(vb(r1)), cell(vb(r2)));
       add(t, tr);
+      var dr = el("tr", "hidden"), dtd = el("td"); dtd.colSpan = 5; add(dr, dtd); add(t, dr);
+      nm.onclick = function () { if (dr.classList.contains("hidden")) { dtd.textContent = ""; add(dtd, vaxFilesBlock(d)); } dr.classList.toggle("hidden"); };
     });
     if (t.rows.length === 1) { var tr2 = el("tr"), td2 = el("td", "muted", D.dogs.length ? "Every dog is up to date." : "No dogs added yet."); td2.colSpan = 5; add(tr2, td2); add(t, tr2); }
   }
