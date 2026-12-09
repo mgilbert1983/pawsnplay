@@ -294,6 +294,14 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #bk-add .bkadd { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 #bk-add .bkinfo { margin: 10px 0 0; color: var(--deep); font-weight: 600; font-size: .92rem; }
 #bk-add .bkgrid + .bkgrid, #bk-add .bkgrid + .bkadd { margin-top: 12px; }
+.pwx { margin-top: 12px; padding: 14px 16px; background: #fdf1fe; border-radius: 16px; display: grid; gap: 10px; }
+.pwx.hidden { display: none; }
+.pwx p { margin: 0; }
+.pwx input { margin: 0; border: 0 !important; background: #fff !important; border-radius: 999px; padding: 11px 16px; width: 100%; max-width: 420px; }
+.pwx-res { display: grid; gap: 6px; }
+.pwx-res .act { margin: 0 8px 0 0; }
+.pwx-pick { text-align: left; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; width: 100%; max-width: 420px; margin: 0; border-radius: 14px; background: #fff; color: var(--deep); box-shadow: none; padding: 9px 14px; }
+.pwx-pick small { color: var(--purple); font-weight: 500; }
 #bk-add .bkwarn { background: var(--pink); color: var(--deep); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
@@ -2097,7 +2105,9 @@ function noteAnswers(ans) {
       mk.onclick = async function () { mk.disabled = true; await createProfileFor(w, true); };
       add(left, el("strong", null, (a["Dog Name"] || "Dog") + " – " + w.signed_name));
       add(left, el("div", "muted", w.email + " • signed " + fmtDay(w.signed_at)));
-      add(btns, btn, mk); add(row, left, btns); add(c, row); add(pl, c);
+      var ex = el("button", "act alt", "Attach to existing customer"), panel = el("div", "pwx hidden");
+      ex.type = "button"; ex.onclick = function () { panel.classList.toggle("hidden"); if (!panel.classList.contains("hidden")) buildAttachPanel(w, panel); };
+      add(btns, btn, mk, ex); add(row, left, btns); add(c, row, panel); add(pl, c);
     });
     var t = $("dog-status"); t.innerHTML = "";
     var head = el("tr"); ["Dog", "Owner", "Waiver", "Rabies", "Kennel cough"].forEach(function (h) { add(head, el("th", null, h)); }); add(t, head);
@@ -2123,6 +2133,43 @@ function noteAnswers(ans) {
     await load();
   }
 
+  /* Attach a waiting waiver to a customer who already has an account, even when the email on the waiver is different */
+  function buildAttachPanel(w, panel) {
+    panel.textContent = "";
+    var note = el("p", "muted", "Use this when the person signed the waiver with one email but made their account with another. Pick their account and the waiver (and dog) will be filed on it."), q = el("input"), res = el("div", "pwx-res"), msgp = el("p", "msg");
+    q.type = "search"; q.placeholder = "Search customers by name or email"; q.value = String(w.signed_name || "").trim(); q.setAttribute("aria-label", "Search customers");
+    function paint() {
+      res.textContent = ""; var t = q.value.trim().toLowerCase(); if (!t) return;
+      var words = t.split(/\s+/);
+      var hits = (D.profiles || []).filter(function (p) {
+        if (p.role !== "customer") return false;
+        var hay = ((p.full_name || "") + " " + (p.email || "")).toLowerCase();
+        return words.every(function (x) { return hay.indexOf(x) >= 0; });
+      }).slice(0, 6);
+      if (!hits.length) { res.appendChild(el("p", "muted", "No customer matches. Try just the first or last name.")); return; }
+      hits.forEach(function (p) {
+        var b = el("button", "pwx-pick"); b.type = "button";
+        add(b, el("b", null, p.full_name || p.email), el("small", null, p.email || ""));
+        b.onclick = function () { confirmIt(p); }; res.appendChild(b);
+      });
+    }
+    function confirmIt(p) {
+      res.textContent = "";
+      var go = el("button", "act", "Yes, attach to " + (p.full_name || p.email)), back = el("button", "act alt", "Choose someone else");
+      go.type = back.type = "button";
+      back.onclick = paint;
+      go.onclick = async function () {
+        go.disabled = back.disabled = true; msgp.style.color = ""; msgp.textContent = "Attaching\u2026";
+        var r = await sb.rpc("staff_attach_pending", { p_pending: w.id, p_user: p.id });
+        if (r.error || !r.data || !r.data.ok) { msgp.style.color = "var(--bad)"; msgp.textContent = "Could not attach it: " + ((r.error && r.error.message) || (r.data && r.data.reason) || "please refresh and try again."); go.disabled = back.disabled = false; return; }
+        msgp.style.color = "var(--ok)"; msgp.textContent = "Done. The waiver is now on " + (p.full_name || p.email) + "'s account.";
+        await load();
+      };
+      add(res, el("p", null, "Attach " + (w.signed_name || "this") + "'s waiver to " + (p.full_name || "") + " (" + (p.email || "") + ")?"), go, back);
+    }
+    q.addEventListener("input", paint);
+    add(panel, note, q, res, msgp); paint();
+  }
   /* ---- Create a profile from a website waiver (reception) ---- */
   var pwBusy = false, pwTried = {};
   function pwMsg(t, bad) { var m = $("pw-msg"); m.style.color = bad ? "var(--bad)" : "var(--ok)"; m.textContent = t; }
