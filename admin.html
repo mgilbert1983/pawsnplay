@@ -255,23 +255,45 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #bk-add .bkadd { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 #bk-add .bkinfo { margin: 10px 0 0; color: var(--deep); font-weight: 600; font-size: .92rem; }
 #bk-add .bkgrid + .bkgrid, #bk-add .bkgrid + .bkadd { margin-top: 12px; }
-.tdhead { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
-.tdhead h2 { margin: 0; }
-#bk-cta { margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-weight: 800; padding: 12px 22px; box-shadow: none; }
-#bk-cta span { font-size: 1.35rem; line-height: 1; margin-top: -2px; }
-#bk-add { margin: 14px 0 20px; background: var(--deep) !important; box-shadow: 0 10px 24px rgba(91,71,207,.28); scroll-margin-top: 90px; }
-#bk-add > summary { padding: 18px 22px; gap: 16px; }
-#bk-add .addic { width: 46px; height: 46px; background: var(--pink); }
-#bk-add .addic::before, #bk-add .addic::after { background: var(--deep); width: 20px; margin-left: -10px; }
-#bk-add > summary:hover .addic { background: #fff; }
-#bk-add .addtx b { color: #fff; font-size: 1.2rem; }
-#bk-add .addtx small { color: var(--pink); font-size: .9rem; font-weight: 600; }
-#bk-add .addgo { flex: 0 0 auto; background: var(--pink); color: var(--deep); font-weight: 800; border-radius: 999px; padding: 9px 20px; }
-#bk-add[open] .addgo { display: none; }
-#bk-add .addch { border-color: #fff; }
-#bk-add > summary:hover { filter: brightness(1.06); }
-#bk-add > div { background: #fff; border-radius: 18px; margin: 0 10px 10px !important; padding: 8px 20px 22px !important; }
-@media (max-width: 640px) { #bk-add .addgo { display: none; } #bk-cta { width: 100%; justify-content: center; } }
+.bkhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.bkhead h2 { margin-bottom: 4px; }
+.bkhead .muted { margin: 0; }
+#bk-cta { margin: 4px 0 0; display: inline-flex; align-items: center; gap: 10px; border: 0 !important; border-radius: 999px !important; background: var(--purple) !important; color: #fff !important; font-weight: 800; font-size: 1rem; padding: 12px 24px 12px 14px; min-height: 0; box-shadow: none; transition: background .15s, transform .15s; }
+#bk-cta:hover { background: var(--deep) !important; }
+#bk-cta .bkplus { position: relative; width: 26px; height: 26px; border-radius: 50%; background: #fff; flex: 0 0 auto; transition: transform .25s; }
+#bk-cta .bkplus::before, #bk-cta .bkplus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2.5px; margin: -1.25px 0 0 -6px; border-radius: 2px; background: var(--purple); }
+#bk-cta .bkplus::after { transform: rotate(90deg); }
+#bk-cta[aria-expanded="true"] .bkplus { transform: rotate(45deg); }
+#bk-add { margin: 12px 0 22px; padding: 0 !important; background: #fff !important; border-radius: 22px !important; box-shadow: 0 8px 28px rgba(123,104,238,.18); scroll-margin-top: 90px; }
+#bk-add > summary { display: none; }
+#bk-add > div { padding: 18px 22px 24px !important; margin: 0 !important; }
+#bk-add .bkttl { margin: 0 0 4px; font-size: 1.15rem; font-weight: 800; color: var(--deep); }
+#bk-add .bkttl small { font-size: .85rem; font-weight: 500; color: var(--purple); margin-left: 8px; }
+@media (max-width: 640px) { #bk-cta { width: 100%; justify-content: center; } }
+#bk-add input, #bk-add select { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 999px; padding: 12px 18px; }
+#bk-add .hidden { display: none !important; }
+#bk-add textarea { margin: 0; border: 0 !important; background: #fdf1fe !important; border-radius: 22px; padding: 12px 18px; width: 100%; font: inherit; min-height: 64px; resize: vertical; }
+#bk-add .bkgrid select, #bk-add .bkgrid input { width: 100%; min-width: 0; }
+#bk-add .bkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 6px; }
+#bk-add .bkgrid label { display: block; font-size: .8rem; font-weight: 700; color: var(--deep); margin: 0 0 4px 6px; }
+#bk-add .bkgrid .wide { grid-column: 1 / -1; }
+#bk-add .bkrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+#bk-add .bkrow label.chk { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 600; color: var(--deep); }
+#bk-add .bkh { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font-size: 1rem; color: var(--deep); }
+#bk-add .bkh span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--purple); color: #fff; font-size: .8rem; }
+#bk-add .bkseg { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+#bk-add .bkres { display: grid; gap: 6px; margin-top: 8px; }
+#bk-add .bkres button { text-align: left; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; width: 100%; margin: 0; border-radius: 16px; background: var(--pink); color: var(--deep); box-shadow: none; padding: 10px 14px; }
+#bk-add .bkres button small { color: var(--purple); font-weight: 500; }
+#bk-add .bkpick { background: var(--pink); color: var(--deep); border-radius: 16px; padding: 12px 16px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+#bk-add .bkpick b { font-size: 1.02rem; }
+#bk-add .bkpick small { color: var(--purple); }
+#bk-add .bkinv { border: 0; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+#bk-add .bkinv legend { font-weight: 700; color: var(--deep); padding: 0; margin-bottom: 6px; font-size: .9rem; }
+#bk-add .bkinv .chk, #bk-add .bkadd .chk { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--deep); }
+#bk-add .bkadd { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+#bk-add .bkinfo { margin: 10px 0 0; color: var(--deep); font-weight: 600; font-size: .92rem; }
+#bk-add .bkgrid + .bkgrid, #bk-add .bkgrid + .bkadd { margin-top: 12px; }
 #bk-add .bkwarn { background: var(--pink); color: var(--deep); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
@@ -673,7 +695,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     </nav>
 
     <section id="p-today" class="panel on">
-      <div class="tdhead"><h2 id="td-h">Good day</h2><button type="button" class="act" id="bk-cta"><span aria-hidden="true">+</span> Add a booking</button></div>
+      <h2 id="td-h">Good day</h2>
       <p class="muted" id="td-date"></p>
       <span class="tdpet r" data-pnp-dog="orange"></span>
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
@@ -712,11 +734,11 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         </div>
       </details>
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-      <h2 id="bk-h">Today's bookings</h2>
-      <p class="muted" id="today-sub"></p>
+      <div class="bkhead"><div><h2 id="bk-h">Today's bookings</h2><p class="muted" id="today-sub"></p></div><button type="button" id="bk-cta" aria-expanded="false" aria-controls="bk-add"><span class="bkplus" aria-hidden="true"></span><span id="bk-cta-t">Add a booking</span></button></div>
       <p class="msg" id="appt-msg" role="status"></p>
-      <details class="card" id="bk-add"><summary><span class="addic" aria-hidden="true"></span><span class="addtx"><b>Add a booking</b><small>Phone call or walk-in? Book it here and it goes straight on the Google Calendar.</small></span><span class="addgo" aria-hidden="true">Open</span><span class="addch" aria-hidden="true"></span></summary>
+      <details class="card" id="bk-add"><summary aria-hidden="true"></summary>
         <div>
+          <p class="bkttl">New booking <small>Goes straight onto the Google Calendar</small></p>
           <h4 class="bkh"><span>1</span> Who is it for?</h4>
           <div class="bkseg"><button type="button" id="bk-m-ex" class="sm">Existing client</button><button type="button" id="bk-m-new" class="alt sm">New client</button></div>
           <div id="bk-ex">
@@ -3246,7 +3268,11 @@ function noteAnswers(ans) {
     ["bk-name", "bk-dog", "bk-email", "bk-phone", "bk-date", "bk-time", "bk-dogsel"].forEach(function (id) { $(id).addEventListener("input", resetWarn); });
     $("bk-date").value = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
     paintSvc(); setMode("ex");
-    $("bk-cta").onclick = function () { var d = $("bk-add"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(function () { try { $("bk-q").focus({ preventScroll: true }); } catch (e) {} }, 350); };
+    function syncCta() { var o = $("bk-add").open; $("bk-cta").setAttribute("aria-expanded", String(o)); $("bk-cta-t").textContent = o ? "Close" : "Add a booking"; }
+    $("bk-cta").onclick = function () {
+      var d = $("bk-add"); d.open = !d.open; syncCta();
+      if (d.open) { d.scrollIntoView({ behavior: "smooth", block: "nearest" }); setTimeout(function () { try { $("bk-q").focus({ preventScroll: true }); } catch (e) {} }, 300); }
+    };
 
     goBtn.onclick = async function () {
       msg.style.color = "var(--bad)"; msg.textContent = ""; show("bk-sms", false);
