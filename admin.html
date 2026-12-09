@@ -255,6 +255,23 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 #bk-add .bkadd { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 #bk-add .bkinfo { margin: 10px 0 0; color: var(--deep); font-weight: 600; font-size: .92rem; }
 #bk-add .bkgrid + .bkgrid, #bk-add .bkgrid + .bkadd { margin-top: 12px; }
+.tdhead { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.tdhead h2 { margin: 0; }
+#bk-cta { margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-weight: 800; padding: 12px 22px; box-shadow: none; }
+#bk-cta span { font-size: 1.35rem; line-height: 1; margin-top: -2px; }
+#bk-add { margin: 14px 0 20px; background: var(--deep) !important; box-shadow: 0 10px 24px rgba(91,71,207,.28); scroll-margin-top: 90px; }
+#bk-add > summary { padding: 18px 22px; gap: 16px; }
+#bk-add .addic { width: 46px; height: 46px; background: var(--pink); }
+#bk-add .addic::before, #bk-add .addic::after { background: var(--deep); width: 20px; margin-left: -10px; }
+#bk-add > summary:hover .addic { background: #fff; }
+#bk-add .addtx b { color: #fff; font-size: 1.2rem; }
+#bk-add .addtx small { color: var(--pink); font-size: .9rem; font-weight: 600; }
+#bk-add .addgo { flex: 0 0 auto; background: var(--pink); color: var(--deep); font-weight: 800; border-radius: 999px; padding: 9px 20px; }
+#bk-add[open] .addgo { display: none; }
+#bk-add .addch { border-color: #fff; }
+#bk-add > summary:hover { filter: brightness(1.06); }
+#bk-add > div { background: #fff; border-radius: 18px; margin: 0 10px 10px !important; padding: 8px 20px 22px !important; }
+@media (max-width: 640px) { #bk-add .addgo { display: none; } #bk-cta { width: 100%; justify-content: center; } }
 #bk-add .bkwarn { background: var(--pink); color: var(--deep); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
 #gym-add select { width: auto; } #gym-add #gym-go { margin: 0; min-height: 0; border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 800; padding: 12px 26px; cursor: pointer; } #gym-add #gym-go:hover { background: var(--deep) !important; }
 /* Every clock icon turns its hands on hover: same motion everywhere */
@@ -656,7 +673,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     </nav>
 
     <section id="p-today" class="panel on">
-      <h2 id="td-h">Good day</h2>
+      <div class="tdhead"><h2 id="td-h">Good day</h2><button type="button" class="act" id="bk-cta"><span aria-hidden="true">+</span> Add a booking</button></div>
       <p class="muted" id="td-date"></p>
       <span class="tdpet r" data-pnp-dog="orange"></span>
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
@@ -695,7 +712,10 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         </div>
       </details>
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-      <details class="card" id="bk-add"><summary><span class="addic" aria-hidden="true"></span><span class="addtx"><b>Add a booking</b><small>For a phone call or walk-in. It goes on the Google Calendar.</small></span><span class="addch" aria-hidden="true"></span></summary>
+      <h2 id="bk-h">Today's bookings</h2>
+      <p class="muted" id="today-sub"></p>
+      <p class="msg" id="appt-msg" role="status"></p>
+      <details class="card" id="bk-add"><summary><span class="addic" aria-hidden="true"></span><span class="addtx"><b>Add a booking</b><small>Phone call or walk-in? Book it here and it goes straight on the Google Calendar.</small></span><span class="addgo" aria-hidden="true">Open</span><span class="addch" aria-hidden="true"></span></summary>
         <div>
           <h4 class="bkh"><span>1</span> Who is it for?</h4>
           <div class="bkseg"><button type="button" id="bk-m-ex" class="sm">Existing client</button><button type="button" id="bk-m-new" class="alt sm">New client</button></div>
@@ -760,9 +780,6 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <div id="bk-sms" class="bkpick hidden"></div>
         </div>
       </details>
-      <h2 id="bk-h">Today's bookings</h2>
-      <p class="muted" id="today-sub"></p>
-      <p class="msg" id="appt-msg" role="status"></p>
       <div id="today-list"></div>
       <details id="past-box" hidden><summary id="past-sum"></summary><div id="past-list"></div></details>
       <h3 id="rq-h">Extra-time requests waiting</h3>
@@ -3229,6 +3246,7 @@ function noteAnswers(ans) {
     ["bk-name", "bk-dog", "bk-email", "bk-phone", "bk-date", "bk-time", "bk-dogsel"].forEach(function (id) { $(id).addEventListener("input", resetWarn); });
     $("bk-date").value = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
     paintSvc(); setMode("ex");
+    $("bk-cta").onclick = function () { var d = $("bk-add"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(function () { try { $("bk-q").focus({ preventScroll: true }); } catch (e) {} }, 350); };
 
     goBtn.onclick = async function () {
       msg.style.color = "var(--bad)"; msg.textContent = ""; show("bk-sms", false);
