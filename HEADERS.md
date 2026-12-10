@@ -5,7 +5,7 @@ Page-top banners you can place on any page by name.
 | Name | What it is | File |
 |------|-----------|------|
 | `HEADER001` | The original "Now Open!" hero: parallax banner with two animated party poppers. **Archived** 2026-12-10. | `pnp-header001.js` |
-| `HEADER002` | Six full-width banners that glide left to right, each with a floating sticker. **Live on the home page.** | `pnp-headers.js` |
+| `HEADER002` | Five full-width banners (waiver, coffee referral, Uber Eats, no booking needed, no dog? no problem) that glide left to right, each with a floating sticker. **Live on the home page.** | `pnp-headers.js` |
 
 ## Put one on a page
 
@@ -17,7 +17,7 @@ Swap the name to `HEADER001` to bring the old hero back anywhere (it needs the p
 
 ## Change a HEADER002 banner
 
-Open `pnp-headers.js` and edit the `SLIDES` list at the top. Each banner has: `img` (background picture), `title`, `sub` (small line), `link` (where a click goes), `sticker` (`bone`, `paw`, `ball`, `heart`, or your own PNG file), `pos` (`left` or `right`), `size`, `turn` (tilt in degrees) and `bg` (placeholder colour, only used while there is no `img`).
+Open `pnp-headers.js` and edit the `SLIDES` list at the top. Each banner has: `img` (background picture), `title`, `sub` (small line), `link` (where a click goes), `sticker` (`bone`, `paw`, `ball`, `heart`, `clipboard`, `bag`, `tickets`, or your own PNG file), `pos` (`left` or `right`), `size`, `turn` (tilt in degrees) and `bg` (`pink`, `purple`, `light`, `deep`, `sky`; only used while there is no `img`) and `frame` (dashed replace-me frame).
 
 Recommended banner picture size: 2400 x 1000 pixels, keep faces and words away from the left and right edges (the arrows sit there). Stickers work best as PNGs with a see-through background; they get a white sticker edge automatically.
 
