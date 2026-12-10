@@ -30,7 +30,7 @@
     { layout: "referral", title: "", sub: "", img: "", link: "", sticker: "", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
     { title: "Someone order a Doggy bag?", sub: "", img: "banners/uber-eats-banner.jpg", overlay: "banners/uber-eats-overlay.png", link: "", sticker: "", pos: "right", copyLeft: "38%", copyWidth: "29%", copyLeftM: "36%", copyWidthM: "36%", size: 1, turn: 0, bg: "deep", frame: false },
     { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "banners/banner-play.jpg", link: "#cafe", sticker: "", pos: "right", copyLeft: "47%", copyWidth: "27%", copyLeftM: "47%", copyWidthM: "40%", ink: "dark", size: 1, turn: 0, bg: "purple", frame: false },
-    { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "", link: "#cafe", sticker: "bone", pos: "left", size: 1, turn: 10, bg: "light", frame: false }
+    { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "banners/banner-nodog.jpg", overlay: "banners/dropin-overlay.png", link: "#cafe", sticker: "", pos: "right", copyLeft: "49%", copyWidth: "26%", copyLeftM: "47%", copyWidthM: "32%", ink: "dark", size: 1, turn: 0, bg: "light", frame: false }
   ];
   var H1_TEXT = "Paws n' Play, Vancouver's dog café and play space";   // the page's main heading (screen readers and search engines only)
   var CYCLE_SECONDS = 3.6; // time for the strip to move on by one banner
