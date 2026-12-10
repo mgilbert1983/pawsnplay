@@ -17,13 +17,15 @@
      pos      which side the sticker sits on: "right" or "left" (the words go on the other side).
      size     how big the sticker is, 1 is normal, 1.3 is bigger.
      turn     how many degrees it is tilted.
+     layout   "referral" builds the full coffee-referral design (headline, tickets, spinning asterisk, yellow dog) instead of title / sticker.
      bg       background colour when there is no img: "pink", "purple", "light", "deep" or "sky" (the blue of the coffee referral band).
+     ink      title colour: "dark" or "light". Left out, it picks the one that reads on the background (white on a picture).
      frame    true shows a dashed "replace me" frame on a picture-less banner. Leave false on finished ads.
 */
 (function () {
   var SLIDES = [
     { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "", link: "#waiver", sticker: "clipboard", pos: "right", size: 1, turn: -6, bg: "pink", frame: false },
-    { title: "Coffee's on us!", sub: "Name-drop a friend when you buy a cup. They get a free coffee.", img: "", link: "", sticker: "tickets", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
+    { layout: "referral", title: "", sub: "", img: "", link: "", sticker: "", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
     { title: "Now on Uber Eats", sub: "Paws n' Play, delivered to your door", img: "", link: "", sticker: "bag", pos: "left", size: 1, turn: 6, bg: "deep", frame: false },
     { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "", link: "#cafe", sticker: "paw", pos: "right", size: 1, turn: -8, bg: "purple", frame: false },
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "", link: "#cafe", sticker: "bone", pos: "left", size: 1, turn: 10, bg: "light", frame: false }
@@ -107,6 +109,34 @@
     "@keyframes pnp-h2-zoom{from{transform:scale(1.07)}to{transform:scale(1)}}",
     ".pnp-h2-slide.ph .pnp-h2-bg::after{content:'';position:absolute;inset:12px;border:3px dashed rgba(255,255,255,.55);border-radius:28px}",
     ".pnp-h2-slide.ph.on-light .pnp-h2-bg::after,.pnp-h2-slide.ph.on-pink .pnp-h2-bg::after{border-color:rgba(91,71,207,.35)}",
+    /* coffee referral layout: same look as the old home page band, scaled to a banner */
+    ".pnp-h2 .ref{--rink:#4631b8;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,32px);padding:0 clamp(64px,8.5vw,140px);color:var(--rink);text-align:left}",
+    ".pnp-h2 .ref *{text-align:left}",
+    ".pnp-h2 .ref-head{flex:1 1 0;min-width:0}",
+    ".pnp-h2 .ref h2{margin:0 0 .15em;font-family:'League Spartan',sans-serif;font-weight:900;font-size:clamp(26px,min(10cqh,3.6vw),54px);line-height:1.02;color:var(--rink)}",
+    ".pnp-h2 .ref h2 span{display:block;white-space:nowrap}",
+    ".pnp-h2 .ref h2 em{white-space:nowrap;position:relative;display:block;width:max-content;max-width:100%;margin-top:.04em;font-style:normal;transform:rotate(-2deg);transform-origin:left center;z-index:0}",
+    ".pnp-h2 .ref h2 em::before{content:'';position:absolute;z-index:-1;left:-.1em;right:-.12em;bottom:.02em;height:46%;background:var(--pink);border-radius:4px}",
+    ".pnp-h2 .ref-sub{margin:.7em 0 0;font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:clamp(14px,4.3cqh,22px);line-height:1.35}",
+    ".pnp-h2 .ref-fine{display:flex;align-items:flex-start;gap:6px;margin:.8em 0 0;font-family:'Josefin Sans',sans-serif;font-size:clamp(10px,2.8cqh,13.5px);line-height:1.3;opacity:.9}",
+    ".pnp-h2 .ref-star{flex:0 0 auto;width:1.7em;height:1.7em;margin:.1em 0 0 -.1em;color:var(--rink);animation:pnp-ref-spin 4s linear infinite}",
+    "@keyframes pnp-ref-spin{to{transform:rotate(360deg)}}",
+    ".pnp-h2 .ref-slash{flex:0 0 34px;align-self:stretch;margin:14cqh 0;color:var(--rink)}",
+    ".pnp-h2 .ref-slash svg{display:block;width:100%;height:100%;overflow:visible}",
+    ".pnp-h2 .ref-tix{flex:0 0 auto;display:flex;align-items:center;justify-content:center}",
+    ".pnp-h2 .ref-ticket{--r:max(7px,1.9cqh);position:relative;display:flex;align-items:stretch;flex:0 0 clamp(150px,44cqh,230px);min-width:0;color:var(--deep);animation:pnp-ref-float 4.5s ease-in-out infinite;transition:transform .25s ease;background:radial-gradient(circle at 0 0,transparent var(--r),var(--pink) calc(var(--r) + .5px)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--r),var(--pink) calc(var(--r) + .5px)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--r),var(--pink) calc(var(--r) + .5px)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--r),var(--pink) calc(var(--r) + .5px)) 100% 100%/51% 51% no-repeat}",
+    ".pnp-h2 .ref-ticket.t1{transform:rotate(-3deg)}.pnp-h2 .ref-ticket.t2{transform:rotate(2.5deg);animation-delay:-2.2s}",
+    "@keyframes pnp-ref-float{0%,100%{translate:0 0}50%{translate:0 -4px}}",
+    ".pnp-h2 .ref .rt-stub{flex:0 0 clamp(20px,5.4cqh,28px);display:grid;place-items:center;writing-mode:vertical-rl;font-size:clamp(7px,1.9cqh,10px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;margin:8px 0}",
+    ".pnp-h2 .ref .rt-stub:first-child{transform:rotate(180deg);border-right:1.5px solid rgba(91,71,207,.45)}.pnp-h2 .ref .rt-stub:last-child{border-left:1.5px solid rgba(91,71,207,.45)}",
+    ".pnp-h2 .ref .rt-body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 5px;line-height:1.1}",
+    ".pnp-h2 .ref .rt-body,.pnp-h2 .ref .rt-body *{text-align:center}",
+    ".pnp-h2 .ref .rt-body small{display:block;width:100%;padding-bottom:2px;border-bottom:1.5px solid rgba(91,71,207,.45);font-size:clamp(7px,2cqh,11px);font-weight:800;letter-spacing:.2em;text-transform:uppercase}",
+    ".pnp-h2 .ref .rt-body strong{font-family:'League Spartan',sans-serif;font-size:clamp(14px,4.8cqh,24px);line-height:1;margin:4px 0 3px;white-space:nowrap;text-transform:uppercase}",
+    ".pnp-h2 .ref .rt-body span{display:block;width:100%;padding-top:2px;border-top:1.5px solid rgba(91,71,207,.45);font-size:clamp(8px,2.4cqh,13px);font-weight:700;letter-spacing:.04em}",
+    ".pnp-h2 .ref-arrow{flex:0 0 auto;z-index:2;margin:0 clamp(4px,1vw,12px);color:var(--rink);font-family:'League Spartan',sans-serif;font-size:clamp(22px,7cqh,40px);line-height:1;font-weight:900}",
+    ".pnp-h2 .ref .pnp-dog{margin-left:clamp(0px,.6vw,10px)}",
+    "@media (prefers-reduced-motion:reduce){.pnp-h2 .ref-star,.pnp-h2 .ref-ticket{animation:none}}",
     /* the coffee tickets, copied from the home page referral band */
     ".pnp-h2{container-type:size}",
     ".pnp-h2-sticker.html{height:auto;bottom:auto;top:calc(50% - 21cqh)}",
@@ -123,7 +153,7 @@
     ".pnp-h2-copy{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:min(46%,640px);display:grid;gap:12px;pointer-events:none}",
     ".pnp-h2-copy.at-left{left:clamp(64px,9vw,150px);text-align:left;justify-items:start}",
     ".pnp-h2-copy.at-right{right:clamp(64px,9vw,150px);text-align:right;justify-items:end}",
-    ".pnp-h2-title{margin:0;font-weight:900;font-size:clamp(30px,3.5vw,58px);line-height:1.05;color:#fff;text-shadow:-3px -3px 0 var(--blue),3px -3px 0 var(--blue),-3px 3px 0 var(--blue),3px 3px 0 var(--blue)}",
+    ".pnp-h2-title{margin:0;font-weight:900;font-size:clamp(30px,3.5vw,58px);line-height:1.05;color:var(--tc,#4631b8)}",
     ".pnp-h2-sub{margin:0;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:clamp(14px,1.4vw,22px);color:var(--deep);background:#fff;border-radius:999px;padding:6px 16px}",
     ".pnp-h2-sticker{--py:0px;position:absolute;z-index:4;bottom:11%;height:calc(58% * var(--sz,1));pointer-events:none;transform:translate3d(0,var(--py),0);will-change:transform}",
     ".pnp-h2-sticker.at-right{right:clamp(70px,9vw,160px)}",
@@ -136,15 +166,27 @@
     ".pnp-h2-arrow:hover svg{opacity:1}",
     ".pnp-h2-arrow.l:hover svg{transform:translateX(-4px)}.pnp-h2-arrow.r:hover svg{transform:translateX(4px)}",
     ".pnp-h2-arrow:focus-visible{outline:2px solid #fff;outline-offset:-6px}",
+    "@media (max-width:1250px){",
+    " .pnp-h2 .ref-slash{display:none}",
+    " .pnp-h2 .ref{padding:0 clamp(52px,7vw,90px);gap:18px}",
+    " .pnp-h2 .ref h2{font-size:clamp(24px,min(9.4cqh,3.4vw),50px)}",
+    " .pnp-h2 .ref-ticket{flex-basis:clamp(130px,38cqh,190px)}",
+    " .pnp-h2 .ref .rt-body strong{font-size:clamp(13px,4.3cqh,22px)}",
+    "}",
     "@media (max-width:768px){",
     " .pnp-h2{height:max(19vh,138px);min-height:138px}",
     " .pnp-h2-copy{width:44%;top:50%}",
     " .pnp-h2-copy.at-left{left:34px}.pnp-h2-copy.at-right{right:34px}",
-    " .pnp-h2-title{font-size:1.15rem;text-shadow:-2px -2px 0 var(--blue),2px -2px 0 var(--blue),-2px 2px 0 var(--blue),2px 2px 0 var(--blue)}",
+    " .pnp-h2-title{font-size:1.15rem}",
     " .pnp-h2-sub{font-size:.72rem;padding:3px 9px}",
     " .pnp-h2-sticker{bottom:16%;height:calc(54% * var(--sz,1))}",
     " .pnp-h2-sticker.at-right{right:34px}.pnp-h2-sticker.at-left{left:34px}",
     " .pnp-h2-sticker img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 3px 4px rgba(40,20,90,.24))}",
+    " .pnp-h2 .ref{padding:0 38px;gap:10px}",
+    " .pnp-h2 .ref h2{font-size:1.2rem}",
+    " .pnp-h2 .ref .pnp-dog{--d:62px !important}",
+    " .pnp-h2 .ref-sub{font-size:.72rem;margin-top:.5em}",
+    " .pnp-h2 .ref-fine,.pnp-h2 .ref-slash,.pnp-h2 .ref-tix{display:none}",
     " .pnp-h2-arrow{width:34px}.pnp-h2-arrow svg{width:11px;height:26px}",
     " .pnp-h2-slide.ph .pnp-h2-bg::after{inset:8px;border-radius:18px}",
     "}",
@@ -155,6 +197,15 @@
   var CHEV_L = '<svg viewBox="0 0 14 34" aria-hidden="true"><path d="M11 3L3 17l8 14"/></svg>';
   var CHEV_R = '<svg viewBox="0 0 14 34" aria-hidden="true"><path d="M3 3l8 14-8 14"/></svg>';
 
+  var REF_HTML = '<div class="ref-head"><h2><span>Name-drop a friend.</span> <em>Coffee\u2019s on us!</em></h2>' +
+    '<p class="ref-sub">Buy a cup and say the member\u2019s name. They get a free coffee.</p>' +
+    '<p class="ref-fine"><svg class="ref-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>New guests only. One per new guest. The new guest buys a cup, and the member who sent them gets a free coffee on their next visit. Ask at the counter.</span></p></div>' +
+    '<span class="ref-slash" aria-hidden="true"><svg viewBox="0 0 40 100" preserveAspectRatio="none"><line x1="2" y1="100" x2="38" y2="0" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></span>' +
+    '<div class="ref-tix"><div class="ref-ticket t1"><span class="rt-stub" aria-hidden="true">No. 0001</span><span class="rt-body"><small>Admit one</small><strong>Buy a cup</strong><span>For being referred</span></span><span class="rt-stub" aria-hidden="true">No. 0001</span></div>' +
+    '<span class="ref-arrow" aria-hidden="true">&rarr;</span>' +
+    '<div class="ref-ticket t2"><span class="rt-stub" aria-hidden="true">No. 0002</span><span class="rt-body"><small>Admit one</small><strong>Free coffee</strong><span>For referring</span></span><span class="rt-stub" aria-hidden="true">No. 0002</span></div></div>' +
+    '<span class="ref-dog" data-pnp-dog="yellow" data-size="96" data-bg="pink"></span>';
+
   function build(host) {
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var root = el("div", "pnp-h2");
@@ -164,6 +215,7 @@
 
     SLIDES.forEach(function (s, i) {
       var sl = el("div", "pnp-h2-slide" + (s.img || s.frame === false ? "" : " ph"));
+      sl.style.setProperty("--tc", s.ink === "light" ? "#fff" : s.ink === "dark" ? "#4631b8" : (s.img || s.bg === "purple" || s.bg === "deep") ? "#fff" : "#4631b8");
       sl.setAttribute("role", "group"); sl.setAttribute("aria-roledescription", "slide"); sl.setAttribute("aria-label", (i + 1) + " of " + N);
       var bg = el("div", "pnp-h2-bg");
       if (s.img) bg.style.backgroundImage = 'url("' + String(s.img).replace(/"/g, "%22") + '")'; else bg.style.backgroundColor = (BG[s.bg] || BG.pink).bg;
@@ -177,6 +229,12 @@
       }
       if (s.link) { var a = el("a", "pnp-h2-link"); a.href = s.link; a.setAttribute("aria-label", s.title || "Open banner " + (i + 1)); sl.appendChild(a); }
       sl._fly = null;
+      if (s.layout === "referral") {
+        var rf = el("div", "ref", REF_HTML);
+        var dg = rf.querySelector(".ref-dog");
+        if (window.PNPDogs) { var made = window.PNPDogs.make("yellow", { size: 96, bg: "pink" }); made.className += " ref-dog"; dg.parentNode.replaceChild(made, dg); }
+        sl.appendChild(rf); sl.setAttribute("aria-label", "Coffee referral: name-drop a friend and coffee is on us");
+      }
       if (s.sticker) {
         var st = el("div", "pnp-h2-sticker " + (right ? "at-right" : "at-left")), im;
         if (HTML_STICKERS[s.sticker]) { st.classList.add("html"); im = el("div", "tix", HTML_STICKERS[s.sticker]); im.setAttribute("aria-hidden", "true"); }
