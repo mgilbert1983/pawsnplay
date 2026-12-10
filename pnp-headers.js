@@ -26,10 +26,10 @@
 */
 (function () {
   var SLIDES = [
-    { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "", link: "#waiver", sticker: "clipboard", pos: "right", size: 1, turn: -6, bg: "pink", frame: false },
+    { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "banners/banner-waiver.jpg", link: "#waiver", sticker: "", pos: "right", ink: "dark", size: 1, turn: 0, bg: "pink", frame: false },
     { layout: "referral", title: "", sub: "", img: "", link: "", sticker: "", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
     { title: "Someone order a Doggy bag?", sub: "", img: "banners/uber-eats-banner.jpg", overlay: "banners/uber-eats-overlay.png", link: "", sticker: "", pos: "right", copyLeft: "38%", copyWidth: "29%", copyLeftM: "36%", copyWidthM: "36%", size: 1, turn: 0, bg: "deep", frame: false },
-    { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "", link: "#cafe", sticker: "paw", pos: "right", size: 1, turn: -8, bg: "purple", frame: false },
+    { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "banners/banner-play.jpg", link: "#cafe", sticker: "", pos: "right", copyLeft: "47%", copyWidth: "27%", copyLeftM: "47%", copyWidthM: "40%", ink: "dark", size: 1, turn: 0, bg: "purple", frame: false },
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "", link: "#cafe", sticker: "bone", pos: "left", size: 1, turn: 10, bg: "light", frame: false }
   ];
   var H1_TEXT = "Paws n' Play, Vancouver's dog café and play space";   // the page's main heading (screen readers and search engines only)
@@ -184,6 +184,7 @@
     " .pnp-h2-copy.at-left{left:34px}.pnp-h2-copy.at-right{right:34px}",
     " .pnp-h2-title{font-size:1.15rem}",
     " .pnp-h2-sub{font-size:.72rem;padding:3px 9px}",
+    " .pnp-h2-copy.custom .pnp-h2-sub{font-size:.62rem;padding:3px 8px;border-radius:12px;line-height:1.25}",
     " .pnp-h2-copy.custom{left:var(--clm,36%);width:var(--cwm,36%);top:50%}",
     " .pnp-h2-sticker{bottom:16%;height:calc(54% * var(--sz,1))}",
     " .pnp-h2-sticker.at-right{right:34px}.pnp-h2-sticker.at-left{left:34px}",
