@@ -17,6 +17,8 @@
      pos      which side the sticker sits on: "right" or "left" (the words go on the other side).
      size     how big the sticker is, 1 is normal, 1.3 is bigger.
      turn     how many degrees it is tilted.
+     overlay  a see-through PNG the same size as the banner (2400 x 800) that floats above it with the scroll parallax. Use it instead of sticker when the artwork is already placed.
+     copyLeft / copyWidth   move the title and subtitle, for example "40%" and "32%" (copyLeftM / copyWidthM are the same for phones).
      layout   "referral" builds the full coffee-referral design (headline, tickets, spinning asterisk, yellow dog) instead of title / sticker.
      bg       background colour when there is no img: "pink", "purple", "light", "deep" or "sky" (the blue of the coffee referral band).
      ink      title colour: "dark" or "light". Left out, it picks the one that reads on the background (white on a picture).
@@ -26,7 +28,7 @@
   var SLIDES = [
     { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "", link: "#waiver", sticker: "clipboard", pos: "right", size: 1, turn: -6, bg: "pink", frame: false },
     { layout: "referral", title: "", sub: "", img: "", link: "", sticker: "", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
-    { title: "Now on Uber Eats", sub: "Paws n' Play, delivered to your door", img: "", link: "", sticker: "bag", pos: "left", size: 1, turn: 6, bg: "deep", frame: false },
+    { title: "Someone order a Doggy bag?", sub: "", img: "banners/uber-eats-banner.jpg", overlay: "banners/uber-eats-overlay.png", link: "", sticker: "", pos: "right", copyLeft: "38%", copyWidth: "29%", copyLeftM: "36%", copyWidthM: "36%", size: 1, turn: 0, bg: "deep", frame: false },
     { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "", link: "#cafe", sticker: "paw", pos: "right", size: 1, turn: -8, bg: "purple", frame: false },
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "", link: "#cafe", sticker: "bone", pos: "left", size: 1, turn: 10, bg: "light", frame: false }
   ];
@@ -156,6 +158,9 @@
     ".pnp-h2-title{margin:0;font-weight:900;font-size:clamp(30px,3.5vw,58px);line-height:1.05;color:var(--tc,#4631b8)}",
     ".pnp-h2-sub{margin:0;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:clamp(14px,1.4vw,22px);color:var(--deep);background:#fff;border-radius:999px;padding:6px 16px}",
     ".pnp-h2-sticker{--py:0px;position:absolute;z-index:4;bottom:11%;height:calc(58% * var(--sz,1));pointer-events:none;transform:translate3d(0,var(--py),0);will-change:transform}",
+    ".pnp-h2-copy.custom{left:var(--cl);right:auto;width:var(--cw);text-align:left;justify-items:start}",
+    ".pnp-h2-sticker.ovl{inset:0;bottom:0;height:auto;width:auto}",
+    ".pnp-h2-sticker.ovl .ov{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}",
     ".pnp-h2-sticker.at-right{right:clamp(70px,9vw,160px)}",
     ".pnp-h2-sticker.at-left{left:clamp(70px,9vw,160px)}",
     ".pnp-h2-sticker img{display:block;height:100%;width:auto;max-width:none;transform:rotate(var(--turn,0deg));filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 5px 6px rgba(40,20,90,.24));-webkit-user-drag:none}",
@@ -179,6 +184,7 @@
     " .pnp-h2-copy.at-left{left:34px}.pnp-h2-copy.at-right{right:34px}",
     " .pnp-h2-title{font-size:1.15rem}",
     " .pnp-h2-sub{font-size:.72rem;padding:3px 9px}",
+    " .pnp-h2-copy.custom{left:var(--clm,36%);width:var(--cwm,36%);top:50%}",
     " .pnp-h2-sticker{bottom:16%;height:calc(54% * var(--sz,1))}",
     " .pnp-h2-sticker.at-right{right:34px}.pnp-h2-sticker.at-left{left:34px}",
     " .pnp-h2-sticker img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 3px 4px rgba(40,20,90,.24))}",
@@ -222,7 +228,8 @@
       sl.appendChild(bg);
       var right = s.pos !== "left";
       if (s.title || s.sub) {
-        var cp = el("div", "pnp-h2-copy " + (right ? "at-left" : "at-right"));
+        var cp = el("div", "pnp-h2-copy " + (s.copyLeft ? "custom" : right ? "at-left" : "at-right"));
+        if (s.copyLeft) { cp.style.setProperty("--cl", s.copyLeft); cp.style.setProperty("--cw", s.copyWidth || "32%"); if (s.copyLeftM) cp.style.setProperty("--clm", s.copyLeftM); if (s.copyWidthM) cp.style.setProperty("--cwm", s.copyWidthM); }
         if (s.title) { var t = el("p", "pnp-h2-title"); t.textContent = s.title; cp.appendChild(t); }
         if (s.sub) { var u = el("p", "pnp-h2-sub"); u.textContent = s.sub; cp.appendChild(u); }
         sl.appendChild(cp);
@@ -234,6 +241,11 @@
         var dg = rf.querySelector(".ref-dog");
         if (window.PNPDogs) { var made = window.PNPDogs.make("yellow", { size: 96, bg: "pink" }); made.className += " ref-dog"; dg.parentNode.replaceChild(made, dg); }
         sl.appendChild(rf); sl.setAttribute("aria-label", "Coffee referral: name-drop a friend and coffee is on us");
+      }
+      if (s.overlay) {
+        var ovl = el("div", "pnp-h2-sticker ovl"), ovi = el("div", "ov");
+        ovi.style.backgroundImage = 'url("' + String(s.overlay).replace(/"/g, "%22") + '")'; ovi.setAttribute("aria-hidden", "true");
+        ovl.appendChild(ovi); sl.appendChild(ovl); sl._fly = ovi;
       }
       if (s.sticker) {
         var st = el("div", "pnp-h2-sticker " + (right ? "at-right" : "at-left")), im;
