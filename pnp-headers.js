@@ -247,9 +247,9 @@
 
     function arrow(side) {
       var b = el("button", "pnp-h2-arrow " + side, side === "l" ? CHEV_L : CHEV_R); b.type = "button";
-      var enters = side === "l" ? 1 : -1;   // 1: the banner arrives from the left
-      b.setAttribute("aria-label", enters === FLOW ? "Next banner" : "Previous banner");
-      b.onclick = function () { step(enters === FLOW ? 1 : -1); };
+      var dir = side === "r" ? 1 : -1;   // the arrow points the way the banners travel: right arrow = banners move right
+      b.setAttribute("aria-label", dir === 1 ? (FLOW === 1 ? "Next banner" : "Previous banner") : (FLOW === 1 ? "Previous banner" : "Next banner"));
+      b.onclick = function () { step(dir * FLOW); };
       root.appendChild(b);
     }
     arrow("l"); arrow("r");
@@ -300,8 +300,8 @@
     }
 
     root.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowLeft") { e.preventDefault(); step(FLOW === 1 ? 1 : -1); }
-      if (e.key === "ArrowRight") { e.preventDefault(); step(FLOW === 1 ? -1 : 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(FLOW); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-FLOW); }
     });
     var x0 = null;
     root.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; x0 = e.clientX; });
