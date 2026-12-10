@@ -6,7 +6,7 @@
    (and, for the original hero:  <script src="pnp-header001.js"></script>)
 
    HEADER001  the original "Now Open!" parallax hero with animated party poppers (archived, pnp-header001.js)
-   HEADER002  six full-width banners, slides with ease-in/ease-out, a floating sticker on each (this file)
+   HEADER002  six full-width banners that never stop gliding, a floating sticker on each (this file)
 
    HOW TO CHANGE A BANNER: edit the SLIDES list just below. For each banner:
      img      the background picture (file name or full web address). Leave "" for the pink/purple placeholder.
@@ -29,10 +29,10 @@
     { title: "Banner 6", sub: "", img: "", link: "", sticker: "paw",   pos: "right", size: 1,    turn: -6,  bg: "purple" }
   ];
   var H1_TEXT = "Paws n' Play, Vancouver's dog café and play space";   // the page's main heading (screen readers and search engines only)
-  var SECONDS = 6.5;      // how long each banner stays before the next one slides in
-  var SLIDE_MS = 950;     // how long the slide takes
+  var HOLD_SECONDS = 1.5; // how long each banner rests, so it can be read, before the next one glides in
+  var SLIDE_MS = 850;     // how long the slide takes (quick)
   var FLOW = 1;           // 1 = banners glide from left to right.  -1 = the usual right to left.
-  var EASE = "cubic-bezier(0.65, 0, 0.35, 1)";   // gentle start, gentle landing
+  var EASE = "cubic-bezier(0.7, 0, 0.3, 1)";   // quick ease-in, quick ease-out
 
   /* ---------- the name registry ---------- */
   var reg = {};
@@ -107,57 +107,40 @@
     ".pnp-h2-sticker{--py:0px;position:absolute;z-index:4;bottom:11%;height:calc(58% * var(--sz,1));pointer-events:none;transform:translate3d(0,var(--py),0);will-change:transform}",
     ".pnp-h2-sticker.at-right{right:clamp(70px,9vw,160px)}",
     ".pnp-h2-sticker.at-left{left:clamp(70px,9vw,160px)}",
-    ".pnp-h2-sticker img{display:block;height:100%;width:auto;max-width:none;transform:rotate(var(--turn,0deg));filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff);-webkit-user-drag:none}",
-    /* arrows */
-    ".pnp-h2-arrow{position:absolute;z-index:6;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:var(--pink);color:var(--deep);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}",
-    ".pnp-h2-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}",
-    ".pnp-h2-arrow.l{left:clamp(10px,2vw,28px)}.pnp-h2-arrow.r{right:clamp(10px,2vw,28px)}",
-    ".pnp-h2-arrow:hover{transform:scale(1.1);background:#fff}",
-    ".pnp-h2-arrow.l:hover svg{transform:translateX(-2px)}.pnp-h2-arrow.r:hover svg{transform:translateX(2px)}",
-    ".pnp-h2-arrow:active{transform:scale(.96)}",
-    ".pnp-h2-arrow:focus-visible,.pnp-h2-dot:focus-visible,.pnp-h2-pause:focus-visible{outline:3px solid var(--blue);outline-offset:3px}",
-    /* dots + pause */
-    ".pnp-h2-bar{position:absolute;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border-radius:999px;padding:9px 14px}",
-    ".pnp-h2-dot{position:relative;width:11px;height:11px;border-radius:999px;border:0;padding:0;background:rgba(91,71,207,.3);cursor:pointer;overflow:hidden;box-shadow:none;transition:width .45s cubic-bezier(.65,0,.35,1),background .25s}",
-    ".pnp-h2-dot:hover{background:rgba(91,71,207,.55)}",
-    ".pnp-h2-dot.is-on{width:46px;background:rgba(91,71,207,.25)}",
-    ".pnp-h2-dot i{position:absolute;inset:0;background:var(--deep);border-radius:inherit;transform:scaleX(0);transform-origin:left}",
-    ".pnp-h2-dot.is-on i{animation:pnp-h2-fill var(--dur,6.5s) linear forwards}",
-    ".pnp-h2.paused .pnp-h2-dot.is-on i{animation-play-state:paused}",
-    ".pnp-h2.still .pnp-h2-dot.is-on i{animation:none;transform:scaleX(1)}",
-    "@keyframes pnp-h2-fill{to{transform:scaleX(1)}}",
-    ".pnp-h2-pause{width:26px;height:26px;margin-left:6px;border-radius:50%;border:0;background:var(--deep);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:none;transition:transform .2s}",
-    ".pnp-h2-pause:hover{transform:scale(1.12)}",
-    ".pnp-h2-pause svg{width:12px;height:12px;fill:#fff}",
-    ".pnp-h2-pause .pl{display:none}.pnp-h2.paused .pnp-h2-pause .pl{display:block}.pnp-h2.paused .pnp-h2-pause .pa{display:none}",
+    ".pnp-h2-sticker img{display:block;height:100%;width:auto;max-width:none;transform:rotate(var(--turn,0deg));filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 5px 6px rgba(40,20,90,.24));-webkit-user-drag:none}",
+    /* arrows: two flat chevrons, no circle, no outline */
+    ".pnp-h2-arrow{position:absolute;z-index:6;top:0;bottom:0;width:clamp(44px,6vw,84px);border:0;background:none;padding:0;margin:0;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:none;-webkit-tap-highlight-color:transparent}",
+    ".pnp-h2-arrow svg{width:14px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.85;filter:drop-shadow(0 1px 3px rgba(52,20,253,.4));transition:opacity .25s,transform .35s cubic-bezier(.7,0,.3,1)}",
+    ".pnp-h2-arrow.l{left:0}.pnp-h2-arrow.r{right:0}",
+    ".pnp-h2-arrow:hover svg{opacity:1}",
+    ".pnp-h2-arrow.l:hover svg{transform:translateX(-4px)}.pnp-h2-arrow.r:hover svg{transform:translateX(4px)}",
+    ".pnp-h2-arrow:focus-visible{outline:2px solid #fff;outline-offset:-6px}",
     "@media (max-width:768px){",
-    " .pnp-h2{height:max(26vh,190px);min-height:190px}",
-    " .pnp-h2-copy{width:42%;top:44%}",
-    " .pnp-h2-copy.at-left{left:56px}.pnp-h2-copy.at-right{right:56px}",
-    " .pnp-h2-title{font-size:1.3rem;text-shadow:-2px -2px 0 var(--blue),2px -2px 0 var(--blue),-2px 2px 0 var(--blue),2px 2px 0 var(--blue)}",
-    " .pnp-h2-sub{font-size:.8rem;padding:4px 10px}",
-    " .pnp-h2-sticker{bottom:26%;height:calc(36% * var(--sz,1))}",
-    " .pnp-h2-sticker.at-right{right:50px}.pnp-h2-sticker.at-left{left:50px}",
-    " .pnp-h2-sticker img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}",
-    " .pnp-h2-arrow{width:38px;height:38px;margin-top:-19px;border-width:2px}.pnp-h2-arrow svg{width:17px;height:17px}",
-    " .pnp-h2-arrow.l{left:8px}.pnp-h2-arrow.r{right:8px}",
-    " .pnp-h2-bar{bottom:8px;padding:6px 10px;gap:6px}.pnp-h2-dot.is-on{width:34px}",
+    " .pnp-h2{height:max(19vh,138px);min-height:138px}",
+    " .pnp-h2-copy{width:44%;top:50%}",
+    " .pnp-h2-copy.at-left{left:34px}.pnp-h2-copy.at-right{right:34px}",
+    " .pnp-h2-title{font-size:1.15rem;text-shadow:-2px -2px 0 var(--blue),2px -2px 0 var(--blue),-2px 2px 0 var(--blue),2px 2px 0 var(--blue)}",
+    " .pnp-h2-sub{font-size:.72rem;padding:3px 9px}",
+    " .pnp-h2-sticker{bottom:16%;height:calc(54% * var(--sz,1))}",
+    " .pnp-h2-sticker.at-right{right:34px}.pnp-h2-sticker.at-left{left:34px}",
+    " .pnp-h2-sticker img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 3px 4px rgba(40,20,90,.24))}",
+    " .pnp-h2-arrow{width:34px}.pnp-h2-arrow svg{width:11px;height:26px}",
+    " .pnp-h2-slide.ph .pnp-h2-bg::after{inset:8px;border-radius:18px}",
     "}",
-    "@media (prefers-reduced-motion:reduce){.pnp-h2-slide.is-on .pnp-h2-bg{animation:none}.pnp-h2-dot{transition:none}}"
+    "@media (prefers-reduced-motion:reduce){.pnp-h2-slide.is-on .pnp-h2-bg{animation:none}}"
   ].join("\n");
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  var CHEV_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  var CHEV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var CHEV_L = '<svg viewBox="0 0 14 34" aria-hidden="true"><path d="M11 3L3 17l8 14"/></svg>';
+  var CHEV_R = '<svg viewBox="0 0 14 34" aria-hidden="true"><path d="M3 3l8 14-8 14"/></svg>';
 
   function build(host) {
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var root = el("div", "pnp-h2" + (reduce ? " paused still" : ""));
+    var root = el("div", "pnp-h2");
     root.setAttribute("role", "region"); root.setAttribute("aria-roledescription", "carousel"); root.setAttribute("aria-label", "Featured banners");
-    root.style.setProperty("--dur", SECONDS + "s");
-    root.appendChild(el("h1", "pnp-h2-sr", H1_TEXT.replace(/</g, "&lt;")));
+        root.appendChild(el("h1", "pnp-h2-sr", H1_TEXT.replace(/</g, "&lt;")));
 
-    var slides = [], dots = [], cur = 0, busy = false, paused = reduce, hover = false, offscreen = false;
+    var slides = [], cur = 0, busy = false, offscreen = false, timer = null;
 
     SLIDES.forEach(function (s, i) {
       var sl = el("div", "pnp-h2-slide" + (s.img ? "" : " ph on-" + (s.bg === "purple" || s.bg === "deep" ? "dark" : s.bg === "light" ? "light" : "pink")));
@@ -191,31 +174,15 @@
     }
     arrow("l"); arrow("r");
 
-    var bar = el("div", "pnp-h2-bar");
-    SLIDES.forEach(function (s, i) {
-      var d = el("button", "pnp-h2-dot", "<i></i>"); d.type = "button"; d.setAttribute("aria-label", "Show banner " + (i + 1) + (s.title ? ": " + s.title : ""));
-      d.onclick = function () { go(i, i > cur ? FLOW : -FLOW, true); };
-      bar.appendChild(d); dots.push(d);
-    });
-    var pb = el("button", "pnp-h2-pause", '<svg class="pa" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="pl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1l8 5-8 5z"/></svg>');
-    pb.type = "button"; pb.setAttribute("aria-label", "Pause banner rotation");
-    pb.onclick = function () { paused = !paused; sync(); pb.setAttribute("aria-label", paused ? "Play banner rotation" : "Pause banner rotation"); };
-    bar.appendChild(pb); root.appendChild(bar);
-
-    /* what is playing right now: the filling bar on the active dot drives the timing */
-    function sync() {
-      root.classList.toggle("paused", paused || hover || offscreen);
+    /* the carousel never stops: rest, glide, rest, glide. It only waits while it is off screen or the tab is hidden. */
+    function schedule() {
+      clearTimeout(timer);
+      if (reduce || offscreen) return;
+      timer = setTimeout(function () { if (busy) schedule(); else step(1, false); }, HOLD_SECONDS * 1000);
     }
     function mark() {
       slides.forEach(function (sl, i) { sl.classList.toggle("is-on", i === cur); });
-      dots.forEach(function (d, i) {
-        var on = i === cur; d.classList.toggle("is-on", on);
-        if (on) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
-        var fillEl = d.firstChild; fillEl.style.animation = "none"; void fillEl.offsetWidth; fillEl.style.animation = "";
-      });
-      root.setAttribute("aria-live", paused ? "polite" : "off");
     }
-    dots.forEach(function (d) { d.firstChild.addEventListener("animationend", function () { if (!reduce) step(1, false); }); });
 
     function step(n, byUser) {
       var next = (cur + n + slides.length) % slides.length;
@@ -224,7 +191,7 @@
 
     function go(next, dir, byUser) {
       if (busy || next === cur) return;
-      if (byUser && !paused) { /* a click restarts the timer on the new banner */ }
+      clearTimeout(timer);
       var from = slides[cur], to = slides[next];
       if (reduce || !from.animate) { cur = next; mark(); return; }
       busy = true;
@@ -245,7 +212,7 @@
       Promise.all(anims.map(function (a) { return a.finished; })).catch(function () {}).then(function () {
         anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
         slides.forEach(function (sl, i) { sl.style.zIndex = ""; if (i !== cur) sl.classList.remove("is-on"); });
-        busy = false;
+        busy = false; schedule();
       });
     }
 
@@ -254,10 +221,6 @@
       if (e.key === "ArrowLeft") { e.preventDefault(); step(FLOW === 1 ? 1 : -1, true); }
       if (e.key === "ArrowRight") { e.preventDefault(); step(FLOW === 1 ? -1 : 1, true); }
     });
-    root.addEventListener("mouseenter", function () { hover = true; sync(); });
-    root.addEventListener("mouseleave", function () { hover = false; sync(); });
-    root.addEventListener("focusin", function () { hover = true; sync(); });
-    root.addEventListener("focusout", function () { hover = false; sync(); });
     var x0 = null;
     root.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; x0 = e.clientX; });
     root.addEventListener("pointerup", function (e) {
@@ -266,11 +229,11 @@
     });
     root.addEventListener("pointercancel", function () { x0 = null; });
 
-    host.appendChild(root); mark(); sync();
+    host.appendChild(root); mark(); schedule();
 
     /* only run the timer while it is on screen and the tab is open */
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { offscreen = !en[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(root);
-    document.addEventListener("visibilitychange", function () { offscreen = document.hidden; sync(); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { offscreen = !en[0].isIntersecting; if (offscreen) clearTimeout(timer); else if (!busy) schedule(); }, { threshold: 0.25 }).observe(root);
+    document.addEventListener("visibilitychange", function () { offscreen = document.hidden; if (offscreen) clearTimeout(timer); else if (!busy) schedule(); });
 
     /* floating stickers: slide up or down by at most 10% of the banner while the page scrolls, easing to where they should be */
     if (!reduce) {

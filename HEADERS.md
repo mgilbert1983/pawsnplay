@@ -23,8 +23,9 @@ Recommended banner picture size: 2400 x 1000 pixels, keep faces and words away f
 
 ## How it behaves
 
-- Banners glide left to right with a slow-in, slow-out ease. Stickers travel slightly faster than the banner and settle with a small bounce.
+- Never stops: each banner rests for 1.5 seconds so it can be read, then the next glides in from the left with a quick ease-in and ease-out (about 0.85 seconds), over and over. Hovering does not pause it. It only waits while it is off screen or the browser tab is hidden.
+- Stickers travel slightly faster than their banner and settle with a small bounce. They carry a white sticker edge and a tight, soft drop shadow.
 - Sticker parallax: as the page scrolls, each sticker moves up or down by at most 10% of the banner height, so it stays pinned to its banner.
-- Rotates every 6.5 seconds. It pauses on hover, keyboard focus, when off screen, in a hidden tab, or with the pause button. The active dot fills as a timer.
-- Arrows, dots, keyboard arrow keys and swiping all work. "Reduce motion" turns off sliding and auto rotation.
-- Settings at the top of the file: `SECONDS`, `SLIDE_MS`, and `FLOW` (`1` = left to right, `-1` = the usual right to left).
+- Controls: just two thin flattened chevrons at the edges (no circles, no outlines, no dots). Keyboard arrow keys and swiping work too.
+- People whose device is set to "reduce motion" get banners that change only when they use the arrows.
+- Settings at the top of `pnp-headers.js`: `HOLD_SECONDS`, `SLIDE_MS`, `EASE`, and `FLOW` (`1` = left to right, `-1` = the usual right to left).
