@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="800" viewBox="0 0 2400 800" font-family="Arial, Helvetica, sans-serif">
+<defs><pattern id="h" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="#fff"/><rect width="10" height="28" fill="#ead3f2"/></pattern></defs>
+<rect width="2400" height="800" fill="#fad4fc"/>
+<!-- may be cropped -->
+<rect x="0" y="0" width="2400" height="66" fill="url(#h)" opacity=".9"/><rect x="0" y="734" width="2400" height="66" fill="url(#h)" opacity=".9"/>
+<rect x="0" y="66" width="172" height="668" fill="url(#h)" opacity=".9"/><rect x="2228" y="66" width="172" height="668" fill="url(#h)" opacity=".9"/>
+<text x="1200" y="44" text-anchor="middle" font-size="28" font-weight="700" fill="#5b47cf">MAY BE CROPPED ON WIDE SCREENS (top and bottom 66 px)</text>
+<text x="1200" y="780" text-anchor="middle" font-size="28" font-weight="700" fill="#5b47cf">MAY BE CROPPED ON WIDE SCREENS</text>
+<text transform="translate(110 650) rotate(-90)" text-anchor="middle" font-size="22" font-weight="700" fill="#5b47cf">CROPPED ON PHONES</text>
+<text transform="translate(2300 150) rotate(90)" text-anchor="middle" font-size="22" font-weight="700" fill="#5b47cf">CROPPED ON PHONES</text>
+<!-- safe area -->
+<rect x="172" y="66" width="2056" height="668" fill="none" stroke="#5b47cf" stroke-width="4" stroke-dasharray="22 14"/>
+<text x="196" y="106" font-size="26" font-weight="700" fill="#5b47cf">SAFE AREA: keep anything important inside this dashed box</text>
+<!-- arrows -->
+<rect x="0" y="300" width="260" height="200" fill="#7b68ee" opacity=".22"/><rect x="2140" y="300" width="260" height="200" fill="#7b68ee" opacity=".22"/>
+<text x="130" y="408" text-anchor="middle" font-size="26" font-weight="700" fill="#5b47cf">ARROW</text><text x="2270" y="408" text-anchor="middle" font-size="26" font-weight="700" fill="#5b47cf">ARROW</text>
+<!-- text zone -->
+<rect x="330" y="230" width="880" height="340" rx="28" fill="#fff" opacity=".55" stroke="#7b68ee" stroke-width="4" stroke-dasharray="10 10"/>
+<text x="770" y="385" text-anchor="middle" font-size="40" font-weight="800" fill="#5b47cf">TITLE + SUBTITLE ZONE</text>
+<text x="770" y="435" text-anchor="middle" font-size="28" fill="#5b47cf">Keep this calm (no busy detail). Live text is added by the site.</text>
+<text x="770" y="472" text-anchor="middle" font-size="28" fill="#5b47cf">Can be flipped to the right side per banner.</text>
+<!-- sticker zone -->
+<ellipse cx="1750" cy="420" rx="330" ry="250" fill="#fff" opacity=".55" stroke="#7b68ee" stroke-width="4" stroke-dasharray="10 10"/>
+<text x="1750" y="415" text-anchor="middle" font-size="40" font-weight="800" fill="#5b47cf">STICKER ZONE</text>
+<text x="1750" y="462" text-anchor="middle" font-size="28" fill="#5b47cf">Floating overlay sits here (or mirrored left).</text>
+<text x="1750" y="498" text-anchor="middle" font-size="28" fill="#5b47cf">Do not paint it into the banner.</text>
+<!-- centre cross -->
+
+<text x="1200" y="700" text-anchor="middle" font-size="26" font-weight="700" fill="#5b47cf">2400 x 800 px  |  save as JPG or WebP, under 400 KB</text>
+</svg>

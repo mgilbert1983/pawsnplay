@@ -29,10 +29,9 @@
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "", link: "#cafe", sticker: "bone", pos: "left", size: 1, turn: 10, bg: "light", frame: false }
   ];
   var H1_TEXT = "Paws n' Play, Vancouver's dog café and play space";   // the page's main heading (screen readers and search engines only)
-  var HOLD_SECONDS = 1.5; // how long each banner rests, so it can be read, before the next one glides in
-  var SLIDE_MS = 850;     // how long the slide takes (quick)
+  var CYCLE_SECONDS = 3.6; // time for the strip to move on by one banner
+  var CRAWL = 0.1;         // 0.1 = while a banner is in view the strip slows to a gentle drift (10% of normal speed) so it can be read; 0 would stop it dead
   var FLOW = 1;           // 1 = banners glide from left to right.  -1 = the usual right to left.
-  var EASE = "cubic-bezier(0.7, 0, 0.3, 1)";   // quick ease-in, quick ease-out
 
   /* ---------- the name registry ---------- */
   var reg = {};
@@ -102,9 +101,8 @@
     ".pnp-h2{--pink:#fad4fc;--purple:#7b68ee;--deep:#5b47cf;--blue:#3414fd;position:relative;width:100%;height:50vh;min-height:300px;overflow:hidden;background:var(--pink);font-family:'League Spartan',sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}",
     ".pnp-h2 *{box-sizing:border-box}",
     ".pnp-h2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
-    ".pnp-h2-slide{position:absolute;inset:0;visibility:hidden;overflow:hidden}",
-    ".pnp-h2-slide.is-on{visibility:visible}",
-    ".pnp-h2-bg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}",
+    ".pnp-h2-slide{position:absolute;inset:0;overflow:hidden;will-change:transform}",
+        ".pnp-h2-bg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}",
     ".pnp-h2-slide.is-on .pnp-h2-bg{animation:pnp-h2-zoom 9s ease-out both}",
     "@keyframes pnp-h2-zoom{from{transform:scale(1.07)}to{transform:scale(1)}}",
     ".pnp-h2-slide.ph .pnp-h2-bg::after{content:'';position:absolute;inset:12px;border:3px dashed rgba(255,255,255,.55);border-radius:28px}",
@@ -161,13 +159,12 @@
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var root = el("div", "pnp-h2");
     root.setAttribute("role", "region"); root.setAttribute("aria-roledescription", "carousel"); root.setAttribute("aria-label", "Featured banners");
-        root.appendChild(el("h1", "pnp-h2-sr", H1_TEXT.replace(/</g, "&lt;")));
-
-    var slides = [], cur = 0, busy = false, offscreen = false, timer = null;
+    root.appendChild(el("h1", "pnp-h2-sr", H1_TEXT.replace(/</g, "&lt;")));
+    var N = SLIDES.length, slides = [];
 
     SLIDES.forEach(function (s, i) {
       var sl = el("div", "pnp-h2-slide" + (s.img || s.frame === false ? "" : " ph"));
-      sl.setAttribute("role", "group"); sl.setAttribute("aria-roledescription", "slide"); sl.setAttribute("aria-label", (i + 1) + " of " + SLIDES.length);
+      sl.setAttribute("role", "group"); sl.setAttribute("aria-roledescription", "slide"); sl.setAttribute("aria-label", (i + 1) + " of " + N);
       var bg = el("div", "pnp-h2-bg");
       if (s.img) bg.style.backgroundImage = 'url("' + String(s.img).replace(/"/g, "%22") + '")'; else bg.style.backgroundColor = (BG[s.bg] || BG.pink).bg;
       sl.appendChild(bg);
@@ -179,12 +176,13 @@
         sl.appendChild(cp);
       }
       if (s.link) { var a = el("a", "pnp-h2-link"); a.href = s.link; a.setAttribute("aria-label", s.title || "Open banner " + (i + 1)); sl.appendChild(a); }
+      sl._fly = null;
       if (s.sticker) {
         var st = el("div", "pnp-h2-sticker " + (right ? "at-right" : "at-left")), im;
         if (HTML_STICKERS[s.sticker]) { st.classList.add("html"); im = el("div", "tix", HTML_STICKERS[s.sticker]); im.setAttribute("aria-hidden", "true"); }
         else { im = el("img"); im.src = STICKERS[s.sticker] || s.sticker; im.alt = ""; im.draggable = false; }
         st.style.setProperty("--sz", s.size || 1); im.style.setProperty("--turn", (s.turn || 0) + "deg");
-        st.appendChild(im); sl.appendChild(st);
+        st.appendChild(im); sl.appendChild(st); sl._fly = im;
       }
       root.appendChild(sl); slides.push(sl);
     });
@@ -193,73 +191,75 @@
       var b = el("button", "pnp-h2-arrow " + side, side === "l" ? CHEV_L : CHEV_R); b.type = "button";
       var enters = side === "l" ? 1 : -1;   // 1: the banner arrives from the left
       b.setAttribute("aria-label", enters === FLOW ? "Next banner" : "Previous banner");
-      b.onclick = function () { step(enters === FLOW ? 1 : -1, true); };
+      b.onclick = function () { step(enters === FLOW ? 1 : -1); };
       root.appendChild(b);
     }
     arrow("l"); arrow("r");
 
-    /* the carousel never stops: rest, glide, rest, glide. It only waits while it is off screen or the tab is hidden. */
-    function schedule() {
-      clearTimeout(timer);
-      if (reduce || offscreen) return;
-      timer = setTimeout(function () { if (busy) schedule(); else step(1, false); }, HOLD_SECONDS * 1000);
-    }
-    function mark() {
-      slides.forEach(function (sl, i) { sl.classList.toggle("is-on", i === cur); });
-    }
+    /* ---- the filmstrip ----
+       pos is how far the strip has travelled, counted in banners (2.0 = banner 3 sits exactly in view).
+       In "auto" it moves one banner per CYCLE_SECONDS with an ease in and out plus a small constant drift, so it
+       slows to a gentle crawl whenever a banner is in view, and never stops. Banners sit edge to edge on the strip. */
+    var pos = 0, base = 0, u = 0, mode = "auto", tw = null, last = 0, raf = 0, visible = true, tabOn = true;
+    function ease5(x) { return x * x * x * (x * (x * 6 - 15) + 10); }
+    function cyc(x) { return CRAWL * x + (1 - CRAWL) * ease5(x); }
+    function wrap(d) { d = ((d % N) + N) % N; return d >= N / 2 ? d - N : d; }
 
-    function step(n, byUser) {
-      var next = (cur + n + slides.length) % slides.length;
-      go(next, n > 0 ? FLOW : -FLOW, byUser);
-    }
-
-    function go(next, dir, byUser) {
-      if (busy || next === cur) return;
-      clearTimeout(timer);
-      var from = slides[cur], to = slides[next];
-      if (reduce || !from.animate) { cur = next; mark(); return; }
-      busy = true;
-      var opts = { duration: SLIDE_MS, easing: EASE, fill: "both" };
-      to.classList.add("is-on"); to.style.zIndex = 2; from.style.zIndex = 1;
-      var anims = [
-        from.animate([{ transform: "translateX(0)" }, { transform: "translateX(" + (dir * 100) + "%)" }], opts),
-        to.animate([{ transform: "translateX(" + (-dir * 100) + "%)" }, { transform: "translateX(0)" }], opts)
-      ];
-      /* stickers travel a little faster than their banner, then settle with a small bounce */
-      var fi = from.querySelector(".pnp-h2-sticker > *"), ti = to.querySelector(".pnp-h2-sticker > *");
-      if (fi) anims.push(fi.animate([{ translate: "0 0" }, { translate: (dir * 28) + "% 0" }], opts));
-      if (ti) {
-        anims.push(ti.animate([{ translate: (-dir * 28) + "% 0" }, { translate: "0 0" }], opts));
-        setTimeout(function () { ti.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], { duration: 520, easing: "cubic-bezier(.34,1.56,.64,1)" }); }, SLIDE_MS - 140);
+    function render() {
+      var near = Math.round(pos), nearIdx = ((near % N) + N) % N;
+      for (var i = 0; i < N; i++) {
+        var d = wrap(pos - i), x = FLOW * d, sl = slides[i];
+        var off = Math.abs(d) >= 1.01;
+        sl.style.visibility = off ? "hidden" : "visible";
+        if (off) continue;
+        sl.style.transform = "translate3d(" + (x * 100).toFixed(3) + "%,0,0)";
+        if (sl._fly) sl._fly.style.translate = (x * 26).toFixed(2) + "% 0";          // stickers run a little ahead of their banner
+        var on = i === nearIdx; if (on !== sl._on) { sl._on = on; sl.classList.toggle("is-on", on); sl.setAttribute("aria-hidden", on ? "false" : "true"); if (on && sl._fly && sl._fly.animate && !reduce && sl._seen) sl._fly.animate([{ scale: 1 }, { scale: 1.09 }, { scale: 1 }], { duration: 620, easing: "cubic-bezier(.34,1.56,.64,1)" }); sl._seen = true; }
       }
-      cur = next; mark();
-      Promise.all(anims.map(function (a) { return a.finished; })).catch(function () {}).then(function () {
-        anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
-        slides.forEach(function (sl, i) { sl.style.zIndex = ""; if (i !== cur) sl.classList.remove("is-on"); });
-        busy = false; schedule();
-      });
+    }
+    function frame(now) {
+      raf = 0;
+      var dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (mode === "tween") {
+        var k = Math.min(1, (now - tw.t0) / tw.ms);
+        pos = tw.from + (tw.to - tw.from) * ease5(k);
+        if (k >= 1) { pos = base = tw.to; u = 0; mode = "auto"; }
+      } else if (!reduce) {
+        u += dt / CYCLE_SECONDS;
+        while (u >= 1) { u -= 1; base += 1; }
+        pos = base + cyc(u);
+      }
+      render();
+      if (visible && tabOn && (!reduce || mode === "tween")) raf = requestAnimationFrame(frame);
+    }
+    function run() { if (!raf && visible && tabOn) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+    function step(n) {
+      var target = Math.round(pos) + n;
+      if (reduce) { pos = base = target; u = 0; render(); return; }
+      tw = { from: pos, to: target, t0: performance.now(), ms: Math.max(700, 1100 * Math.abs(target - pos)) };
+      mode = "tween"; run();
     }
 
-    /* keyboard, hover, focus, swipe */
     root.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowLeft") { e.preventDefault(); step(FLOW === 1 ? 1 : -1, true); }
-      if (e.key === "ArrowRight") { e.preventDefault(); step(FLOW === 1 ? -1 : 1, true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(FLOW === 1 ? 1 : -1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(FLOW === 1 ? -1 : 1); }
     });
     var x0 = null;
     root.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; x0 = e.clientX; });
     root.addEventListener("pointerup", function (e) {
       if (x0 == null) return; var dx = e.clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) go((cur + (dx > 0 ? 1 : -1) * FLOW + slides.length) % slides.length, dx > 0 ? 1 : -1, true);
+      if (Math.abs(dx) > 50) step(dx > 0 ? FLOW : -FLOW);
     });
     root.addEventListener("pointercancel", function () { x0 = null; });
 
-    host.appendChild(root); mark(); schedule();
+    host.appendChild(root); render(); run();
 
-    /* only run the timer while it is on screen and the tab is open */
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { offscreen = !en[0].isIntersecting; if (offscreen) clearTimeout(timer); else if (!busy) schedule(); }, { threshold: 0.25 }).observe(root);
-    document.addEventListener("visibilitychange", function () { offscreen = document.hidden; if (offscreen) clearTimeout(timer); else if (!busy) schedule(); });
+    /* only run while it is on screen and the tab is open */
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) run(); }, { threshold: 0.05 }).observe(root);
+    document.addEventListener("visibilitychange", function () { tabOn = !document.hidden; if (tabOn) run(); });
 
-    /* floating stickers: slide up or down by at most 10% of the banner while the page scrolls, easing to where they should be */
+    /* floating stickers: slide up or down by at most 10% of the banner height while the page scrolls, easing to where they should be */
     if (!reduce) {
       var stickers = root.querySelectorAll(".pnp-h2-sticker"), now = 0, goal = 0, ticking = false;
       var aim = function () {

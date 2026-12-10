@@ -21,11 +21,22 @@ Open `pnp-headers.js` and edit the `SLIDES` list at the top. Each banner has: `i
 
 Recommended banner picture size: 2400 x 1000 pixels, keep faces and words away from the left and right edges (the arrows sit there). Stickers work best as PNGs with a see-through background; they get a white sticker edge automatically.
 
+## Banner picture template
+
+`banner-template/banner-template.png` (and `.svg`) is the guide for making banner pictures. Paint over it (or place it as a guide layer), then hide the guide.
+
+- Size: **2400 x 800 px**. Save as JPG or WebP, under 400 KB each.
+- Keep anything important inside the dashed safe box. The outer edges are cropped on phones (sides) and on very wide screens (top and bottom).
+- The title and subtitle are live text added by the site, on the left (or right, per banner). Keep that area calm, with no busy detail.
+- The floating sticker sits on the opposite side. Do not paint a sticker into the picture.
+- The thin arrows sit at the far left and right edges, so keep those edges simple.
+- Name files like `banner-1.jpg` and put them in the `banners` folder. Then set `img: "banners/banner-1.jpg"` on that banner in `pnp-headers.js` (or send them to me and I will do it).
+
 ## How it behaves
 
-- Never stops: each banner rests for 1.5 seconds so it can be read, then the next glides in from the left with a quick ease-in and ease-out (about 0.85 seconds), over and over. Hovering does not pause it. It only waits while it is off screen or the browser tab is hidden.
-- Stickers travel slightly faster than their banner and settle with a small bounce. They carry a white sticker edge and a tight, soft drop shadow.
+- It never stops. The banners sit edge to edge on a moving strip and travel left to right together, with no gaps. Each banner slows to a gentle drift while it is in view (about 1.5 seconds to read), then eases up to speed to bring in the next one, which is already moving alongside it. Hovering does not pause it. It only waits while it is off screen or the browser tab is hidden.
+- Stickers travel slightly ahead of their banner and settle with a small bounce. They carry a white sticker edge and a tight, soft drop shadow.
 - Sticker parallax: as the page scrolls, each sticker moves up or down by at most 10% of the banner height, so it stays pinned to its banner.
 - Controls: just two thin flattened chevrons at the edges (no circles, no outlines, no dots). Keyboard arrow keys and swiping work too.
 - People whose device is set to "reduce motion" get banners that change only when they use the arrows.
-- Settings at the top of `pnp-headers.js`: `HOLD_SECONDS`, `SLIDE_MS`, `EASE`, and `FLOW` (`1` = left to right, `-1` = the usual right to left).
+- Settings at the top of `pnp-headers.js`: `CYCLE_SECONDS` (time per banner, default 3.6), `CRAWL` (how slow the drift is while a banner is in view, default 0.1), and `FLOW` (`1` = left to right, `-1` = the usual right to left).
