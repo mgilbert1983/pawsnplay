@@ -26,10 +26,10 @@
 */
 (function () {
   var SLIDES = [
-    { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "banners/banner-waiver.jpg", link: "#waiver", sticker: "", pos: "right", ink: "dark", size: 1, turn: 0, bg: "pink", frame: false },
+    { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "banners/banner-waiver.jpg", overlay: "banners/waiver-overlay.png", link: "#waiver", sticker: "", pos: "right", copyWidth: "36%", copyWidthM: "34%", ink: "dark", size: 1, turn: 0, bg: "pink", frame: false },
     { layout: "referral", title: "", sub: "", img: "", link: "", sticker: "", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
     { title: "Someone order a Doggy bag?", sub: "", img: "banners/uber-eats-banner.jpg", overlay: "banners/uber-eats-overlay.png", link: "", sticker: "", pos: "right", copyLeft: "38%", copyWidth: "29%", copyLeftM: "36%", copyWidthM: "36%", size: 1, turn: 0, bg: "deep", frame: false },
-    { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "banners/banner-play.jpg", link: "#cafe", sticker: "", pos: "right", copyLeft: "47%", copyWidth: "27%", copyLeftM: "47%", copyWidthM: "40%", ink: "dark", size: 1, turn: 0, bg: "purple", frame: false },
+    { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "banners/banner-play.jpg", overlay: "banners/walkin-overlay.png", link: "#cafe", sticker: "", pos: "right", copyLeft: "47%", copyWidth: "27%", copyLeftM: "47%", copyWidthM: "30%", ink: "dark", size: 1, turn: 0, bg: "purple", frame: false },
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "banners/banner-nodog.jpg", overlay: "banners/dropin-overlay.png", link: "#cafe", sticker: "", pos: "right", copyLeft: "49%", copyWidth: "26%", copyLeftM: "47%", copyWidthM: "32%", ink: "dark", size: 1, turn: 0, bg: "light", frame: false }
   ];
   var H1_TEXT = "Paws n' Play, Vancouver's dog café and play space";   // the page's main heading (screen readers and search engines only)
