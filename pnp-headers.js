@@ -23,7 +23,7 @@
 (function () {
   var SLIDES = [
     { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "", link: "#waiver", sticker: "clipboard", pos: "right", size: 1, turn: -6, bg: "pink", frame: false },
-    { title: "Coffee's on us!", sub: "Name-drop a friend when you buy a cup. They get a free coffee.", img: "", link: "#refer", sticker: "tickets", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
+    { title: "Coffee's on us!", sub: "Name-drop a friend when you buy a cup. They get a free coffee.", img: "", link: "", sticker: "tickets", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
     { title: "Now on Uber Eats", sub: "Paws n' Play, delivered to your door", img: "", link: "", sticker: "bag", pos: "left", size: 1, turn: 6, bg: "deep", frame: false },
     { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "", link: "#cafe", sticker: "paw", pos: "right", size: 1, turn: -8, bg: "purple", frame: false },
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "", link: "#cafe", sticker: "bone", pos: "left", size: 1, turn: 10, bg: "light", frame: false }
