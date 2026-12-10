@@ -107,8 +107,6 @@
     ".pnp-h2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     ".pnp-h2-slide{position:absolute;inset:0;overflow:hidden;will-change:transform}",
         ".pnp-h2-bg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}",
-    ".pnp-h2-slide.is-on .pnp-h2-bg{animation:pnp-h2-zoom 9s ease-out both}",
-    "@keyframes pnp-h2-zoom{from{transform:scale(1.07)}to{transform:scale(1)}}",
     ".pnp-h2-slide.ph .pnp-h2-bg::after{content:'';position:absolute;inset:12px;border:3px dashed rgba(255,255,255,.55);border-radius:28px}",
     ".pnp-h2-slide.ph.on-light .pnp-h2-bg::after,.pnp-h2-slide.ph.on-pink .pnp-h2-bg::after{border-color:rgba(91,71,207,.35)}",
     /* coffee referral layout: same look as the old home page band, scaled to a banner */
@@ -197,7 +195,7 @@
     " .pnp-h2-arrow{width:34px}.pnp-h2-arrow svg{width:11px;height:26px}",
     " .pnp-h2-slide.ph .pnp-h2-bg::after{inset:8px;border-radius:18px}",
     "}",
-    "@media (prefers-reduced-motion:reduce){.pnp-h2-slide.is-on .pnp-h2-bg{animation:none}}"
+    "@media (prefers-reduced-motion:reduce){}"
   ].join("\n");
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -219,6 +217,7 @@
     root.setAttribute("role", "region"); root.setAttribute("aria-roledescription", "carousel"); root.setAttribute("aria-label", "Featured banners");
     root.appendChild(el("h1", "pnp-h2-sr", H1_TEXT.replace(/</g, "&lt;")));
     var N = SLIDES.length, slides = [];
+    SLIDES.forEach(function (s) { [s.img, s.overlay].forEach(function (u) { if (u) { var im = new Image(); im.src = u; if (im.decode) im.decode().catch(function () {}); } }); });
 
     SLIDES.forEach(function (s, i) {
       var sl = el("div", "pnp-h2-slide" + (s.img || s.frame === false ? "" : " ph"));
@@ -285,7 +284,7 @@
         if (off) continue;
         sl.style.transform = "translate3d(" + (x * 100).toFixed(3) + "%,0,0)";
         if (sl._fly) sl._fly.style.translate = (x * 26).toFixed(2) + "% 0";          // stickers run a little ahead of their banner
-        var on = i === nearIdx; if (on !== sl._on) { sl._on = on; sl.classList.toggle("is-on", on); sl.setAttribute("aria-hidden", on ? "false" : "true"); if (on && sl._fly && sl._fly.animate && !reduce && sl._seen) sl._fly.animate([{ scale: 1 }, { scale: 1.09 }, { scale: 1 }], { duration: 620, easing: "cubic-bezier(.34,1.56,.64,1)" }); sl._seen = true; }
+        var on = i === nearIdx; if (on !== sl._on) { sl._on = on; sl.classList.toggle("is-on", on); sl.setAttribute("aria-hidden", on ? "false" : "true"); }
       }
     }
     function frame(now) {
