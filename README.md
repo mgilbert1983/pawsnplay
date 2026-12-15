@@ -29,3 +29,6 @@ The site includes specific mobile optimizations:
 - **Home page banner** is now HEADER002 (five-banner carousel). The old hero is kept as HEADER001. See HEADERS.md.
 - **Schedule tab** in the staff area: worker shifts, repeating weeks, copy a week, closed times, time off, sick days, store hours (currently 10am to 5pm, closed Mondays). One-time setup: SCHEDULE-SETUP.md (run `schedule.sql`). Staff guide for the Documents tab: "Schedule: the easy guide".
 - **#rocking** scroll effect: ROCKING.md.
+
+## Update: Fix my time (clock corrections)
+Staff can press **Fix my time** on any of their last 14 days of shifts, enter the real in/out times and a reason. A manager sees the request in the Time clock tab and presses Approve or Say no. Approval applies the change through `admin_save_entry`, so it lands in the normal change log. Run `clock-corrections.sql` once in Supabase. Until then the button shows a plain "not switched on yet" message.

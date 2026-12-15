@@ -565,6 +565,13 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #p-clock dialog { border: 0 !important; border-radius: 24px; padding: 28px; max-width: 520px; width: 92%; background: #fff; color: var(--deep); }
 #p-clock dialog::backdrop { background: rgba(60, 30, 120, .35); }
 #p-clock .scroll { border-radius: 18px; }
+.fxq { background: #fff; border: 2px solid var(--purple); border-radius: 16px; padding: 14px 18px; margin: 10px 0; }
+.fxq h3 { margin: 0 0 4px; color: var(--deep); }
+.fxrow { border-top: 1px solid #efe2f8; padding: 10px 0; }
+.fxrow p { margin: 2px 0; }
+.fxbtns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.fxnote { margin: 6px 0; font-weight: 600; }
+.fxnote.ok { color: var(--ok); } .fxnote.no { color: var(--bad); }
 .tctable { width: 100%; border-collapse: collapse; font-size: .98rem; min-width: 560px; }
 .tctable th { background: var(--deep) !important; color: #fff !important; border: 0 !important; padding: 14px 16px; text-align: left; font-size: .76rem; letter-spacing: .12em; }
 .tctable td { padding: 14px 16px; border: 0 !important; border-bottom: 1px solid #efe2f8 !important; background: #fff; color: var(--deep); }
@@ -1075,6 +1082,9 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       <div class="band pink">
         <h2>My recent shifts</h2>
+        <p class="muted"><b>Clocked in late or forgot to clock out?</b> Press <b>Fix my time</b> next to that day, type the real time, and send it. A manager checks it and says OK.</p>
+        <div id="tc-fixq" class="hidden fxq"></div>
+        <div id="tc-fixes"></div>
         <p class="muted" id="tc-mytotal"></p>
         <div class="scroll"><table id="tc-mine" class="tctable"></table></div>
       </div>
@@ -1173,6 +1183,18 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       </div>
 
+      <dialog id="fx-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:480px;width:92%">
+        <h3 style="margin-top:0">Fix my time</h3>
+        <p class="muted" id="fx-was"></p>
+        <label>1. The time I really arrived</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="date" id="fx-in-d" style="flex:1 1 140px"><input type="time" id="fx-in-t" style="flex:1 1 110px"></div>
+        <label>2. The time I really left <span class="muted">(leave empty if you are still working)</span></label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="date" id="fx-out-d" style="flex:1 1 140px"><input type="time" id="fx-out-t" style="flex:1 1 110px"></div>
+        <label for="fx-why">3. Why was it wrong?</label>
+        <input id="fx-why" maxlength="300" style="width:100%" placeholder="e.g. I forgot to clock in when I arrived">
+        <p class="msg" id="fx-msg" role="status"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" id="fx-send">4. Send to a manager</button><button type="button" class="alt" id="fx-cancel">Cancel</button></div>
+      </dialog>
       <dialog id="tc-dlg" style="border:2px solid var(--purple);border-radius:16px;max-width:480px;width:92%">
         <h3 style="margin-top:0" id="tc-dtitle">Edit shift</h3>
         <label for="tc-demp">Employee</label>
@@ -1213,6 +1235,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <li><strong>Extra-time requests</strong> (bottom of Today): <em>Approve</em> or <em>Decline</em>. If you approve, also lengthen that appointment in Google Calendar by hand.</li>
           <li><strong>Customers &amp; dogs</strong> tab: search by name, email, phone or dog's name. Red means something is missing or expired.</li>
         </ol>
+      </div>
+      <h3>Clocked in too late? Fix my time</h3>
+      <div class="card">
+        <p><strong>If your clock time is wrong</strong> (you forgot to clock in, or out), open the <em>Time clock</em> tab. Under <em>My recent shifts</em> press <em>Fix my time</em> next to that day. Fill in the numbered boxes: the time you really arrived, the time you really left, and why. Press <em>Send to a manager</em>. Wait for the green <b>Done!</b>.</p>
+        <p>Your time changes as soon as a manager presses <em>Approve</em>. It shows "Waiting for a manager to say OK" until then. You can fix shifts from the last 14 days. For older ones, ask a manager.</p>
+        <p><strong>Managers:</strong> a purple box at the top of <em>My recent shifts</em> shows the changes waiting. Press <em>Approve</em> or <em>Say no</em>. Every change is saved in the change log at the bottom of the Time clock tab.</p>
       </div>
       <h3>Schedule: quick help</h3>
       <div class="card">
@@ -3095,7 +3123,7 @@ function noteAnswers(ans) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
 
   /* ---------- Time clock ---------- */
-  var tcOpen = null, tcMine = [], tcOn = true, tcRange = null, tcRows = [], tcEdit = null, tcTick = null;
+  var tcPend = [], tcDone = [], tcOpen = null, tcMine = [], tcOn = true, tcRange = null, tcRows = [], tcEdit = null, tcTick = null;
   function who(id) { var p = (D.profiles || []).filter(function (x) { return x.id === id; })[0]; return p ? (p.full_name || p.email || "Unknown") : (me && id === me.id ? me.email : "Unknown"); }
   function tcSetupMsg(e) {
     var m = (e && e.message) || "";
@@ -3118,7 +3146,12 @@ function noteAnswers(ans) {
     var bad = r.filter(function (x) { return x.error; })[0];
     if (bad) { if (!tcSetupMsg(bad.error)) { $("tc-msg").style.color = "var(--bad)"; $("tc-msg").textContent = "Could not load your shifts. Please refresh."; } return; }
     tcOn = true; tcOpen = r[0].data || null; tcMine = r[1].data || [];
-    renderClock();
+    tcPend = []; tcDone = [];
+    try {   // "Fix my time" requests (fine if clock-corrections.sql has not been run yet)
+      var cr = await sb.from("time_corrections").select("id,entry_id,user_id,old_in,old_out,new_in,new_out,reason,status,manager_note,created_at,decided_at").order("created_at", { ascending: false }).limit(60);
+      if (!cr.error) { tcPend = (cr.data || []).filter(function (c) { return c.status === "pending"; }); tcDone = (cr.data || []).filter(function (c) { return c.status !== "pending" && c.user_id === me.id && new Date(c.decided_at || c.created_at).getTime() > Date.now() - 7 * 86400000; }); }
+    } catch (x) { /* not set up yet */ }
+    renderClock(); renderFixes();
     if (role === "admin") { $("tc-admin").classList.remove("hidden"); loadPins(); if (!tcRange) tcSetWeek(mondayOf(ymdIn(new Date(), TZ))); else loadTimesheet(); }
   }
   function renderClock() {
@@ -3133,22 +3166,78 @@ function noteAnswers(ans) {
     }
     btn.disabled = !tcOn;
     var t = $("tc-mine"); t.innerHTML = "";
-    var th = el("thead"), hr = el("tr"); ["Day", "In", "Out", "Hours", "Note"].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
+    var th = el("thead"), hr = el("tr"); ["Day", "In", "Out", "Hours", "Note", ""].forEach(function (h) { add(hr, el("th", null, h)); }); add(th, hr); add(t, th);
     var tb = el("tbody"), total = 0, wkStart = new Date(mondayOf(ymdIn(new Date(), TZ)) + "T00:00:00" + offsetIn(new Date(), TZ)).getTime(), wk = 0;
     tcMine.forEach(function (e) {
       var m = TC.mins(e, now); total += m; if (new Date(e.clock_in).getTime() >= wkStart) wk += m;
       var tr = el("tr");
       add(tr, el("td", null, fmtDay(e.clock_in)), el("td", null, fmtTime(e.clock_in)), el("td", null, e.clock_out ? fmtTime(e.clock_out) : "still in"),
         el("td", null, TC.hm(m)), el("td", null, (e.note || "") + (e.edited_at ? " (edited by a manager)" : "")));
+      var fx = el("td"), pend = tcPend.filter(function (c) { return c.entry_id === e.id; })[0];
+      if (pend) add(fx, el("span", "muted", "Waiting for a manager to say OK"));
+      else { var fb = el("button", "alt", "Fix my time"); fb.type = "button"; fb.onclick = function () { openFixDlg(e); }; add(fx, fb); }
+      add(tr, fx);
       add(tb, tr);
     });
-    if (!tcMine.length) { var tr0 = el("tr"); add(tr0, el("td", null, "No shifts in the last 14 days.")); tr0.firstChild.colSpan = 5; add(tb, tr0); }
+    if (!tcMine.length) { var tr0 = el("tr"); add(tr0, el("td", null, "No shifts in the last 14 days.")); tr0.firstChild.colSpan = 6; add(tb, tr0); }
     add(t, tb);
     $("tc-mytotal").textContent = "This week so far: " + TC.hm(wk) + " hours. Last 14 days: " + TC.hm(total) + " hours.";
     if (tcTick) clearInterval(tcTick);
     if (tcOpen) tcTick = setInterval(function () { if (tcOpen) { $("tc-sub").textContent = "Since " + fmtDay(tcOpen.clock_in) + " at " + fmtTime(tcOpen.clock_in) + " (" + TC.hm(TC.mins(tcOpen, Date.now())) + " so far)"; clockBig(Date.now()); } }, 30000);
   }
   function clockBig(now) { var b = $("tc-big"); b.textContent = TC.hm(TC.mins(tcOpen, now)); var sm = el("small", null, "on shift"); b.appendChild(sm); }
+  /* ---- "Fix my time" ---- */
+  var fxEntry = null;
+  function fxFlash(t) { var m = $("tc-msg"); m.style.color = "var(--ok)"; m.textContent = t; try { m.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) {} }
+  function openFixDlg(e) {
+    fxEntry = e;
+    $("fx-was").textContent = "Right now it says: in at " + fmtTime(e.clock_in) + (e.clock_out ? ", out at " + fmtTime(e.clock_out) : ", still clocked in") + " on " + fmtDay(e.clock_in) + ".";
+    $("fx-in-d").value = ymdIn(new Date(e.clock_in), TZ); $("fx-in-t").value = TC.hhmm(e.clock_in, TZ);
+    $("fx-out-d").value = e.clock_out ? ymdIn(new Date(e.clock_out), TZ) : ""; $("fx-out-t").value = e.clock_out ? TC.hhmm(e.clock_out, TZ) : "";
+    $("fx-why").value = ""; $("fx-msg").textContent = ""; $("fx-send").disabled = false;
+    if ($("fx-dlg").showModal) $("fx-dlg").showModal(); else $("fx-dlg").setAttribute("open", "");
+  }
+  $("fx-cancel").onclick = function () { $("fx-dlg").close(); };
+  $("fx-send").onclick = async function () {
+    var m = $("fx-msg"); m.style.color = "var(--bad)";
+    var i = TC.toIso($("fx-in-d").value, $("fx-in-t").value, TZ), hasOut = $("fx-out-d").value || $("fx-out-t").value, o = hasOut ? TC.toIso($("fx-out-d").value, $("fx-out-t").value, TZ) : null;
+    if (!i) { m.textContent = "Please fill in the time you really arrived (box 1)."; return; }
+    if (hasOut && !o) { m.textContent = "For the leaving time, fill in both the day and the time, or leave both empty."; return; }
+    if (o && new Date(o) <= new Date(i)) { m.textContent = "The leaving time has to be after the arriving time."; return; }
+    if (!$("fx-why").value.trim()) { m.textContent = "Please tell us why (box 3). A few words is fine."; return; }
+    this.disabled = true; m.style.color = ""; m.textContent = "Sending…";
+    var r = await sb.rpc("request_time_correction", { p_entry: fxEntry.id, p_in: i, p_out: o, p_reason: $("fx-why").value.trim() });
+    if (r.error) { m.style.color = "var(--bad)"; m.textContent = /request_time_correction|schema cache/i.test(r.error.message || "") ? "This is not switched on yet. Ask the manager to run clock-corrections.sql." : (r.error.message || "Could not send. Please try again."); this.disabled = false; return; }
+    $("fx-dlg").close(); await loadClock(); fxFlash("Done! Your new time was sent to a manager. It changes as soon as they say OK.");
+  };
+  function renderFixes() {
+    var box = $("tc-fixes"); box.innerHTML = "";
+    tcDone.forEach(function (c) {
+      var ok = c.status === "approved";
+      add(box, el("p", "fxnote " + (ok ? "ok" : "no"), (ok ? "Done! A manager changed your time for " : "A manager said no to your change for ") + fmtDay(c.new_in) + (c.manager_note ? ". They wrote: " + c.manager_note : ".")));
+    });
+    var a = $("tc-fixq"); a.innerHTML = "";
+    if (role !== "admin") { a.classList.add("hidden"); return; }
+    a.classList.toggle("hidden", !tcPend.length);
+    if (!tcPend.length) return;
+    add(a, el("h3", null, tcPend.length + (tcPend.length === 1 ? " time change is" : " time changes are") + " waiting for you"));
+    add(a, el("p", "muted", "Someone says their clock time was wrong. Press Approve to change it, or Say no to keep it as it is."));
+    tcPend.forEach(function (c) {
+      var d = el("div", "fxrow");
+      add(d, el("p", null, who(c.user_id) + " on " + fmtDay(c.old_in)));
+      add(d, el("p", "muted", "Now: in " + fmtTime(c.old_in) + ", out " + (c.old_out ? fmtTime(c.old_out) : "not clocked out") + "     Wants: in " + fmtTime(c.new_in) + ", out " + (c.new_out ? fmtTime(c.new_out) : "not clocked out")));
+      add(d, el("p", "muted", "Why: " + c.reason));
+      var bs = el("div", "fxbtns"), yes = el("button", "go", "Approve"), no = el("button", "alt", "Say no");
+      yes.type = no.type = "button";
+      function go(approve) { return async function () {
+        yes.disabled = no.disabled = true;
+        var r = await sb.rpc("admin_decide_time_correction", { p_id: c.id, p_approve: approve, p_note: null });
+        if (r.error) { $("tc-msg").style.color = "var(--bad)"; $("tc-msg").textContent = r.error.message || "Could not save."; yes.disabled = no.disabled = false; return; }
+        await loadClock(); fxFlash(approve ? "Done! The time was changed." : "Done! The time was left as it was.");
+      }; }
+      yes.onclick = go(true); no.onclick = go(false); add(bs, yes, no); add(d, bs); add(a, d);
+    });
+  }
   $("tc-btn").onclick = async function () {
     var btn = this; btn.disabled = true; var msg = $("tc-msg"); msg.style.color = ""; msg.textContent = "Saving…";
     var r = tcOpen ? await sb.rpc("clock_out", { p_note: $("tc-note").value }) : await sb.rpc("clock_in");
