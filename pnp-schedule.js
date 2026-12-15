@@ -301,7 +301,7 @@
     var rep = null, repDays = [], repWeeks = null;
     if (!edit) {
       rep = el("div"); var cb = input("checkbox", "sch-rep"); cb.style.cssText = "width:auto;margin-right:8px"; var cl = el("label"); cl.htmlFor = "sch-rep"; add(cl, cb, document.createTextNode("Repeat every week (their usual week)"));
-      var more = el("div", "hidden"); more.style.display = "none"; var dchips = el("div", "chips");
+      var more = el("div"); more.style.display = "none"; var dchips = el("div", "chips");
       DAYS.forEach(function (n, i) { var c = btn(n + (STORE.closed.indexOf(i) >= 0 ? " (closed)" : ""), "alt", function () { var k = repDays.indexOf(i + 1); if (k < 0) { repDays.push(i + 1); c.classList.add("on"); } else { repDays.splice(k, 1); c.classList.remove("on"); } }); add(dchips, c); });
       repWeeks = el("select"); repWeeks.id = "sch-wk"; [1, 2, 3, 4, 6, 8, 12, 26].forEach(function (n) { var o = el("option", null, n === 1 ? "this week only" : "for " + n + " weeks"); o.value = n; add(repWeeks, o); }); repWeeks.value = 4;
       add(more, el("label", null, "Which days?"), dchips, field("How long?", repWeeks), el("p", "note", "Starts from the day above. Anything already there is skipped, never doubled."));
