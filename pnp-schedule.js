@@ -1,0 +1,457 @@
+/* Paws n' Play staff area: SCHEDULE tab.
+   One week board that shows worker shifts, closed times, who is off (time off and sick days) and the day's bookings.
+   Admins can add, change and remove anything. Everyone on staff can see the board and call in sick.
+   Needs schedule.sql run once in Supabase (see SCHEDULE-SETUP.md).  Started from admin.html: PNPSchedule.init({ sb, me, role, TZ }). */
+(function () {
+  var PRESETS = [["Morning", "09:00", "13:00"], ["Afternoon", "13:00", "17:00"], ["Full day", "09:00", "17:00"]];   // quick buttons in the shift form
+  var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var S = {}, root, board, dlg, staff = [], byId = {}, weekStart, data = { shifts: [], closures: [], off: [], appts: [] }, mine = [], ready = false;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function $(id) { return document.getElementById(id); }
+  function btn(text, cls, fn) { var b = el("button", cls || "", text); b.type = "button"; if (fn) b.onclick = fn; return b; }
+
+  /* ---------- dates and times (all in Vancouver time) ---------- */
+  function offMin(d) {
+    var n = new Intl.DateTimeFormat("en-US", { timeZone: S.TZ, timeZoneName: "longOffset" }).formatToParts(d).filter(function (x) { return x.type === "timeZoneName"; })[0].value;
+    var m = /([+-])(\d\d):?(\d\d)?/.exec(n); if (!m) return 0;
+    return (m[1] === "-" ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3] || "0", 10));
+  }
+  function zonedToUtc(ymd, hm) {   // "2026-12-21", "09:00" in Vancouver -> a real Date
+    var p = ymd.split("-"), t = hm.split(":"), g = Date.UTC(+p[0], +p[1] - 1, +p[2], +t[0], +t[1]);
+    var o = offMin(new Date(g)), d = new Date(g - o * 60000), o2 = offMin(d);
+    if (o2 !== o) d = new Date(g - o2 * 60000);
+    return d;
+  }
+  function parts(d) {
+    var o = {}; new Intl.DateTimeFormat("en-CA", { timeZone: S.TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
+    return o;
+  }
+  function ymdOf(d) { var p = parts(d); return p.year + "-" + p.month + "-" + p.day; }
+  function hmOf(d) { var p = parts(d); return p.hour + ":" + p.minute; }
+  function addDays(ymd, n) { var p = ymd.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n, 12)); return d.toISOString().slice(0, 10); }
+  function dowOf(ymd) { var p = ymd.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).getUTCDay(); return (d + 6) % 7; }   // Monday = 0
+  function mondayOf(ymd) { return addDays(ymd, -dowOf(ymd)); }
+  function niceDay(ymd) { var p = ymd.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString("en-CA", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }); }
+  function nice12(hm) { var t = hm.split(":"), h = +t[0], m = t[1]; return (h % 12 || 12) + (m === "00" ? "" : ":" + m) + (h < 12 ? "am" : "pm"); }
+  function span(a, b) { return nice12(hmOf(a)) + " to " + nice12(hmOf(b)); }
+  function mins(a, b) { return Math.round((b - a) / 60000); }
+  function hrs(m) { return (Math.round(m / 6) / 10).toString().replace(/\.0$/, "") + " h"; }
+  function toMin(hm) { var t = String(hm).split(":"); return +t[0] * 60 + +t[1]; }
+  function who(id) { var p = byId[id]; if (!p) return "Someone"; return (p.full_name || (p.email || "").split("@")[0] || "Someone").trim(); }
+  function first(id) { return who(id).split(/\s+/)[0]; }
+  function isAdmin() { return S.role === "admin"; }
+  function say(node, t, bad) { node.textContent = t || ""; node.style.color = bad ? "var(--bad)" : "var(--ok, #0f7a3d)"; }
+  function friendly(err) {
+    var m = (err && err.message) || String(err || "");
+    if (/schema cache|does not exist|42P01|PGRST20|Could not find the function/i.test(m)) return "The schedule is not switched on yet. An admin needs to run schedule.sql once (steps are in SCHEDULE-SETUP.md).";
+    return m;
+  }
+
+  /* ---------- look ---------- */
+  function css() {
+    if ($("sch-css")) return;
+    var s = el("style"); s.id = "sch-css";
+    s.textContent = [
+      "#sch-root .sch-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 6px}",
+      "#sch-root .sch-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
+      "#sch-root .sch-nav input[type=date]{min-width:0;max-width:200px}",
+      "#sch-root h3.sch-week{margin:6px 0 12px;font-size:1.35rem}",
+      "#sch-root .sch-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}",
+      "#sch-root .sch-tools button{min-height:48px;font-size:1rem}",
+      "#sch-root .sch-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}",
+      "#sch-root .sch-day{background:#fff;border-radius:18px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;border:1.5px solid var(--line,#f1e1f5)}",
+      "#sch-root .sch-day.today{border-color:var(--purple,#7b68ee);border-width:2.5px}",
+      "#sch-root .sch-dh{display:flex;align-items:center;justify-content:space-between;gap:6px}",
+      "#sch-root .sch-dh b{font-family:var(--font-display,inherit);color:var(--deep,#5b47cf);font-size:1.08rem}",
+      "#sch-root .sch-dh .tag{font-size:.72rem;font-weight:700;color:#fff;background:var(--deep,#5b47cf);border-radius:999px;padding:2px 9px;margin-left:6px}",
+      "#sch-root .sch-plus{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:1.4rem;line-height:1;display:grid;place-items:center}",
+      "#sch-root .it{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:8px 10px;font:inherit;font-size:.92rem;line-height:1.3;min-height:0;cursor:default;box-sizing:border-box}",
+      "#sch-root button.it{cursor:pointer}",
+      "#sch-root .it b{display:block;font-weight:700}",
+      "#sch-root .it small{display:block;opacity:.85;font-size:.8rem;font-weight:500}",
+      "#sch-root .it.shift{background:var(--purple,#7b68ee);color:#fff}",
+      "#sch-root .it.shift.me{background:var(--deep,#5b47cf)}",
+      "#sch-root .it.closed{background:#ece8ff;color:var(--deep,#5b47cf)}",
+      "#sch-root .it.off{background:var(--pink,#fad4fc);color:#4631b8}",
+      "#sch-root .it.sick{background:#fde4e4;color:#9b1c1c}",
+      "#sch-root .it.appt{background:#f6f3ff;color:#4631b8;padding:6px 10px;font-size:.85rem}",
+      "#sch-root .it.warn{outline:0;box-shadow:inset 4px 0 0 #d97706}",
+      "#sch-root .flag{display:block;font-size:.78rem;font-weight:700;color:#9a5a00;background:#fff3dc;border-radius:8px;padding:3px 8px}",
+      "#sch-root .nothing{color:var(--muted,#8a7eea);font-size:.88rem;padding:4px 2px}",
+      "#sch-root .sch-card{background:#fff;border-radius:18px;padding:14px 16px;margin:14px 0;border:1.5px solid var(--line,#f1e1f5)}",
+      "#sch-root .sch-card h3{margin:0 0 8px}",
+      "#sch-root .sch-hours{display:grid;grid-template-columns:1fr auto;gap:6px 16px;max-width:420px}",
+      "#sch-root .sch-key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.82rem;margin:12px 0 0}",
+      "#sch-root .sch-key span{display:inline-flex;align-items:center;gap:6px}",
+      "#sch-root .sch-key i{width:14px;height:14px;border-radius:5px;display:inline-block}",
+      "#sch-dlg{border:0;border-radius:22px;padding:22px 22px 18px;max-width:520px;width:94%;box-sizing:border-box}",
+      "#sch-dlg::backdrop{background:rgba(40,25,100,.45)}",
+      "#sch-dlg h3{margin:0 0 10px}",
+      "#sch-dlg label{display:block;margin:12px 0 4px;font-weight:700}",
+      "#sch-dlg select,#sch-dlg input[type=text],#sch-dlg input[type=date],#sch-dlg input[type=time],#sch-dlg input:not([type]){width:100%;box-sizing:border-box;font-size:1rem}",
+      "#sch-dlg .row2{display:flex;gap:10px}#sch-dlg .row2>div{flex:1;min-width:0}",
+      "#sch-dlg .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}",
+      "#sch-dlg .chips button{min-height:0;padding:6px 14px;font-size:.9rem;border-radius:999px}",
+      "#sch-dlg .chips button.on{background:var(--deep,#5b47cf);color:#fff}",
+      "#sch-dlg .big{display:flex;flex-direction:column;gap:10px;margin-top:8px}",
+      "#sch-dlg .big button{min-height:60px;font-size:1.1rem;text-align:left;padding:10px 18px}",
+      "#sch-dlg .big small{display:block;font-weight:500;font-size:.85rem;opacity:.9}",
+      "#sch-dlg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}",
+      "#sch-dlg .acts button{min-height:48px;font-size:1rem}",
+      "#sch-dlg .note{font-size:.88rem;color:var(--muted,#8a7eea);margin:4px 0 0}",
+      "#sch-dlg .confirm{background:#fde4e4;border-radius:12px;padding:10px 12px;margin-top:14px}",
+      "#sch-dlg .msg{min-height:1.2em;margin:10px 0 0;font-weight:700}",
+      "@media (max-width:700px){#sch-root .sch-board{grid-template-columns:1fr}#sch-root .sch-tools button{flex:1 1 46%}#sch-dlg .row2{flex-direction:column;gap:0}}"
+    ].join("\n");
+    document.head.appendChild(s);
+  }
+
+  /* ---------- loading ---------- */
+  async function loadStaff() {
+    var r = await S.sb.from("profiles").select("id,full_name,email,role").in("role", ["staff", "admin"]).order("full_name");
+    staff = (r.data || []).filter(function (p) { return p; });
+    byId = {}; staff.forEach(function (p) { byId[p.id] = p; });
+  }
+  async function loadWeek() {
+    var a = zonedToUtc(weekStart, "00:00"), b = zonedToUtc(addDays(weekStart, 7), "00:00"), end = addDays(weekStart, 6);
+    var back = new Date(a.getTime() - 86400000);   // closures that began before this week but run into it
+    var res = await Promise.all([
+      S.sb.from("shifts").select("id,user_id,start_time,end_time,note,series_id").gte("start_time", a.toISOString()).lt("start_time", b.toISOString()).order("start_time"),
+      S.sb.from("closures").select("id,start_time,end_time,label").lt("start_time", b.toISOString()).gte("end_time", a.toISOString()).order("start_time"),
+      S.sb.rpc("schedule_off", { p_from: weekStart, p_to: end }),
+      S.sb.from("appointments").select("id,service,dog_name,owner_name,start_time,end_time").eq("status", "confirmed").gte("start_time", a.toISOString()).lt("start_time", b.toISOString()).order("start_time")
+    ]);
+    var bad = res[0].error || res[1].error || res[2].error;
+    if (bad) { board.textContent = ""; add(board, el("p", "nothing", friendly(bad))); return false; }
+    data = { shifts: res[0].data || [], closures: res[1].data || [], off: res[2].data || [], appts: (res[3] && res[3].data) || [] };
+    return true;
+  }
+  async function loadMine() {
+    var r = await S.sb.from("shifts").select("id,user_id,start_time,end_time,note").eq("user_id", S.me.id).gte("start_time", new Date().toISOString()).order("start_time").limit(6);
+    mine = r.error ? [] : (r.data || []);
+  }
+
+  /* ---------- the board ---------- */
+  function offOnDay(o, ymd) { return o.start_date <= ymd && o.end_date >= ymd; }
+  function offRange(o, ymd) {   // minutes-in-day range this time-off covers on that day
+    if (o.start_time && o.end_time) return [toMin(o.start_time), toMin(o.end_time)];
+    return [0, 1440];
+  }
+  function shiftRange(sh, ymd) {
+    var a = new Date(sh.start_time), b = new Date(sh.end_time);
+    var s = toMin(hmOf(a)), e = ymdOf(b) === ymd ? toMin(hmOf(b)) : 1440; if (e === 0) e = 1440;
+    return [s, e];
+  }
+  function clashOff(sh) {   // approved time off that overlaps this shift (or null)
+    var ymd = ymdOf(new Date(sh.start_time)), r = shiftRange(sh, ymd);
+    return data.off.filter(function (o) { return o.user_id === sh.user_id && o.status === "approved" && offOnDay(o, ymd); }).filter(function (o) {
+      var q = offRange(o, ymd); return q[0] < r[1] && r[0] < q[1];
+    })[0] || null;
+  }
+  function clashShift(sh) {
+    return data.shifts.filter(function (x) { return x.id !== sh.id && x.user_id === sh.user_id && new Date(x.start_time) < new Date(sh.end_time) && new Date(sh.start_time) < new Date(x.end_time); })[0] || null;
+  }
+
+  function paintBoard() {
+    board.textContent = "";
+    var today = ymdOf(new Date());
+    for (var i = 0; i < 7; i++) (function (ymd, i) {
+      var day = el("div", "sch-day" + (ymd === today ? " today" : ""));
+      var h = el("div", "sch-dh"), t = el("span"); add(t, el("b", null, niceDay(ymd))); if (ymd === today) add(t, el("span", "tag", "Today"));
+      add(h, t);
+      if (isAdmin()) { var p = btn("+", "sch-plus", function () { openAdd(ymd); }); p.setAttribute("aria-label", "Add something on " + niceDay(ymd)); add(h, p); }
+      add(day, h);
+
+      var items = [], shiftsToday = [], apptToday = 0, dayStart = zonedToUtc(ymd, "00:00"), dayEnd = zonedToUtc(addDays(ymd, 1), "00:00");
+      data.closures.forEach(function (c) {
+        var a = new Date(c.start_time), b = new Date(c.end_time);
+        if (a < dayEnd && b > dayStart) { var all = a <= dayStart && b >= dayEnd; items.push({ k: all ? -2 : toMin(hmOf(a < dayStart ? dayStart : a)), node: closedNode(c, a, b, all) }); }
+      });
+      data.off.forEach(function (o) {
+        if (!offOnDay(o, ymd)) return;
+        items.push({ k: o.start_time ? toMin(o.start_time) - 0.5 : -1, node: offNode(o) });
+      });
+      data.shifts.forEach(function (sh) {
+        if (ymdOf(new Date(sh.start_time)) !== ymd) return; shiftsToday.push(sh);
+        items.push({ k: toMin(hmOf(new Date(sh.start_time))), node: shiftNode(sh) });
+      });
+      data.appts.forEach(function (a) {
+        if (ymdOf(new Date(a.start_time)) !== ymd) return; apptToday++;
+        items.push({ k: toMin(hmOf(new Date(a.start_time))) + 0.25, node: apptNode(a) });
+      });
+      var closedAll = data.closures.some(function (c) { return new Date(c.start_time) <= dayStart && new Date(c.end_time) >= dayEnd; });
+      if (apptToday && !shiftsToday.length && !closedAll) add(day, el("span", "flag", "Bookings but nobody scheduled"));
+      items.sort(function (a, b) { return a.k - b.k; });
+      if (!items.length) add(day, el("div", "nothing", isAdmin() ? "Nothing yet. Tap + to add." : "Nothing on this day."));
+      items.forEach(function (x) { add(day, x.node); });
+      add(board, day);
+    })(addDays(weekStart, i), i);
+    paintHours(); paintMine();
+  }
+
+  function shiftNode(sh) {
+    var a = new Date(sh.start_time), b = new Date(sh.end_time), isMe = sh.user_id === S.me.id;
+    var n = el(isAdmin() ? "button" : "div", "it shift" + (isMe ? " me" : ""));
+    if (isAdmin()) n.type = "button";
+    add(n, el("b", null, (isMe ? "You" : first(sh.user_id)) + ": " + span(a, b)));
+    if (sh.note) add(n, el("small", null, sh.note));
+    var o = clashOff(sh), c = clashShift(sh);
+    if (o || c) { n.classList.add("warn"); add(n, el("span", "flag", o ? (o.kind === "sick" ? "Marked sick this time" : "Has time off this time") : "Overlaps another shift")); }
+    if (isAdmin()) n.onclick = function () { openShift(sh); };
+    return n;
+  }
+  function closedNode(c, a, b, all) {
+    var n = el(isAdmin() ? "button" : "div", "it closed"); if (isAdmin()) { n.type = "button"; n.onclick = function () { openClosure(c); }; }
+    add(n, el("b", null, all ? "Closed all day" : "Closed " + span(a, b)), el("small", null, c.label));
+    return n;
+  }
+  function offNode(o) {
+    var sick = o.kind === "sick", n = el(isAdmin() ? "button" : "div", "it " + (sick ? "sick" : "off")); if (isAdmin()) { n.type = "button"; n.onclick = function () { openOff(o); }; }
+    var when = o.start_time ? " " + nice12(o.start_time.slice(0, 5)) + " to " + nice12(o.end_time.slice(0, 5)) : " all day";
+    add(n, el("b", null, first(o.user_id) + (sick ? " is sick" : " is off") + (o.status === "pending" ? " (waiting for approval)" : "")), el("small", null, when.trim().replace(/^./, function (c) { return c.toUpperCase(); }) + (o.reason && isAdmin() && !sick ? " - " + o.reason : "")));
+    return n;
+  }
+  function apptNode(a) {
+    var n = el("div", "it appt");
+    add(n, el("b", null, nice12(hmOf(new Date(a.start_time))) + " " + (a.service || "Booking")), el("small", null, [a.dog_name, a.owner_name].filter(Boolean).join(" - ")));
+    return n;
+  }
+
+  function paintHours() {
+    var box = $("sch-hours"); if (!box) return; box.textContent = "";
+    if (!isAdmin()) { box.parentNode.classList.add("hidden"); return; }
+    box.parentNode.classList.remove("hidden");
+    var tot = {}; data.shifts.forEach(function (s) { tot[s.user_id] = (tot[s.user_id] || 0) + mins(new Date(s.start_time), new Date(s.end_time)); });
+    var ids = Object.keys(tot); if (!ids.length) { add(box, el("p", "nothing", "No shifts this week yet.")); return; }
+    ids.sort(function (a, b) { return tot[b] - tot[a]; }).forEach(function (id) { add(box, el("span", null, who(id)), el("b", null, hrs(tot[id]))); });
+  }
+  function paintMine() {
+    var box = $("sch-mine"); if (!box) return; box.textContent = "";
+    if (!mine.length) { add(box, el("p", "nothing", "You have no shifts coming up yet.")); return; }
+    mine.forEach(function (s) {
+      var a = new Date(s.start_time), b = new Date(s.end_time), n = el("div", "it shift me");
+      add(n, el("b", null, niceDay(ymdOf(a)) + ": " + span(a, b))); if (s.note) add(n, el("small", null, s.note));
+      add(box, n); n.style.marginBottom = "6px";
+    });
+  }
+
+  /* ---------- the pop-up ---------- */
+  function openDlg(title) { dlg.textContent = ""; add(dlg, el("h3", null, title)); if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } } }
+  function closeDlg() { try { dlg.close(); } catch (e) { dlg.removeAttribute("open"); } }
+  function field(label, input, hint) { var w = el("div"); var l = el("label", null, label); if (input.id) l.htmlFor = input.id; add(w, l, input); if (hint) add(w, el("p", "note", hint)); return w; }
+  function input(type, id, val, extra) { var i = el("input"); i.type = type; i.id = id; if (val != null) i.value = val; if (extra) Object.keys(extra).forEach(function (k) { i.setAttribute(k, extra[k]); }); return i; }
+  function workerSelect(id, val) {
+    var s = el("select"); s.id = id;
+    staff.forEach(function (p) { var o = el("option", null, who(p.id) + (p.role === "admin" ? " (admin)" : "")); o.value = p.id; add(s, o); });
+    if (val) s.value = val; return s;
+  }
+  function msgLine() { var m = el("p", "msg"); m.id = "sch-msg"; m.setAttribute("role", "status"); return m; }
+  function actions() { var a = el("div", "acts"); for (var i = 0; i < arguments.length; i++) add(a, arguments[i]); return a; }
+  function confirmDelete(row, text, doIt, extra) {   // a plain "are you sure" inside the pop-up (no browser pop-ups)
+    var c = el("div", "confirm"); add(c, el("b", null, text)); var r = actions(btn("Yes, delete", "", doIt), extra || null, btn("No, keep it", "alt", function () { c.remove(); }));
+    add(c, r); add(row.parentNode, c); c.scrollIntoView({ block: "nearest" });
+  }
+  async function run(msg, fn, done) {
+    try { var r = await fn(); if (r && r.error) throw r.error; closeDlg(); await refresh(); if (done) done(r); }
+    catch (e) { say(msg, friendly(e), true); var b = dlg.querySelectorAll(".acts button"); for (var i = 0; i < b.length; i++) b[i].disabled = false; }
+  }
+  function lock() { var b = dlg.querySelectorAll(".acts button"); for (var i = 0; i < b.length; i++) b[i].disabled = true; }
+
+  function openAdd(ymd) {
+    openDlg("What do you want to add on " + niceDay(ymd) + "?");
+    var big = el("div", "big");
+    var b1 = btn("", "", function () { openShift(null, ymd); }); add(b1, el("span", null, "A worker's shift"), el("small", null, "Who is working, and when"));
+    var b2 = btn("", "alt", function () { openOff(null, ymd); }); add(b2, el("span", null, "Time off or a sick day"), el("small", null, "A worker is away, all day or part of the day"));
+    var b3 = btn("", "alt", function () { openClosure(null, ymd); }); add(b3, el("span", null, "Closed or blocked off"), el("small", null, "A holiday, a staff meeting, a closed afternoon"));
+    add(big, b1, b2, b3); add(dlg, big, actions(btn("Cancel", "alt", closeDlg)));
+  }
+
+  function openShift(sh, ymd, user) {
+    var edit = !!sh, a = edit ? new Date(sh.start_time) : null, b = edit ? new Date(sh.end_time) : null;
+    openDlg(edit ? "Change this shift" : "Add a shift");
+    var who_ = workerSelect("sch-w", edit ? sh.user_id : (user || S.me.id));
+    var d = input("date", "sch-d", edit ? ymdOf(a) : ymd), t1 = input("time", "sch-t1", edit ? hmOf(a) : PRESETS[2][1]), t2 = input("time", "sch-t2", edit ? hmOf(b) : PRESETS[2][2]);
+    var note = input("text", "sch-n", edit ? (sh.note || "") : "", { maxlength: 300, placeholder: "Optional, e.g. opening, grooming day" });
+    add(dlg, field("Who is working?", who_), field("Day", d));
+    var chips = el("div", "chips"); PRESETS.forEach(function (p) { add(chips, btn(p[0] + " " + nice12(p[1]) + "-" + nice12(p[2]), "alt", function () { t1.value = p[1]; t2.value = p[2]; })); });
+    add(dlg, el("label", null, "Quick times"), chips);
+    var row = el("div", "row2"); add(row, field("Starts", t1), field("Ends", t2)); add(dlg, row, field("Note", note));
+    var rep = null, repDays = [], repWeeks = null;
+    if (!edit) {
+      rep = el("div"); var cb = input("checkbox", "sch-rep"); cb.style.cssText = "width:auto;margin-right:8px"; var cl = el("label"); cl.htmlFor = "sch-rep"; add(cl, cb, document.createTextNode("Repeat every week (their usual week)"));
+      var more = el("div", "hidden"); more.style.display = "none"; var dchips = el("div", "chips");
+      DAYS.forEach(function (n, i) { var c = btn(n, "alt", function () { var k = repDays.indexOf(i + 1); if (k < 0) { repDays.push(i + 1); c.classList.add("on"); } else { repDays.splice(k, 1); c.classList.remove("on"); } }); add(dchips, c); });
+      repWeeks = el("select"); repWeeks.id = "sch-wk"; [1, 2, 3, 4, 6, 8, 12, 26].forEach(function (n) { var o = el("option", null, n === 1 ? "this week only" : "for " + n + " weeks"); o.value = n; add(repWeeks, o); }); repWeeks.value = 4;
+      add(more, el("label", null, "Which days?"), dchips, field("How long?", repWeeks), el("p", "note", "Starts from the day above. Anything already there is skipped, never doubled."));
+      cb.onchange = function () { more.style.display = cb.checked ? "" : "none"; if (cb.checked && !repDays.length) { repDays.push(dowOf(d.value) + 1); var cs = dchips.children; for (var i = 0; i < cs.length; i++) if (i === dowOf(d.value)) cs[i].classList.add("on"); } };
+      add(rep, cl, more); add(dlg, rep);
+    }
+    var msg = msgLine(); add(dlg, msg);
+    var warned = false, save = btn(edit ? "Save changes" : "Add shift", "", async function () {
+      var day = d.value, s = t1.value, e = t2.value;
+      if (!day || !s || !e) return say(msg, "Please fill in the day, start and end.", true);
+      var start = zonedToUtc(day, s), end = zonedToUtc(day, e); if (end <= start) end = zonedToUtc(addDays(day, 1), e);   // past midnight = next day
+      if (mins(start, end) > 16 * 60) return say(msg, "A shift can be 16 hours at most.", true);
+      var user_ = who_.value, repeating = rep && $("sch-rep").checked;
+      if (!repeating && !warned) {   // gentle warnings, never blocking
+        var tmp = { id: edit ? sh.id : null, user_id: user_, start_time: start.toISOString(), end_time: end.toISOString() }, w = [];
+        if (clashShift(tmp)) w.push(first(user_) + " already has a shift that overlaps this one.");
+        if (clashOff(tmp)) w.push(first(user_) + " is off (or sick) at this time.");
+        if (w.length) { warned = true; save.textContent = "Save anyway"; return say(msg, w.join(" ") + " Tap Save anyway if that is okay.", true); }
+      }
+      lock(); say(msg, "Saving...");
+      if (repeating) {
+        if (!repDays.length) { save.disabled = false; return say(msg, "Pick at least one day to repeat on.", true); }
+        run(msg, function () { return S.sb.rpc("admin_add_shifts_repeat", { p_user: user_, p_date: day, p_from: s, p_to: e, p_days: repDays.slice().sort(), p_weeks: +repWeeks.value, p_note: note.value }); });
+      } else {
+        run(msg, function () { return S.sb.rpc("admin_save_shift", { p_id: edit ? sh.id : null, p_user: user_, p_start: start.toISOString(), p_end: end.toISOString(), p_note: note.value }); });
+      }
+    });
+    var acts = actions(save);
+    if (edit) {
+      var del = btn("Delete", "alt", function () {
+        var extra = sh.series_id ? btn("Delete this and all later ones", "", function () { lock(); run(msg, function () { return S.sb.rpc("admin_delete_shift", { p_id: sh.id, p_and_later: true }); }); }) : null;
+        if (extra) extra.className = "alt";
+        confirmDelete(acts, "Delete " + first(sh.user_id) + "'s shift on " + niceDay(ymdOf(a)) + "?", function () { lock(); run(msg, function () { return S.sb.rpc("admin_delete_shift", { p_id: sh.id, p_and_later: false }); }); }, extra);
+      });
+      add(acts, del);
+    }
+    add(acts, btn("Cancel", "alt", closeDlg)); add(dlg, acts);
+  }
+
+  function openClosure(c, ymd) {
+    var edit = !!c, a = edit ? new Date(c.start_time) : null, b = edit ? new Date(c.end_time) : null;
+    openDlg(edit ? "Change closed time" : "Close or block off time");
+    var label = input("text", "sch-l", edit ? c.label : "", { maxlength: 120, placeholder: "e.g. Holiday, Staff meeting, Closed for cleaning" });
+    var d1 = input("date", "sch-d1", edit ? ymdOf(a) : ymd), d2 = input("date", "sch-d2", edit ? ymdOf(new Date(b.getTime() - 1)) : ymd);
+    var allCb = input("checkbox", "sch-all"); allCb.style.cssText = "width:auto;margin-right:8px";
+    var t1 = input("time", "sch-ct1", edit ? hmOf(a) : "12:00"), t2 = input("time", "sch-ct2", edit ? hmOf(b) : "13:00");
+    var times = el("div", "row2"); add(times, field("From", t1), field("To", t2));
+    var allDay = edit ? (hmOf(a) === "00:00" && hmOf(b) === "00:00") : true; allCb.checked = allDay; times.style.display = allDay ? "none" : "";
+    allCb.onchange = function () { times.style.display = allCb.checked ? "none" : ""; };
+    var al = el("label"); al.htmlFor = "sch-all"; add(al, allCb, document.createTextNode("Closed all day"));
+    var r = el("div", "row2"); add(r, field("First day", d1), field("Last day", d2));
+    add(dlg, field("Why?", label), r, al, times);
+    var msg = msgLine(); add(dlg, msg);
+    var save = btn(edit ? "Save changes" : "Save", "", function () {
+      if (!label.value.trim()) return say(msg, "Please say why, for example Holiday.", true);
+      if (!d1.value || !d2.value || d2.value < d1.value) return say(msg, "The last day must be the same day or later.", true);
+      var s, e;
+      if (allCb.checked) { s = zonedToUtc(d1.value, "00:00"); e = zonedToUtc(addDays(d2.value, 1), "00:00"); }
+      else { s = zonedToUtc(d1.value, t1.value); e = zonedToUtc(d2.value, t2.value); if (e <= s) return say(msg, "The end must be after the start.", true); }
+      lock(); say(msg, "Saving..."); run(msg, function () { return S.sb.rpc("admin_save_closure", { p_id: edit ? c.id : null, p_start: s.toISOString(), p_end: e.toISOString(), p_label: label.value }); });
+    });
+    var acts = actions(save);
+    if (edit) add(acts, btn("Delete", "alt", function () { confirmDelete(acts, "Delete this closed time?", function () { lock(); run(msg, function () { return S.sb.rpc("admin_delete_closure", { p_id: c.id }); }); }); }));
+    add(acts, btn("Cancel", "alt", closeDlg)); add(dlg, acts);
+  }
+
+  function openOff(o, ymd) {   // admin: add or remove time off / sick for anyone
+    if (o) {
+      openDlg(first(o.user_id) + (o.kind === "sick" ? " - sick day" : " - time off"));
+      add(dlg, el("p", null, niceDay(o.start_date) + (o.end_date !== o.start_date ? " to " + niceDay(o.end_date) : "") + (o.start_time ? ", " + nice12(o.start_time.slice(0, 5)) + " to " + nice12(o.end_time.slice(0, 5)) : ", all day")));
+      if (o.reason) add(dlg, el("p", "note", o.reason));
+      if (o.status === "pending") add(dlg, el("p", "note", "This request is waiting for approval. Approve or decline it on the Time Clock tab."));
+      var msg = msgLine(), acts = actions(btn("Remove this", "", function () { confirmDelete(acts, "Remove this " + (o.kind === "sick" ? "sick day" : "time off") + " for " + first(o.user_id) + "?", function () { lock(); run(msg, function () { return S.sb.rpc("admin_delete_time_off", { p_id: o.id }); }); }); }), btn("Close", "alt", closeDlg));
+      add(dlg, msg, acts); return;
+    }
+    openDlg("Time off or sick day");
+    var kind = el("select"); kind.id = "sch-k"; [["time_off", "Time off"], ["sick", "Sick day"]].forEach(function (k) { var x = el("option", null, k[1]); x.value = k[0]; add(kind, x); });
+    var w = workerSelect("sch-ow"), d1 = input("date", "sch-od1", ymd), d2 = input("date", "sch-od2", ymd), why = input("text", "sch-or", "", { maxlength: 250, placeholder: "Optional" });
+    var part = input("checkbox", "sch-part"); part.style.cssText = "width:auto;margin-right:8px"; var pl = el("label"); pl.htmlFor = "sch-part"; add(pl, part, document.createTextNode("Only part of the day"));
+    var t1 = input("time", "sch-ot1", "13:00"), t2 = input("time", "sch-ot2", "17:00"), times = el("div", "row2"); add(times, field("From", t1), field("To", t2)); times.style.display = "none";
+    var r = el("div", "row2"), dayTwo = field("Last day", d2); add(r, field("First day", d1), dayTwo);
+    part.onchange = function () { times.style.display = part.checked ? "" : "none"; if (part.checked) d2.value = d1.value; dayTwo.style.display = part.checked ? "none" : ""; };
+    d1.onchange = function () { if (d2.value < d1.value || part.checked) d2.value = d1.value; };
+    add(dlg, field("Who?", w), field("What kind?", kind), r, pl, times, field("Note", why));
+    var msg2 = msgLine(); add(dlg, msg2);
+    add(dlg, actions(btn("Save", "", function () {
+      if (!d1.value || !d2.value || d2.value < d1.value) return say(msg2, "The last day must be the same day or later.", true);
+      if (part.checked && (!t1.value || !t2.value || t2.value <= t1.value)) return say(msg2, "The to time must be after the from time.", true);
+      lock(); say(msg2, "Saving...");
+      run(msg2, function () { return S.sb.rpc("admin_add_time_off", { p_user: w.value, p_start: d1.value, p_end: part.checked ? d1.value : d2.value, p_kind: kind.value, p_from: part.checked ? t1.value : null, p_to: part.checked ? t2.value : null, p_reason: why.value }); });
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+
+  function openSick() {   // anyone on staff: tell the manager "I am sick"
+    openDlg("I am sick");
+    add(dlg, el("p", null, "This tells the manager right away, and it shows on the schedule. Please also call the store if you can."));
+    var today = ymdOf(new Date()), d = input("date", "sch-sd", today);
+    var part = input("checkbox", "sch-sp"); part.style.cssText = "width:auto;margin-right:8px"; var pl = el("label"); pl.htmlFor = "sch-sp"; add(pl, part, document.createTextNode("Only part of the day (leaving early or coming in late)"));
+    var t1 = input("time", "sch-st1", "13:00"), t2 = input("time", "sch-st2", "17:00"), times = el("div", "row2"); add(times, field("From", t1), field("To", t2)); times.style.display = "none";
+    part.onchange = function () { times.style.display = part.checked ? "" : "none"; };
+    var note = input("text", "sch-sn", "", { maxlength: 250, placeholder: "Optional" });
+    add(dlg, field("Which day?", d), pl, times, field("Note for the manager", note));
+    var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("Send", "", function () {
+      if (!d.value) return say(msg, "Please pick the day.", true);
+      if (part.checked && (!t1.value || !t2.value || t2.value <= t1.value)) return say(msg, "The to time must be after the from time.", true);
+      lock(); say(msg, "Sending...");
+      run(msg, function () { return S.sb.rpc("report_sick", { p_date: d.value, p_from: part.checked ? t1.value : null, p_to: part.checked ? t2.value : null, p_note: note.value }); }, function () { weekStart = mondayOf(d.value); setWeekInput(); refresh(); });
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function openPartOff() {   // anyone on staff: ask for part of a day off
+    openDlg("Ask for part of a day off");
+    var d = input("date", "sch-pd", ymdOf(new Date())), t1 = input("time", "sch-pt1", "13:00"), t2 = input("time", "sch-pt2", "17:00"), why = input("text", "sch-pr", "", { maxlength: 300, placeholder: "Optional, e.g. dentist" });
+    var r = el("div", "row2"); add(r, field("From", t1), field("To", t2));
+    add(dlg, field("Which day?", d), r, field("Reason", why), el("p", "note", "A manager will approve it. For whole days, use Request time off on the Time Clock tab."));
+    var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("Send request", "", function () {
+      if (!d.value || !t1.value || !t2.value || t2.value <= t1.value) return say(msg, "Please pick a day and a to time that is after the from time.", true);
+      lock(); say(msg, "Sending..."); run(msg, function () { return S.sb.rpc("request_time_off_part", { p_date: d.value, p_from: t1.value, p_to: t2.value, p_reason: why.value }); });
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function openCopy() {
+    var prev = addDays(weekStart, -7);
+    openDlg("Copy last week's shifts");
+    add(dlg, el("p", null, "This copies every shift from the week of " + niceDay(prev) + " onto the week of " + niceDay(weekStart) + ". Shifts that are already there are skipped, so nothing doubles up."));
+    var w = el("select"); w.id = "sch-cw"; var all = el("option", null, "Everyone"); all.value = ""; add(w, all); staff.forEach(function (p) { var o = el("option", null, who(p.id)); o.value = p.id; add(w, o); });
+    add(dlg, field("For who?", w)); var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("Copy shifts", "", function () {
+      lock(); say(msg, "Copying...");
+      run(msg, function () { return S.sb.rpc("admin_copy_week", { p_from: prev, p_to: weekStart, p_user: w.value || null }); }, function (r) { var n = r && r.data; setTimeout(function () { flash(n == null ? "Done." : n === 0 ? "Nothing new to copy. Last week had no shifts, or they were already copied." : "Copied " + n + " shift" + (n === 1 ? "" : "s") + "."); }, 50); });
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function flash(t) { var m = $("sch-flash"); if (!m) return; m.textContent = t; m.style.display = ""; clearTimeout(flash.t); flash.t = setTimeout(function () { m.style.display = "none"; }, 6000); }
+
+  /* ---------- page ---------- */
+  function setWeekInput() { var i = $("sch-go"); if (i) i.value = weekStart; var t = $("sch-week"); if (t) t.textContent = niceDay(weekStart) + " to " + niceDay(addDays(weekStart, 6)); }
+  async function refresh() {
+    setWeekInput(); var ok = await loadWeek(); if (ok) { await loadMine(); paintBoard(); }
+  }
+  function build() {
+    root.textContent = "";
+    add(root, el("h2", null, "Schedule"), el("p", "muted", isAdmin() ? "Everything for the week in one place. Tap + on any day to add something, or tap anything on the board to change or delete it." : "Who is working and when. Feeling unwell? Tap I am sick."));
+    var top = el("div", "sch-top"), nav = el("div", "sch-nav");
+    add(nav, btn("← Last week", "alt", function () { weekStart = addDays(weekStart, -7); refresh(); }), btn("This week", "alt", function () { weekStart = mondayOf(ymdOf(new Date())); refresh(); }), btn("Next week →", "alt", function () { weekStart = addDays(weekStart, 7); refresh(); }));
+    var go = input("date", "sch-go", weekStart); go.setAttribute("aria-label", "Jump to a date"); go.onchange = function () { if (go.value) { weekStart = mondayOf(go.value); refresh(); } }; add(nav, go);
+    add(top, nav); add(root, top);
+    var wk = el("h3", "sch-week"); wk.id = "sch-week"; add(root, wk);
+    var fl = el("p", "msg"); fl.id = "sch-flash"; fl.style.display = "none"; fl.style.fontWeight = "700"; add(root, fl);
+    var tools = el("div", "sch-tools");
+    if (isAdmin()) add(tools, btn("+ Add a shift", "", function () { openShift(null, ymdOf(new Date()) >= weekStart && ymdOf(new Date()) < addDays(weekStart, 7) ? ymdOf(new Date()) : weekStart); }),
+      btn("+ Time off / sick day", "alt", function () { openOff(null, weekStart); }), btn("+ Closed / block off time", "alt", function () { openClosure(null, weekStart); }), btn("Copy last week", "alt", openCopy));
+    add(tools, btn("I am sick", "alt", openSick), btn("Ask for part of a day off", "alt", openPartOff));
+    add(root, tools);
+    board = el("div", "sch-board"); board.id = "sch-board"; add(root, board);
+    var key = el("div", "sch-key"); [["#7b68ee", "Shift"], ["#5b47cf", "Your shift"], ["#fad4fc", "Time off"], ["#fde4e4", "Sick"], ["#ece8ff", "Closed"], ["#f6f3ff", "Booking"]].forEach(function (k) { var s = el("span"); var i = el("i"); i.style.background = k[0]; add(s, i, document.createTextNode(k[1])); add(key, s); });
+    add(root, key);
+    add(root, (function () { var c = el("div", "sch-card"); add(c, el("h3", null, "My next shifts")); var b = el("div"); b.id = "sch-mine"; add(c, b); return c; })());
+    add(root, (function () { var c = el("div", "sch-card"); add(c, el("h3", null, "Hours scheduled this week")); var b = el("div", "sch-hours"); b.id = "sch-hours"; add(c, b); return c; })());
+    add(root, el("p", "note", "Bookings are shown here so you can see how busy a day is. To change or cancel a booking, use the Today tab."));
+    dlg = el("dialog"); dlg.id = "sch-dlg"; add(root, dlg);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(); });
+  }
+
+  S.init = async function (o) {
+    S.sb = o.sb; S.me = o.me; S.role = o.role; S.TZ = o.TZ || "America/Vancouver";
+    root = $("sch-root"); if (!root || ready) return; ready = true;
+    css(); weekStart = mondayOf(ymdOf(new Date()));
+    try { await loadStaff(); } catch (e) { staff = []; }
+    build(); await refresh();
+  };
+  S._t = { zonedToUtc: zonedToUtc, ymdOf: ymdOf, hmOf: hmOf, mondayOf: mondayOf, addDays: addDays, setWeek: function (w) { weekStart = w; return refresh(); } };
+  window.PNPSchedule = S;
+})();
