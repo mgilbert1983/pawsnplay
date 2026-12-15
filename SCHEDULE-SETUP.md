@@ -25,7 +25,7 @@ Until step 2 is done, the tab shows a plain message saying the schedule is not s
 - **Ask for part of a day off**: a manager approves it on the Time Clock tab, like other time-off requests.
 
 ## Quick times
-The Morning / Afternoon / Full day buttons are set at the top of `pnp-schedule.js` (`PRESETS`). Change the hours there to match the store's real shifts.
+Store hours are 10am to 5pm, closed Mondays. The quick buttons (Morning 10-1:30, Afternoon 1:30-5, Full day 10-5) and the closed day are set at the top of `pnp-schedule.js` (`PRESETS`, `CLOSED_DAYS`). Mondays are shaded "Store closed every Monday" on the board, and scheduling someone on a closed day gives a gentle warning, not a block.
 
 ## Not included yet
 Changing or moving a **booking** itself (it lives on the Google Calendar) is still done on the Today tab and in Google Calendar. Moving a booking from here needs a small Apps Script update; ask Claude.
