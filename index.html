@@ -1324,6 +1324,10 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 }
 
 /* Before you visit: two plain boxes + quick-check tiles */
+@keyframes vgRock { 0%, 55%, 100% { transform: rotate(0); } 62% { transform: rotate(-9deg); } 70% { transform: rotate(8deg); } 78% { transform: rotate(-6deg); } 86% { transform: rotate(4deg); } 93% { transform: rotate(-2deg); } }
+.visit-guide .vg-card .vg-ico svg { transform-origin: 50% 60%; animation: vgRock 4.5s ease-in-out infinite; }
+.visit-guide .vg-card.cafe .vg-ico svg { animation-delay: 1.2s; transform-origin: 50% 85%; }
+@media (prefers-reduced-motion: reduce) { .visit-guide .vg-card .vg-ico svg { animation: none; } }
 .visit-guide { padding: 64px 20px 72px; }
 .visit-guide .vg-wrap { max-width: 1040px; margin: 0 auto; }
 .visit-guide .vg-title { text-align: center; margin: 0 0 8px; color: var(--purple-deep); font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
