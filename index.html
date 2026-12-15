@@ -1322,6 +1322,26 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   .three-column-section { grid-template-columns: 1fr; max-width: 520px; gap: 20px; padding: 40px 18px; }
   .three-column-section .column h2 { min-height: 0; }
 }
+
+/* Before you visit: two plain boxes */
+.visit-guide { padding: 56px 20px; }
+.visit-guide .vg-wrap { max-width: 1000px; margin: 0 auto; }
+.visit-guide .vg-title { text-align: center; margin: 0 0 6px; color: var(--purple-deep); }
+.visit-guide .vg-lead { text-align: center; margin: 0 auto 28px; max-width: 46ch; }
+.visit-guide .vg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.visit-guide .vg-card { border-radius: 24px; padding: 28px 26px 30px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.visit-guide .vg-card.call { background: #fad4fc; }
+.visit-guide .vg-card.cafe { background: #ece8ff; }
+.visit-guide .vg-tag { align-self: flex-start; background: #7b68ee; color: #fff; font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 5px 14px; }
+.visit-guide h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; color: #4631b8; }
+.visit-guide .vg-card p { margin: 0; max-width: none; text-align: left; font-size: 1.05rem; line-height: 1.5; }
+.visit-guide .vg-need { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.visit-guide .vg-need li { background: #fff; border-radius: 16px; padding: 12px 16px; font-size: 1rem; line-height: 1.4; }
+.visit-guide .vg-need b { display: block; color: #4631b8; }
+.visit-guide .vg-need a { color: #5b47cf; font-weight: 700; }
+.visit-guide .vg-actions { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.visit-guide .vg-actions .call-button { margin: 0; }
+@media (max-width: 760px) { .visit-guide { padding: 40px 16px; } .visit-guide .vg-grid { grid-template-columns: 1fr; } }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }</style></noscript>
@@ -1353,13 +1373,13 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
       <span></span>
     </button>
     <nav class="menu-panel" id="menuPanel" aria-label="Main">
+      <a href="#guidelines">Before You Visit</a>
       <a href="#cafe">Café</a>
       <a href="#shop">Shop</a>
       <a href="#walking">Dog Walking</a>
       <a href="#grooming">Grooming &amp; Spa</a>
       <a href="#birthdays">Birthday Parties</a>
       <a href="#team">In Good Paws</a>
-      <a href="#booking">Book a Visit</a>
       <a href="#waiver">Dog Owner Waiver</a>
       <a href="#contact">Get in Touch</a>
       <a href="account.html">My Account</a>
@@ -1385,13 +1405,45 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 <script src="pnp-headers.js?v=19"></script>
 <script src="pnp-header001.js?v=2"></script>
 
+<!-- BEFORE YOU VISIT: the two boxes (calls vs walk-ins) -->
+<section class="section white visit-guide" id="guidelines" aria-labelledby="vg-title">
+  <div class="vg-wrap">
+    <h2 class="vg-title" id="vg-title">Before You Visit</h2>
+    <p class="vg-lead">Two simple rules. Find your visit below.</p>
+    <div class="vg-grid">
+      <div class="vg-card call">
+        <span class="vg-tag">Call to book</span>
+        <h3>Playground Daycare, Grooming &amp; Teeth Cleaning</h3>
+        <p>These need an appointment. Please call the store to book. We do not take bookings on the website.</p>
+        <ul class="vg-need">
+          <li><b>Please upload both, before your appointment:</b></li>
+          <li><b>1. Dog Owner Waiver</b> <a href="#waiver">Fill in the waiver online</a></li>
+          <li><b>2. Vaccine records</b> Rabies and Kennel Cough. <a href="account.html">Upload them in your account</a></li>
+        </ul>
+        <div class="vg-actions"><a href="tel:+17787377529" class="call-button">Call (778) 737-7529</a></div>
+      </div>
+      <div class="vg-card cafe">
+        <span class="vg-tag">Just walk in</span>
+        <h3>Café Guidelines</h3>
+        <p>No appointment needed for the café. Just come in with your dog.</p>
+        <ul class="vg-need">
+          <li><b>Please upload before you come in:</b></li>
+          <li><b>Dog Owner Waiver</b> <a href="#waiver">Fill in the waiver online</a></li>
+        </ul>
+        <p>The waiver covers every area of Paws n' Play, including the café.</p>
+        <div class="vg-actions"><a href="#waiver" class="call-button">Complete the Waiver</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- CAFÉ -->
 <section class="section pink" id="cafe">
   <img src="https://iili.io/Kkuc8j1.md.png" alt="Dog Cafe" width="275" height="275" decoding="async">
   <div class="section-content">
     <h2>Sip. Stay. Play.</h2>
     <p>Welcome to Vancouver's newest Dog Café! At Paws n' Play, we've created a cozy, canine-friendly space where pups and their people can unwind, connect, and paws for a treat. With tail-wagging vibes, off-leash zones, and delicious drinks for humans, it's the ulti-mutt hangout. Come for the coffee, stay for the company ... because every good day starts with a wag and a woof.</p>
-    <p><b>No booking needed for the café.</b> Just drop in with your dog. Booking a visit is optional and simply saves you a spot. Please <a href="#waiver" style="color:inherit;font-weight:700;text-decoration:underline">complete your waiver</a> before you come.</p>
+    <p><b>No booking needed for the café.</b> Just drop in with your dog. Please <a href="#waiver" style="color:inherit;font-weight:700;text-decoration:underline">complete your waiver</a> before you come.</p>
     <p><b>No dog with you? You're still welcome.</b> Buy dog treats and you can come into the play space to pet and feed the dogs here, whether they belong to our team or to their owners.</p>
   </div>
 </section>
@@ -1542,8 +1594,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 
   <div class="centered-content">
     <div class="button-row">
-      <a href="#booking" class="call-button" id="bookWalkBtn">Book a Walk</a>
-      <a href="tel:+17787377529" class="call-button">Call Us Now</a>
+      <a href="tel:+17787377529" class="call-button">Call to Book a Walk</a>
       <a href="#waiver" class="call-button">Complete Online Waiver</a>
     </div>
   </div>
@@ -1684,9 +1735,9 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-how" aria-labelledby="ptab-how" class="ppanel" hidden>
-          <ol class="party-steps"><li><strong>Send a request.</strong> Tap <em>Request a Party Quote</em> below. It takes you to the form with Birthday Party already selected. Tell us your preferred date, how many dogs and people, and any ideas or allergies.</li><li><strong>We get in touch.</strong> Every party is different, so our team will contact you within one business day to chat about your pup, the cake and treats, and the setup.</li><li><strong>You get a custom quote.</strong> We send you a plan and price made just for your party. Nothing is booked until you say yes.</li><li><strong>Confirm and get ready.</strong> Once you accept, we email you a secure $100 deposit link, and your date is locked in when it is paid. The deposit is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows. Every dog coming needs a signed waiver and vaccine records on file before the day.</li></ol>
+          <ol class="party-steps"><li><strong>Give us a call.</strong> Tap <em>Call for a Party Quote</em> below. Tell us your preferred date, how many dogs and people, and any ideas or allergies.</li><li><strong>We get in touch.</strong> Every party is different, so our team will contact you within one business day to chat about your pup, the cake and treats, and the setup.</li><li><strong>You get a custom quote.</strong> We send you a plan and price made just for your party. Nothing is booked until you say yes.</li><li><strong>Confirm and get ready.</strong> Once you accept, we email you a secure $100 deposit link, and your date is locked in when it is paid. The deposit is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows. Every dog coming needs a signed waiver and vaccine records on file before the day.</li></ol>
         </div>
-      <div class="party-cta"><a href="#booking" class="call-button" id="bookPartyBtn">Request a Party Quote</a></div>
+      <div class="party-cta"><a href="tel:+17787377529" class="call-button">Call for a Party Quote</a></div>
     </div>
   </div>
 
@@ -1789,32 +1840,6 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     </div>
   </div>
 </div>
-
-<!-- BOOKING -->
-<section class="section pink" id="booking-banner">
-  <img class="dog-illustration" src="GREEN_DOGS.png" alt="Illustration of a green cartoon dog" width="275" height="275" loading="lazy" decoding="async">
-  <div class="section-content">
-    <h2>Save Your Spot</h2>
-    <p>Reserve a cafe visit, a play session, a walk or a birthday party quote in a few taps. Choose your time and we will have a spot ready for you and your pup.</p>
-  </div>
-</section>
-
-<div class="parallax-section">
-  <div class="parallax-section-image booking-parallax"></div>
-</div>
-
-<!-- Online booking: Google Calendar via Apps Script (widget in paws-n-play-booking.js, see BOOKING-SETUP.md) -->
-<section id="booking" class="section white" aria-labelledby="booking-heading">
-  <div class="full-width-content">
-    <div class="paw-header" id="booking-heading">
-      Book a Visit
-    </div>
-    <div class="centered-content">
-      <p class="waiver-intro">Pick a service, a day and a time. Your booking goes straight onto our calendar.</p>
-    </div>
-    <div id="paws-n-play-booking"></div>
-  </div>
-</section>
 
 <!-- WAIVER -->
 <section class="section pink reverse" id="waiver-banner">
@@ -2128,15 +2153,6 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
     });
   })();
 
-  /* ---------- "Book a Walk" button: jump to the booking form with Dog Walking selected ---------- */
-  var bookWalk = document.getElementById('bookWalkBtn');
-  if (bookWalk) {
-    bookWalk.addEventListener('click', function () {
-      var sel = document.getElementById('pnb-svc');
-      if (sel) { sel.value = 'walk'; sel.dispatchEvent(new Event('change')); }
-    });
-  }
-
   /* ---------- Legal bar: appears only after the visitor scrolls ---------- */
   (function () {
     var bar = document.getElementById('legalBar'); if (!bar) return;
@@ -2165,15 +2181,6 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
       });
     });
   })();
-
-  /* ---------- "Book a Party" button: open the booking form with Birthday Party selected ---------- */
-  var bookParty = document.getElementById('bookPartyBtn');
-  if (bookParty) {
-    bookParty.addEventListener('click', function () {
-      var sel = document.getElementById('pnb-svc');
-      if (sel) { sel.value = 'party'; sel.dispatchEvent(new Event('change')); }
-    });
-  }
 
   /* ---------- Grooming deposit: link out to the payment page hosted by Stripe ----------
      Paste the Stripe Payment Link between the quotes. While it is empty, the button stays hidden. */
@@ -2263,6 +2270,5 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 
 <script src="pnp-dogs.js?v=5" defer></script>
 <script src="paws-n-play-waiver.js" defer></script>
-<script src="paws-n-play-booking.js" defer></script>
 </body>
 </html>
