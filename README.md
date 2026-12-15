@@ -22,3 +22,10 @@ The site includes specific mobile optimizations:
 - Performance optimizations for mobile devices
 
 ## File Structure
+
+
+## Update, December 2026
+- **Public booking calendar removed.** The home page now has two boxes, "Before You Visit": call to book (playground daycare, grooming, teeth cleaning) and café guidelines (walk in, no appointment). Both ask people to upload the waiver first; vaccine records are for daycare, grooming and teeth cleaning. Customers book by phone and staff add bookings in the staff area (Today tab, "Add a booking") or in Google Calendar. `paws-n-play-booking.js` is no longer loaded.
+- **Home page banner** is now HEADER002 (five-banner carousel). The old hero is kept as HEADER001. See HEADERS.md.
+- **Schedule tab** in the staff area: worker shifts, repeating weeks, copy a week, closed times, time off, sick days, store hours (currently 10am to 5pm, closed Mondays). One-time setup: SCHEDULE-SETUP.md (run `schedule.sql`). Staff guide for the Documents tab: "Schedule: the easy guide".
+- **#rocking** scroll effect: ROCKING.md.
