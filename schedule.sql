@@ -229,3 +229,31 @@ grant execute on function public.admin_save_shift(uuid,uuid,timestamptz,timestam
   public.admin_delete_shift(uuid,boolean), public.admin_copy_week(date,date,uuid), public.admin_save_closure(uuid,timestamptz,timestamptz,text),
   public.admin_delete_closure(uuid), public.report_sick(date,time,time,text), public.request_time_off_part(date,time,time,text),
   public.admin_add_time_off(uuid,date,date,text,time,time,text), public.admin_delete_time_off(uuid), public.schedule_off(date,date) to authenticated;
+
+-- ---------- store hours and weekly closed days (one row) ----------
+create table if not exists public.store_settings (
+  id int primary key default 1 check (id = 1),
+  closed_days int[] not null default '{1}',          -- 1 = Monday ... 7 = Sunday
+  open_time time not null default '10:00',
+  close_time time not null default '17:00',
+  updated_at timestamptz not null default now()
+);
+insert into public.store_settings (id) values (1) on conflict (id) do nothing;
+alter table public.store_settings enable row level security;
+drop policy if exists store_settings_read on public.store_settings;
+create policy store_settings_read on public.store_settings for select to authenticated using (public.is_staff() or public.is_admin());
+revoke all on public.store_settings from public, anon;
+grant select on public.store_settings to authenticated;
+
+create or replace function public.admin_save_store_hours(p_closed int[], p_open time, p_close time) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  if p_open is null or p_close is null or p_close <= p_open then raise exception 'The closing time must be after the opening time.'; end if;
+  if exists (select 1 from unnest(coalesce(p_closed,'{}')) d where d < 1 or d > 7) then raise exception 'Bad day'; end if;
+  if coalesce(array_length(p_closed,1),0) >= 7 then raise exception 'The store cannot be closed all 7 days.'; end if;
+  insert into public.store_settings (id, closed_days, open_time, close_time, updated_at) values (1, coalesce(p_closed,'{}'), p_open, p_close, now())
+  on conflict (id) do update set closed_days = excluded.closed_days, open_time = excluded.open_time, close_time = excluded.close_time, updated_at = now();
+end $$;
+revoke all on function public.admin_save_store_hours(int[],time,time) from public, anon;
+grant execute on function public.admin_save_store_hours(int[],time,time) to authenticated;

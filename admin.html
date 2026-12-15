@@ -1257,7 +1257,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 <script src="pnp-menu.js?v=3"></script>
 
 <script src="pnp-config.js?v=5"></script>
-<script src="pnp-schedule.js?v=3"></script>
+<script src="pnp-schedule.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -3376,6 +3376,12 @@ function noteAnswers(ans) {
     $("bk-m-ex").onclick = function () { setMode("ex"); }; $("bk-m-new").onclick = function () { setMode("new"); };
     ["bk-name", "bk-dog", "bk-email", "bk-phone", "bk-date", "bk-time", "bk-dogsel"].forEach(function (id) { $(id).addEventListener("input", resetWarn); });
     $("bk-date").value = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    (function () {   // plain warning if the date or time picked is outside store hours (never blocks)
+      var grid = $("bk-date").closest(".bkgrid") || $("bk-date").parentNode, note = el("p", "msg"); note.id = "bk-closednote"; note.setAttribute("role", "status"); note.style.color = "var(--warn)"; note.style.fontWeight = "700";
+      grid.parentNode.insertBefore(note, grid.nextSibling);
+      function chk() { note.textContent = (window.PNPSchedule && PNPSchedule.closedNote) ? PNPSchedule.closedNote($("bk-date").value, $("bk-time").value) : ""; }
+      $("bk-date").addEventListener("input", chk); $("bk-time").addEventListener("input", chk); $("bk-cta").addEventListener("click", function () { setTimeout(chk, 50); });
+    })();
     paintSvc(); setMode("ex");
     function syncCta() { var o = $("bk-add").open; $("bk-cta").setAttribute("aria-expanded", String(o)); $("bk-cta-t").textContent = o ? "Close" : "Add a booking"; }
     $("bk-cta").onclick = function () {

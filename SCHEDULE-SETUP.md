@@ -24,8 +24,8 @@ Until step 2 is done, the tab shows a plain message saying the schedule is not s
 - **I am sick**: whole day or part of a day. It shows on the schedule straight away.
 - **Ask for part of a day off**: a manager approves it on the Time Clock tab, like other time-off requests.
 
-## Quick times
-Store hours are 10am to 5pm, closed Mondays. The quick buttons (Morning 10-1:30, Afternoon 1:30-5, Full day 10-5) and the closed day are set at the top of `pnp-schedule.js` (`PRESETS`, `CLOSED_DAYS`). Mondays are shaded "Store closed every Monday" on the board, and scheduling someone on a closed day gives a gentle warning, not a block.
+## Store hours and closed days
+Admins: **Store hours** card, then **Change store hours**. Tap a day to switch it between open and CLOSED, set opening and closing time, Save. Everything updates: the quick time buttons, the shaded closed days on the board, and a warning on the staff "Add a booking" form when the date or time is outside opening hours. (The first run of `schedule.sql` sets 10am to 5pm, closed Mondays.)
 
 ## Not included yet
 Changing or moving a **booking** itself (it lives on the Google Calendar) is still done on the Today tab and in Google Calendar. Moving a booking from here needs a small Apps Script update; ask Claude.
