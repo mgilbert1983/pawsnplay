@@ -1511,21 +1511,21 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 <!-- Three columns -->
 <section class="three-column-section">
   <div class="column">
-    <div class="col-photo"><img src="col-social.jpg" alt="Dogs and their people relaxing together in the café" loading="lazy" decoding="async"></div>
+    <div class="col-photo"><img class="cp-bg" src="col-bg-1.webp" alt="" loading="lazy" decoding="async"><img class="cp-fg" src="col-shiba-fg.webp" alt="A smiling Shiba Inu" loading="lazy" decoding="async"></div>
     <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
     <h2>Pawsitive Social Spaces</h2>
     <p>At Paws n' Play, we've built a dog-friendly café where tails wag and conversations flow. Our open, social layout encourages pups and their people to mingle, relax, and make new friends in a cheerful, welcoming space.</p>
   </div>
 
   <div class="column">
-    <div class="col-photo"><img src="col-safe.jpg" alt="A team member gently greeting a happy dog" loading="lazy" decoding="async"></div>
+    <div class="col-photo"><img class="cp-bg" src="col-bg-2.webp" alt="" loading="lazy" decoding="async"><img class="cp-fg" src="col-dal-fg.webp" alt="A happy Dalmatian" loading="lazy" decoding="async"></div>
     <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-shield-dog"></i></span>
     <h2>Safe &amp; Sound</h2>
     <p>Your dog's safety and comfort come first. Our trained, dog-loving team maintains a clean, secure environment with supervised play areas designed for all sizes and temperaments.</p>
   </div>
 
   <div class="column">
-    <div class="col-photo"><img src="col-cozy.jpg" alt="A happy dog in the bright, cozy café" loading="lazy" decoding="async"></div>
+    <div class="col-photo"><img class="cp-bg" src="col-bg-3.webp" alt="" loading="lazy" decoding="async"><img class="cp-fg" src="col-coffee-fg.webp" alt="A steaming latte in a pink cup" loading="lazy" decoding="async"></div>
     <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-mug-hot"></i></span>
     <h2>Crafted Comforts</h2>
     <p>While your dog enjoys the good life, you can too. Our café serves artisanal, in-house coffee, hand-crafted desserts, and local treats made with care and quality ingredients.</p>
@@ -2099,7 +2099,9 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   /* ---------- Gentle parallax on the banner photos ----------
      Desktop only, and off when the visitor prefers reduced motion. */
   var layers = [].slice.call(document.querySelectorAll('.parallax-banner, .parallax-section, .col-photo')).map(function (box) {
-    return { box: box, img: box.firstElementChild };
+    /* the three feature cards have two layers (back + front) that pan at different speeds */
+    var two = box.classList.contains('col-photo');
+    return { box: box, img: box.firstElementChild, two: two ? [[box.querySelector('.cp-bg'), 0.2], [box.querySelector('.cp-fg'), 0.7]] : null };
   });
   var wide = window.matchMedia('(min-width: 769px)');
   var queued = false;
@@ -2113,7 +2115,14 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
       var max = r.height * 0.15;
       var y = (r.top + r.height / 2 - vh / 2) * -0.1;
       y = Math.max(-max, Math.min(max, y));
-      l.img.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+      if (l.two) {
+        l.two.forEach(function (t) {
+          var yy = Math.max(-max, Math.min(max, y * t[1]));
+          t[0].style.transform = 'translate3d(0,' + yy.toFixed(1) + 'px,0)';
+        });
+      } else {
+        l.img.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+      }
     });
   }
 
@@ -2127,7 +2136,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     if (on) {
       paint();
     } else {
-      layers.forEach(function (l) { l.img.style.transform = ''; });
+      layers.forEach(function (l) { l.img.style.transform = ''; if (l.two) l.two.forEach(function (t) { t[0].style.transform = ''; }); });
     }
   }
 
