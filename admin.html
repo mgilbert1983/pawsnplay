@@ -490,6 +490,12 @@ body.staff .band.pink .card input:not([type=checkbox]):not([type=radio]):not([ty
 body.staff input:focus, body.staff select:focus, body.staff textarea:focus { outline: 2px solid var(--purple) !important; outline-offset: 0; box-shadow: none !important; }
 body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .gcard select, body.staff .band.pink .pcard input { background: #fdf1fe; }
 .tabs button[aria-selected="true"], .tabs button:hover { box-shadow: none !important; }
+.tabs-spacer { display: none; margin-top: 8px; }
+.tabs.docked { position: fixed !important; z-index: 210; margin: 0 !important; padding: 0 !important; box-sizing: border-box; align-items: center; background: transparent !important; --lab: 1; --ic: 30px; --bh: 64px; --dv: 1; }
+.tabs.docked::before { position: absolute; top: 0; bottom: 0; height: auto; left: calc(-1 * var(--nl, 0px)); width: 100vw; margin: 0; background: var(--pink); clip-path: inset(var(--clip, 0px) 0 0 0); }
+.tabs.docked button { min-height: var(--bh) !important; height: var(--bh); padding: 0 2px !important; font-size: calc(var(--lab) * .8rem) !important; gap: calc(var(--lab) * 3px); overflow: visible; }
+.tabs.docked .ti { width: var(--ic); height: var(--ic); }
+.tabs.docked button + button::before { opacity: var(--dv); }
 body.staff .dogpic { box-shadow: none !important; }
 body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 
@@ -3122,6 +3128,7 @@ function noteAnswers(ans) {
 
   function fitTabs() { var n = document.querySelector("nav.tabs"); if (!n) return; n.classList.remove("tabs-grid"); if (n.scrollWidth > n.clientWidth + 1) n.classList.add("tabs-grid"); }
   window.addEventListener("resize", fitTabs);
+
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
 
   /* ---------- Time clock ---------- */
@@ -3957,5 +3964,56 @@ function noteAnswers(ans) {
 })();
 </script>
 <script src="pnp-dogs.js?v=5"></script>
+<script>
+  /* ---------- Tab bar travels up into the header ---------- */
+  (function () {
+    var nav = document.querySelector("nav.tabs"), hdr = document.querySelector(".app-header");
+    if (!nav || !hdr) return;
+    var sp = document.createElement("div"); sp.className = "tabs-spacer"; nav.parentNode.insertBefore(sp, nav);
+    var logo = hdr.querySelector(".logo"), right = hdr.querySelector(".header-right");
+    nav.querySelectorAll("button").forEach(function (b) { if (!b.title) b.title = b.textContent.replace(/\s+/g, " ").trim(); });
+    var docked = false, fullH = 0, raf = 0;
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function undock() {
+      if (!docked) return; docked = false;
+      nav.classList.remove("docked"); sp.style.display = "none";
+      ["top", "left", "width", "height", "--lab", "--ic", "--bh", "--dv", "--nl", "--clip"].forEach(function (k) { nav.style.removeProperty(k); });
+    }
+    function update() {
+      raf = 0;
+      var app = document.getElementById("app");
+      if (!app || app.classList.contains("hidden")) { undock(); return; }
+      var H = hdr.offsetHeight, n = nav.querySelectorAll("button").length || 9;
+      var lr = logo.getBoundingClientRect(), rr = right.getBoundingClientRect();
+      var cl = lr.right + 28, cr = rr.left - 28, cw = Math.min(cr - cl, n * 60); cl = cl + ((cr - cl) - cw) / 2; cr = cl + cw;
+      var ok = window.innerWidth >= 900 && (cr - cl) >= n * 38;
+      var top = (docked ? sp : nav).getBoundingClientRect().top;
+      if (!ok || top >= H) { undock(); return; }
+      if (!docked) {
+        fullH = nav.offsetHeight; sp.style.height = fullH + "px"; sp.style.display = "block";
+        nav.classList.add("docked"); docked = true;
+      }
+      var slot = sp.getBoundingClientRect();
+      var cH = 44, fTop = (H - cH) / 2;
+      var p = Math.max(0, Math.min(1, (H - top) / Math.max(1, H - fTop)));
+      var st = nav.style;
+      st.top = Math.max(top, fTop) + "px";
+      st.left = lerp(slot.left, cl, p) + "px";
+      st.width = lerp(slot.width, cr - cl, p) + "px";
+      st.height = lerp(fullH, cH, p) + "px";
+      st.setProperty("--lab", String(Math.max(0, 1 - p * 1.6)));
+      st.setProperty("--ic", lerp(30, 26, p) + "px");
+      st.setProperty("--bh", lerp(64, cH, p) + "px");
+      st.setProperty("--dv", String(Math.max(0, 1 - p * 2)));
+      var lf = lerp(slot.left, cl, p);
+      st.setProperty("--nl", lf + "px"); st.setProperty("--clip", Math.max(0, H - Math.max(top, fTop)) + "px");
+    }
+    function req() { if (!raf) raf = requestAnimationFrame(update); }
+    window.addEventListener("scroll", req, { passive: true });
+    window.addEventListener("resize", function () { undock(); req(); });
+    setInterval(req, 1500);
+    req();
+  })();
+</script>
 </body>
 </html>
