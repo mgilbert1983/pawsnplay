@@ -1420,6 +1420,50 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   .section.white .centered-content p, .section.white > .centered-content p { text-align: left; hyphens: none; }
 }
 @media (prefers-reduced-motion: reduce) { .section.white table.grooming-table.menu-table tbody tr { transition: none; } .section.white table.grooming-table.menu-table tbody tr:hover { transform: none; } }
+
+/* ---------- Get in Touch ---------- */
+.cf-lead { max-width: 46ch; margin: 0 auto; color: var(--purple-deep); font-size: 1.1rem; line-height: 1.55; text-align: center; }
+.contact-section { max-width: 780px; }
+.cf-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 26px 0 18px; text-align: left; }
+.cf-quick > * { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 22px; padding: 14px 16px; color: var(--purple-deep); text-decoration: none; transition: transform .2s; }
+.cf-quick a:hover { transform: translateY(-3px); }
+.cf-quick svg { flex: none; width: 36px; height: 36px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: #fad4fc; fill: none; stroke: var(--purple-deep); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cf-quick span { display: flex; flex-direction: column; font-size: .92rem; line-height: 1.25; min-width: 0; }
+.cf-quick b { font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--purple); }
+.cf-card { box-sizing: border-box; background: #fff; border-radius: 28px; padding: 30px 30px 26px; text-align: left; display: flex; flex-direction: column; gap: 22px; }
+.cf-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cf-set legend { padding: 0; margin: 0 0 10px; font-weight: 700; color: var(--purple-deep); font-size: 1rem; }
+.cf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-chip { position: relative; display: inline-block; margin: 0; cursor: pointer; }
+.cf-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cf-chip span { display: inline-block; padding: 10px 18px; border-radius: 999px; background: #fdf0fe; color: var(--purple-deep); font-weight: 600; font-size: .95rem; line-height: 1.2; transition: background-color .15s, color .15s; }
+.cf-chip:hover span { background: #fad4fc; }
+.cf-chip input:checked + span { background: var(--purple); color: #fff; }
+.cf-chip input:focus-visible + span { outline: 3px solid var(--purple-deep); outline-offset: 2px; }
+.cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+.cf-field { display: flex; flex-direction: column; gap: 7px; position: relative; min-width: 0; }
+.cf-field label { font-weight: 700; font-size: .95rem; color: var(--purple-deep); text-align: left; }
+.cf-field label i { font-style: normal; font-weight: 500; color: var(--purple); }
+.cf-field input, .cf-field textarea { width: 100%; box-sizing: border-box; height: auto; padding: 14px 16px; border: 2px solid #fad4fc; border-radius: 16px; background: #fdf8fe; color: var(--purple-deep); font: inherit; font-size: 1rem; line-height: 1.4; transition: border-color .15s, background-color .15s; }
+.cf-field textarea { min-height: 130px; resize: vertical; }
+.cf-field input::placeholder, .cf-field textarea::placeholder { color: #a99ff0; opacity: 1; }
+.cf-field input:hover, .cf-field textarea:hover { border-color: #f3b8f8; }
+.cf-field input:focus, .cf-field textarea:focus { outline: none; border-color: var(--purple); background: #fff; }
+.cf-count { align-self: flex-end; font-size: .8rem; color: var(--purple); }
+.cf-send { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0; padding: 18px 24px; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: inherit; font-weight: 800; font-size: 1.15rem; cursor: pointer; transition: background-color .2s; }
+.cf-send svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.cf-send:hover:not(:disabled) { background: var(--purple-deep); }
+.cf-send:hover:not(:disabled) svg { transform: translateX(4px); }
+.cf-send:disabled { opacity: .7; cursor: progress; }
+.cf-status { margin: -6px 0 0; min-height: 0; text-align: center; color: var(--purple-deep); font-weight: 600; }
+.cf-status:not(:empty) { padding: 14px 18px; border-radius: 18px; background: #fad4fc; }
+@media (max-width: 680px) {
+  .cf-quick { grid-template-columns: 1fr; gap: 10px; }
+  .cf-grid { grid-template-columns: 1fr; }
+  .cf-card { padding: 22px 18px 20px; border-radius: 24px; }
+  footer .contact-section { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .cf-quick > *, .cf-send svg { transition: none; } }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -1977,40 +2021,60 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           Get in Touch
         </div>
 
-        <p class="contact-description">Fill out the form below and we'll get back to you as soon as possible.</p>
+        <p class="cf-lead">Questions, bookings, birthday plans? Pick a topic, tell us a little, and we'll get back to you as soon as we can.</p>
+      </div>
+
+      <div class="cf-quick" aria-label="Other ways to reach us">
+        <a href="tel:+17787377529"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span><b>Call us</b>778-737-PLAY</span></a>
+        <a href="https://maps.google.com/?q=261+Keefer+Street+Vancouver+BC" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>Visit us</b>261 Keefer Street</span></a>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Open</b>Weekdays 9AM - 5PM</span></div>
       </div>
 
       <!-- Delivery: FormSubmit AJAX. Keep the addresses in step with paws-n-play-waiver.js (see WAIVER-EMAIL-SETUP.md). -->
-      <form id="contact-form" class="contact-form" action="https://formsubmit.co/ajax/pawsnplayvancouver@gmail.com" method="POST">
+      <form id="contact-form" class="contact-form cf-card" action="https://formsubmit.co/ajax/pawsnplayvancouver@gmail.com" method="POST">
         <input type="hidden" name="_cc" value="tonysdestiny@shaw.ca,mgilbert1983@gmail.com">
         <input type="hidden" name="_subject" value="New Paws n' Play Website Contact Message">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="false">
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-10000px;width:1px;height:1px;opacity:0" aria-hidden="true">
 
-        <div class="form-group-container">
-          <div class="form-group">
-            <label for="name" class="form-label">Name</label>
-            <input id="name" name="name" class="form-input" placeholder="Your name" type="text" autocomplete="name">
+        <fieldset class="cf-set">
+          <legend>What is this about?</legend>
+          <div class="cf-chips">
+            <label class="cf-chip"><input type="radio" name="topic" value="General question" checked><span>General question</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Café and lounge"><span>Café &amp; lounge</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Playground or daycare"><span>Playground &amp; daycare</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Grooming or teeth cleaning"><span>Grooming &amp; teeth</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Birthday party"><span>Birthday party</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Dog walking"><span>Dog walking</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Shop or an order"><span>Shop &amp; orders</span></label>
           </div>
-          <div class="form-group">
-            <label for="email" class="form-label">Email</label>
-            <input id="email" name="email" class="form-input" placeholder="Your email" type="email" autocomplete="email" required>
-          </div>
-          <div class="form-group">
-            <label for="phone" class="form-label">Phone</label>
-            <input id="phone" name="phone" class="form-input" placeholder="Your phone number" type="tel" autocomplete="tel">
-          </div>
-          <div class="form-group">
-            <label for="message" class="form-label">Message</label>
-            <textarea class="form-textarea" id="message" name="message" placeholder="Your message" required></textarea>
-          </div>
+        </fieldset>
+
+        <div class="cf-grid">
+          <div class="cf-field"><label for="cf-name">Your name</label><input id="cf-name" name="name" type="text" autocomplete="name" placeholder="First and last name"></div>
+          <div class="cf-field"><label for="cf-dog">Your dog's name <i>(optional)</i></label><input id="cf-dog" name="dog" type="text" placeholder="Who is the star?"></div>
+          <div class="cf-field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+          <div class="cf-field"><label for="cf-phone">Phone <i>(optional)</i></label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" placeholder="604-555-0123"></div>
         </div>
 
-        <div class="centered-content">
-          <button type="submit" class="call-button">Send Message</button>
+        <fieldset class="cf-set">
+          <legend>How should we get back to you?</legend>
+          <div class="cf-chips">
+            <label class="cf-chip"><input type="radio" name="reply_by" value="Email" checked><span>Email</span></label>
+            <label class="cf-chip"><input type="radio" name="reply_by" value="Phone call"><span>Phone call</span></label>
+            <label class="cf-chip"><input type="radio" name="reply_by" value="Text message"><span>Text message</span></label>
+          </div>
+        </fieldset>
+
+        <div class="cf-field">
+          <label for="cf-message">Your message</label>
+          <textarea id="cf-message" name="message" maxlength="1500" rows="5" placeholder="Tell us what you need. If it is about a booking, add the day you have in mind." required></textarea>
+          <span class="cf-count" id="cf-count" aria-hidden="true">0 / 1500</span>
         </div>
-        <p id="contact-status" class="contact-description" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="cf-send">Send message <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p id="contact-status" class="cf-status" role="status" aria-live="polite"></p>
       </form>
       <div class="google-links">
         <a class="call-button" href="https://share.google/qRUAxjb4nKSfmQLNv" target="_blank" rel="noopener">Find Us on Google</a>
@@ -2360,14 +2424,19 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     var FALLBACK_PHONE = '778-737-PLAY';
     var status = document.getElementById('contact-status');
     var button = form.querySelector('button[type="submit"]');
+    var msg = document.getElementById('cf-message'), cnt = document.getElementById('cf-count');
+    if (msg && cnt) msg.addEventListener('input', function () { cnt.textContent = msg.value.length + ' / 1500'; });
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
-      var label = button.textContent;
+      var label = button.innerHTML;
       button.disabled = true;
       button.textContent = 'Sending...';
       status.textContent = '';
+      var tp = form.querySelector('input[name="topic"]:checked');
+      var sj = form.querySelector('input[name="_subject"]');
+      if (tp && sj) sj.value = "New Paws n' Play message: " + tp.value;
       try {
         var response = await fetch(ENDPOINT, {
           method: 'POST',
@@ -2382,13 +2451,13 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           throw new Error('rejected');
         }
         status.textContent = "Thank you. Your message has been sent and we'll get back to you soon.";
-        form.reset();
+        form.reset(); if (cnt) cnt.textContent = '0 / 1500';
       } catch (err) {
         console.error('Contact submission failed:', err);
         status.textContent = 'Your message may not have been sent. Your text is still here. Please try again, or call ' + FALLBACK_PHONE + '.';
       } finally {
         button.disabled = false;
-        button.textContent = label;
+        button.innerHTML = label;
       }
     });
   }
