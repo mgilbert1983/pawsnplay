@@ -490,12 +490,14 @@ body.staff .band.pink .card input:not([type=checkbox]):not([type=radio]):not([ty
 body.staff input:focus, body.staff select:focus, body.staff textarea:focus { outline: 2px solid var(--purple) !important; outline-offset: 0; box-shadow: none !important; }
 body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .gcard select, body.staff .band.pink .pcard input { background: #fdf1fe; }
 .tabs button[aria-selected="true"], .tabs button:hover { box-shadow: none !important; }
+.app-header .hdr-link { transition: background-color .2s, color .2s; }
+.app-header .hdr-link span { display: inline-block; overflow: hidden; white-space: nowrap; max-width: calc((1 - var(--cp, 0)) * 7em); opacity: calc(1 - var(--cp, 0) * 1.4); }
+.app-header .hdr-link { gap: calc((1 - var(--cp, 0)) * 8px); padding-left: calc(14px - var(--cp, 0) * 4px); padding-right: calc(14px - var(--cp, 0) * 4px); }
 .tabs-spacer { display: none; margin-top: 8px; }
 .tabs.docked { position: fixed !important; z-index: 210; margin: 0 !important; padding: 0 !important; box-sizing: border-box; align-items: center; background: transparent !important; --lab: 1; --ic: 30px; --bh: 64px; --dv: 1; }
 .tabs.docked::before { position: absolute; top: 0; bottom: 0; height: auto; left: calc(-1 * var(--nl, 0px)); width: 100vw; margin: 0; background: var(--pink); clip-path: inset(var(--clip, 0px) 0 0 0); }
-.tabs.docked button { min-height: var(--bh) !important; height: var(--bh); padding: 0 2px !important; font-size: calc(var(--lab) * .8rem) !important; gap: calc(var(--lab) * 3px); overflow: visible; }
-.tabs.docked .ti { width: var(--ic); height: var(--ic); }
-.tabs.docked button + button::before { opacity: var(--dv); }
+.tabs.docked button { min-height: var(--bh) !important; height: var(--bh); padding: 6px 2px !important; font-size: calc(.8rem * var(--fs, 1)) !important; }
+.tabs.docked .ti { width: calc(30px * var(--fs, 1)); height: calc(30px * var(--fs, 1)); }
 body.staff .dogpic { box-shadow: none !important; }
 body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 
@@ -3973,20 +3975,24 @@ function noteAnswers(ans) {
     var logo = hdr.querySelector(".logo"), right = hdr.querySelector(".header-right");
     nav.querySelectorAll("button").forEach(function (b) { if (!b.title) b.title = b.textContent.replace(/\s+/g, " ").trim(); });
     var docked = false, fullH = 0, raf = 0;
+    var link = hdr.querySelector(".hdr-link"), lspan = link && link.querySelector("span");
     function lerp(a, b, t) { return a + (b - a) * t; }
     function undock() {
+      hdr.style.removeProperty("--cp");
       if (!docked) return; docked = false;
       nav.classList.remove("docked"); sp.style.display = "none";
-      ["top", "left", "width", "height", "--lab", "--ic", "--bh", "--dv", "--nl", "--clip"].forEach(function (k) { nav.style.removeProperty(k); });
+      ["top", "left", "width", "height", "--fs", "--bh", "--nl", "--clip"].forEach(function (k) { nav.style.removeProperty(k); });
     }
     function update() {
       raf = 0;
       var app = document.getElementById("app");
       if (!app || app.classList.contains("hidden")) { undock(); return; }
       var H = hdr.offsetHeight, n = nav.querySelectorAll("button").length || 9;
+      var cp0 = parseFloat(hdr.style.getPropertyValue("--cp")) || 0;
       var lr = logo.getBoundingClientRect(), rr = right.getBoundingClientRect();
-      var cl = lr.right + 28, cr = rr.left - 28, cw = Math.min(cr - cl, n * 60); cl = cl + ((cr - cl) - cw) / 2; cr = cl + cw;
-      var ok = window.innerWidth >= 900 && (cr - cl) >= n * 38;
+      var extra = lspan ? (lspan.scrollWidth + 8) * (1 - cp0) : 0;
+      var cl = lr.right + 24, cr = rr.left + extra - 24;
+      var ok = window.innerWidth >= 900 && (cr - cl) >= n * 66;
       var top = (docked ? sp : nav).getBoundingClientRect().top;
       if (!ok || top >= H) { undock(); return; }
       if (!docked) {
@@ -3994,18 +4000,17 @@ function noteAnswers(ans) {
         nav.classList.add("docked"); docked = true;
       }
       var slot = sp.getBoundingClientRect();
-      var cH = 44, fTop = (H - cH) / 2;
+      var fs = Math.max(0.78, Math.min(1, (cr - cl) / (n * 92)));
+      var cH = Math.round(64 * fs) + 4, fTop = (H - cH) / 2;
       var p = Math.max(0, Math.min(1, (H - top) / Math.max(1, H - fTop)));
-      var st = nav.style;
+      hdr.style.setProperty("--cp", String(p));
+      var st = nav.style, lf = lerp(slot.left, cl, p);
       st.top = Math.max(top, fTop) + "px";
-      st.left = lerp(slot.left, cl, p) + "px";
+      st.left = lf + "px";
       st.width = lerp(slot.width, cr - cl, p) + "px";
       st.height = lerp(fullH, cH, p) + "px";
-      st.setProperty("--lab", String(Math.max(0, 1 - p * 1.6)));
-      st.setProperty("--ic", lerp(30, 26, p) + "px");
-      st.setProperty("--bh", lerp(64, cH, p) + "px");
-      st.setProperty("--dv", String(Math.max(0, 1 - p * 2)));
-      var lf = lerp(slot.left, cl, p);
+      st.setProperty("--fs", String(lerp(1, fs, p)));
+      st.setProperty("--bh", (cH - 4) + "px");
       st.setProperty("--nl", lf + "px"); st.setProperty("--clip", Math.max(0, H - Math.max(top, fTop)) + "px");
     }
     function req() { if (!raf) raf = requestAnimationFrame(update); }
