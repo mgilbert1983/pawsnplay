@@ -110,18 +110,18 @@
       R + ".req .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}",
       R + ".req .btnrow button{min-height:40px;padding:8px 18px}",
       /* week board */
-      R + ".sch-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 6px}",
+      R + ".sch-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:24px 0 12px}",
       R + ".sch-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
       R + ".sch-nav input[type=date]{min-width:0;max-width:190px;border-radius:999px;border:2px solid var(--pk);padding:9px 14px;font:inherit;background:#fff;color:var(--ink)}",
-      R + "h3.sch-week{margin:6px 0 12px;font-size:1.5rem;color:var(--ink)}",
-      R + ".sch-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}",
-      R + ".sch-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}",
-      R + ".sch-day{background:#fff;border-radius:24px;padding:14px 12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;border:2px solid var(--pk2)}",
-      R + ".sch-day.today{background:var(--pk2);border-color:var(--pk)}",
-      R + ".sch-day.shut{background:#f7f5f9;border-color:#f0edf3}",
-      R + ".sch-dh{display:flex;align-items:center;justify-content:space-between;gap:6px}",
-      R + ".sch-dh b{font-family:var(--font-display,inherit);color:var(--ink);font-size:1.12rem}",
-      R + ".sch-dh .tag{font-size:.72rem;font-weight:700;color:var(--ink);background:var(--pk);border-radius:999px;padding:2px 10px;margin-left:6px}",
+      R + "h3.sch-week{margin:12px 0 16px;font-size:1.5rem;color:var(--ink)}",
+      R + ".sch-tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}",
+      R + ".sch-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}",
+      R + ".sch-day{background:#fff;border-radius:0;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;border:2px solid var(--pk)}",
+      R + ".sch-day.today{background:var(--pk2);border:4px solid var(--pk3);padding:12px}",
+      R + ".sch-day.shut{background:#fff;border-color:var(--pk)}",
+      R + ".sch-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin-bottom:2px}",
+      R + ".sch-dh b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-family:var(--font-display,inherit);color:var(--ink);font-size:1.12rem}",
+      R + ".sch-dh .tag{font-size:.72rem;font-weight:700;color:var(--ink);background:var(--pk);border-radius:999px;padding:2px 10px;margin-left:0}",
       R + "button.sch-plus{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:1.4rem;line-height:1;display:grid;place-items:center;background:var(--pk);color:var(--ink)}",
       R + "button.sch-plus:hover:not(:disabled){background:var(--pk3);color:var(--ink)}",
       R + ".it{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.3;min-height:0;cursor:default;box-sizing:border-box}",
@@ -131,8 +131,8 @@
       R + ".it.shift,#sch-root button.it.shift{background:var(--pk);color:var(--ink)}",
       R + ".it.shift.me,#sch-root button.it.shift.me{background:var(--pk3);color:var(--ink)}",
       R + "button.it.shift:hover:not(:disabled){background:var(--pk3);color:var(--ink)}",
-      R + ".it.closed,#sch-root button.it.closed{background:#f1eefc;color:var(--ink)}",
-      R + "button.it.closed:hover:not(:disabled){background:#e6e0fa;color:var(--ink)}",
+      R + ".it.closed,#sch-root button.it.closed{background:var(--pk2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pk)}",
+      R + "button.it.closed:hover:not(:disabled){background:var(--pk);color:var(--ink)}",
       R + ".it.off,#sch-root button.it.off{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--pk3)}",
       R + ".it.sick,#sch-root button.it.sick{background:#e9e4ff;color:var(--ink);box-shadow:inset 5px 0 0 #5b47cf}",
       R + "button.it.off:hover:not(:disabled),#sch-root button.it.sick:hover:not(:disabled){filter:brightness(.97);color:inherit}",
@@ -140,9 +140,9 @@
       R + ".it.warn{box-shadow:inset 4px 0 0 #5b47cf}",
       R + ".flag{display:block;font-size:.78rem;font-weight:700;color:var(--ink);background:#fff;border-radius:0;padding:3px 8px;margin-top:4px}",
       R + ".flag.shutflag{color:var(--mute);background:#fff}",
-      R + ".nothing{color:var(--mute);font-size:.88rem;padding:4px 2px}",
+      R + ".nothing{color:var(--mute);font-size:.88rem;padding:2px 0}",
       R + ".sch-hours{display:grid;grid-template-columns:1fr auto;gap:6px 16px;max-width:420px}",
-      R + ".sch-key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.82rem;margin:12px 0 0;color:var(--mute)}",
+      R + ".sch-key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.82rem;margin:16px 0 24px;color:var(--mute)}",
       R + ".sch-key span{display:inline-flex;align-items:center;gap:6px}",
       R + ".sch-key i{width:14px;height:14px;border-radius:0;display:inline-block}",
       R + ".sch-mail{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
@@ -717,7 +717,7 @@
       add(root, tools);
     }
     board = el("div", "sch-board"); board.id = "sch-board"; add(root, board);
-    var key = el("div", "sch-key"); [["#fad4fc", "Shift"], ["#f3b8f8", "Your shift"], ["#fff", "Time off"], ["#e9e4ff", "Sick"], ["#f1eefc", "Closed"], ["#fff", "Booking"]].forEach(function (k) { var sp = el("span"), i = el("i"); i.style.background = k[0]; if (k[0] === "#fff") i.style.border = "1.5px solid #f3b8f8"; add(sp, i, document.createTextNode(k[1])); add(key, sp); });
+    var key = el("div", "sch-key"); [["#fad4fc", "Shift"], ["#f3b8f8", "Your shift"], ["#fff", "Time off"], ["#e9e4ff", "Sick"], ["#fdf0fe", "Closed"], ["#fff", "Booking"]].forEach(function (k) { var sp = el("span"), i = el("i"); i.style.background = k[0]; if (k[0] === "#fff") i.style.border = "1.5px solid #f3b8f8"; add(sp, i, document.createTextNode(k[1])); add(key, sp); });
     add(root, key);
     add(root, (function () { var c = el("div", "sch-card"); add(c, el("h3", null, "My next shifts")); var b = el("div"); b.id = "sch-mine"; add(c, b); return c; })());
     add(root, (function () { var c = el("div", "sch-card"); add(c, el("h3", null, "Hours scheduled this week")); var b = el("div", "sch-hours"); b.id = "sch-hours"; add(c, b); return c; })());
