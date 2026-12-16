@@ -5,8 +5,8 @@
 ========================================================= */
 :root {
   --purple: #7b68ee;
-  --deep: #5b47cf;
-  --blue: #3414fd;
+  --deep: #7b68ee;
+  --blue: #7b68ee;
   --pink: #fad4fc;
   --sun: #ffd23f;
   --white: #ffffff;
@@ -297,14 +297,14 @@ code.pw { padding: 2px 10px; border: 2px dashed var(--purple); border-radius: 8p
 .app-header .menu-toggle { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
 .app-header .menu-toggle:hover:not(:disabled) { background: transparent; transform: none; }
 .app-header .menu-toggle span { display: block; height: 3px; width: 100%; background: var(--purple); border-radius: 2px; transition: transform .3s ease, opacity .3s ease, background-color .3s ease; }
-.app-header .menu-toggle:hover span { background: var(--deep); }
+.app-header .menu-toggle:hover span { background: #5b47cf; }
 .app-header .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
 .app-header .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .app-header .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
 .menu-panel { position: absolute; top: calc(100% + 12px); right: 0; z-index: 300; min-width: 230px; display: none; flex-direction: column; background: var(--white); border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.18); padding: 8px 0; text-align: left; }
 .menu-panel.open { display: flex; }
 .menu-panel a, .menu-panel .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; margin: 0; padding: 12px 22px; border: 0; border-radius: 0; background: transparent; color: var(--purple); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; box-shadow: none; transition: background-color .2s, color .2s; }
-.menu-panel a:hover, .menu-panel a:focus-visible, .menu-panel .menu-item:hover:not(:disabled), .menu-panel .menu-item:focus-visible { background: var(--pink); color: var(--deep); outline: none; transform: none; }
+.menu-panel a:hover, .menu-panel a:focus-visible, .menu-panel .menu-item:hover:not(:disabled), .menu-panel .menu-item:focus-visible { background: var(--pink); color: #5b47cf; outline: none; transform: none; }
 .menu-panel svg { width: 22px; height: 22px; flex: none; }
 .menu-profile { padding: 6px 14px 4px; }
 .mp-top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 6px; }

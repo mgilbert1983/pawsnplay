@@ -24,7 +24,7 @@
   if (!root) return;
 
   const css = `
-  #${ROOT_ID}{--p:#7b68ee;--d:#3414fd;--pink:#fad4fc;width:100%;color:var(--p);text-align:left}
+  #${ROOT_ID}{--p:#7b68ee;--d:#7b68ee;--pink:#fad4fc;width:100%;color:var(--p);text-align:left}
   #${ROOT_ID} *{box-sizing:border-box;text-align:left;text-justify:auto;hyphens:none}
   #${ROOT_ID} .pnb{max-width:900px;margin:1.5rem auto;padding:0 1rem}
   #${ROOT_ID} .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}

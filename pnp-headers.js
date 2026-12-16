@@ -66,7 +66,7 @@
   (window.__pnpHeaderQueue || []).forEach(function (q) { reg[q[0]] = q[1]; });
 
   /* ---------- built-in stickers (flat, on-brand, with a sticker edge) ---------- */
-  var P = { deep: "#5b47cf", purple: "#7b68ee", pink: "#fad4fc", white: "#ffffff" };
+  var P = { deep: "#7b68ee", purple: "#7b68ee", pink: "#fad4fc", white: "#ffffff" };
   function art(vb, items, fill, extra) {
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '"><g fill="' + P.deep + '" stroke="' + P.deep + '" stroke-width="14" stroke-linejoin="round">' + items +
       '</g><g fill="' + fill + '">' + items + '</g>' + (extra || "") + "</svg>";
@@ -97,12 +97,12 @@
     sky:    { bg: "#89d5e3" },
     purple: { bg: "#7b68ee" },
     light:  { bg: "#fcdffd" },
-    deep:   { bg: "#5b47cf" }
+    deep:   { bg: "#7b68ee" }
   };
 
   /* ---------- HEADER002 look ---------- */
   var CSS = [
-    ".pnp-h2{--pink:#fad4fc;--purple:#7b68ee;--deep:#5b47cf;--blue:#3414fd;position:relative;width:100%;height:50vh;min-height:300px;overflow:hidden;background:var(--pink);font-family:'League Spartan',sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}",
+    ".pnp-h2{--pink:#fad4fc;--purple:#7b68ee;--deep:#7b68ee;--blue:#7b68ee;position:relative;width:100%;height:50vh;min-height:300px;overflow:hidden;background:var(--pink);font-family:'League Spartan',sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}",
     ".pnp-h2 *{box-sizing:border-box}",
     ".pnp-h2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     ".pnp-h2-slide{position:absolute;inset:0;overflow:hidden;will-change:transform}",
@@ -110,7 +110,7 @@
     ".pnp-h2-slide.ph .pnp-h2-bg::after{content:'';position:absolute;inset:12px;border:3px dashed rgba(255,255,255,.55);border-radius:28px}",
     ".pnp-h2-slide.ph.on-light .pnp-h2-bg::after,.pnp-h2-slide.ph.on-pink .pnp-h2-bg::after{border-color:rgba(91,71,207,.35)}",
     /* coffee referral layout: same look as the old home page band, scaled to a banner */
-    ".pnp-h2 .ref{--rink:#4631b8;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,32px);padding:0 clamp(64px,8.5vw,140px);color:var(--rink);text-align:left}",
+    ".pnp-h2 .ref{--rink:#7b68ee;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,32px);padding:0 clamp(64px,8.5vw,140px);color:var(--rink);text-align:left}",
     ".pnp-h2 .ref *{text-align:left}",
     ".pnp-h2 .ref-head{flex:1 1 0;min-width:0}",
     ".pnp-h2 .ref h2{margin:0 0 .15em;font-family:'League Spartan',sans-serif;font-weight:900;font-size:clamp(26px,min(10cqh,3.6vw),54px);line-height:1.02;color:var(--rink)}",
@@ -153,7 +153,7 @@
     ".pnp-h2-copy{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:min(46%,640px);display:grid;gap:12px;pointer-events:none}",
     ".pnp-h2-copy.at-left{left:clamp(64px,9vw,150px);text-align:left;justify-items:start}",
     ".pnp-h2-copy.at-right{right:clamp(64px,9vw,150px);text-align:right;justify-items:end}",
-    ".pnp-h2-title{margin:0;font-weight:900;font-size:clamp(30px,3.5vw,58px);line-height:1.05;color:var(--tc,#4631b8)}",
+    ".pnp-h2-title{margin:0;font-weight:900;font-size:clamp(30px,3.5vw,58px);line-height:1.05;color:var(--tc,#7b68ee)}",
     ".pnp-h2-sub{margin:0;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:clamp(14px,1.4vw,22px);color:var(--deep);background:#fff;border-radius:999px;padding:6px 16px}",
     ".pnp-h2-sticker{--py:0px;position:absolute;z-index:4;bottom:11%;height:calc(58% * var(--sz,1));pointer-events:none;transform:translate3d(0,var(--py),0);will-change:transform}",
     ".pnp-h2-copy.custom{left:var(--cl);right:auto;width:var(--cw);text-align:left;justify-items:start}",
@@ -221,7 +221,7 @@
 
     SLIDES.forEach(function (s, i) {
       var sl = el("div", "pnp-h2-slide" + (s.img || s.frame === false ? "" : " ph"));
-      sl.style.setProperty("--tc", s.ink === "light" ? "#fff" : s.ink === "dark" ? "#4631b8" : (s.img || s.bg === "purple" || s.bg === "deep") ? "#fff" : "#4631b8");
+      sl.style.setProperty("--tc", s.ink === "light" ? "#fff" : s.ink === "dark" ? "#7b68ee" : (s.img || s.bg === "purple" || s.bg === "deep") ? "#fff" : "#7b68ee");
       sl.setAttribute("role", "group"); sl.setAttribute("aria-roledescription", "slide"); sl.setAttribute("aria-label", (i + 1) + " of " + N);
       var bg = el("div", "pnp-h2-bg");
       if (s.img) bg.style.backgroundImage = 'url("' + String(s.img).replace(/"/g, "%22") + '")'; else bg.style.backgroundColor = (BG[s.bg] || BG.pink).bg;

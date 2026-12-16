@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800;900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pnp-app.css?v=5">
+<link rel="stylesheet" href="pnp-app.css?v=6">
 <style>
 :root { --banner-base: #3f30f2; }
 .hero { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(220px, 32vh, 340px); padding: 34px 20px 64px; text-align: center; background-color: var(--banner-base); background-image: none; border-radius: 0; overflow: hidden; }
@@ -78,7 +78,7 @@ button.opt[aria-checked="true"] { background: var(--purple); color: #fff; }
 button.addbtn, a.addbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: inherit; font-weight: 800; text-decoration: none; transition: background-color .2s, color .2s, transform .2s; }
 button.addbtn:hover:not(:disabled), a.addbtn:hover { background: #624fd8; color: #fff; transform: scale(1.05); }
 button.addbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--pink); color: var(--deep); }
+button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--pink); color: #5b47cf; }
 .empty { padding: 40px 10px; text-align: center; color: var(--muted); }
 .trust svg { flex: none; }
 .trust { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 34px 0 0; padding: 14px 18px; border-radius: 999px; background: var(--pink); text-align: center; font-size: .92rem; font-weight: 600; color: var(--deep); }
@@ -172,7 +172,7 @@ button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--
 .prow { padding-top: 16px; }
 .prod button.addbtn, .prod a.addbtn { width: 100%; box-shadow: 0 5px 0 rgba(70,49,184,.45); }
 .prod button.addbtn:hover:not(:disabled), .prod a.addbtn:hover { transform: translateY(2px); box-shadow: 0 3px 0 rgba(70,49,184,.45); }
-.prod button.addbtn.done, .prod button.addbtn.done:hover:not(:disabled) { background: #fff; color: var(--deep); }
+.prod button.addbtn.done, .prod button.addbtn.done:hover:not(:disabled) { background: #fff; color: #5b47cf; }
 @media (max-width: 520px) { .search { width: 100%; max-width: none; } .pimg .price { font-size: .82rem; padding: 7px 10px; top: 8px; right: 8px; } .pbody { padding: 14px 12px 14px; } }
 .kind { position: absolute; z-index: 2; top: 12px; left: 12px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--deep); box-shadow: 0 2px 8px rgba(70,49,184,.2); pointer-events: none; }
 .kind svg { width: 24px; height: 24px; }

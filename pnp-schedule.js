@@ -47,7 +47,7 @@
   function who(id) { var p = byId[id]; if (!p) return "Someone"; return (p.full_name || (p.email || "").split("@")[0] || "Someone").trim(); }
   function first(id) { return who(id).split(/\s+/)[0]; }
   function isAdmin() { return S.role === "admin"; }
-  function say(node, t, bad) { node.textContent = t || ""; node.style.color = bad ? "#b0258f" : "#5b47cf"; }
+  function say(node, t, bad) { node.textContent = t || ""; node.style.color = bad ? "#b0258f" : "#7b68ee"; }
   function friendly(err) {
     var m = (err && err.message) || String(err || "");
     if (/request_feed|request_team_change|admin_decide|cancel_my_request|admin_get_notify|admin_save_approver/i.test(m) && /schema cache|Could not find the function/i.test(m)) return "Requests need one more setup step. An admin needs to run approvals.sql once (steps are in APPROVALS-SETUP.md).";
@@ -61,7 +61,7 @@
     var s = el("style"); s.id = "sch-css";
     var R = "#sch-root ", D = "#sch-dlg ";
     s.textContent = [
-      "#sch-root{--pk:#fad4fc;--pk2:#fdf0fe;--pk3:#f3b8f8;--ink:#5b47cf;--mute:#7b68ee;--okbg:#7b68ee;--okfg:#fff;--badbg:#ece8ff;--badfg:#5b47cf;--bad:#b0258f;--ok:#5b47cf;--pv:#7b68ee;color:var(--ink)}",
+      "#sch-root{--pk:#fad4fc;--pk2:#fdf0fe;--pk3:#f3b8f8;--ink:#7b68ee;--mute:#7b68ee;--okbg:#7b68ee;--okfg:#fff;--badbg:#ece8ff;--badfg:#7b68ee;--bad:#b0258f;--ok:#7b68ee;--pv:#7b68ee;color:var(--ink)}",
       R + ":is(h2,h3,h4,b,p,span,label,small,strong,div,li,td,th,summary){color:inherit}",
       "#sch-dlg :is(h3,b,p,span,label,small,strong,div){color:inherit}",
       R + "h2{font-size:2rem;margin:0 0 4px}",
@@ -73,8 +73,8 @@
       R + "button:hover:not(:disabled),#sch-dlg button:hover:not(:disabled){background:#6654e0;transform:none;color:#fff}",
       R + "button.alt,#sch-dlg button.alt{background:var(--pk);color:var(--ink)}",
       R + "button.alt:hover:not(:disabled),#sch-dlg button.alt:hover:not(:disabled){background:var(--pk3);color:var(--ink)}",
-      R + "button.good,#sch-dlg button.good{background:#5b47cf;color:#fff}",
-      R + "button.good:hover:not(:disabled){background:#4a38b8;color:#fff}",
+      R + "button.good,#sch-dlg button.good{background:#7b68ee;color:#fff}",
+      R + "button.good:hover:not(:disabled){background:#7b68ee;color:#fff}",
       R + "button.link,#sch-dlg button.link{background:none;color:var(--mute);text-decoration:underline;min-height:0;padding:4px 6px;font-weight:600}",
       /* hero: what do you need? */
       R + ".sch-hero{background:var(--pk);border-radius:28px;padding:22px 20px 20px;margin:16px 0}",
@@ -134,10 +134,10 @@
       R + ".it.closed,#sch-root button.it.closed{background:var(--pk2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pk)}",
       R + "button.it.closed:hover:not(:disabled){background:var(--pk);color:var(--ink)}",
       R + ".it.off,#sch-root button.it.off{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--pk3)}",
-      R + ".it.sick,#sch-root button.it.sick{background:#e9e4ff;color:var(--ink);box-shadow:inset 5px 0 0 #5b47cf}",
+      R + ".it.sick,#sch-root button.it.sick{background:#e9e4ff;color:var(--ink);box-shadow:inset 5px 0 0 #7b68ee}",
       R + "button.it.off:hover:not(:disabled),#sch-root button.it.sick:hover:not(:disabled){filter:brightness(.97);color:inherit}",
       R + ".it.appt{background:#fff;color:var(--mute);padding:6px 12px;font-size:.85rem}",
-      R + ".it.warn{box-shadow:inset 4px 0 0 #5b47cf}",
+      R + ".it.warn{box-shadow:inset 4px 0 0 #7b68ee}",
       R + ".flag{display:block;font-size:.78rem;font-weight:700;color:var(--ink);background:#fff;border-radius:0;padding:3px 8px;margin-top:4px}",
       R + ".flag.shutflag{color:var(--mute);background:#fff}",
       R + ".nothing{color:var(--mute);font-size:.88rem;padding:2px 0}",
@@ -147,13 +147,13 @@
       R + ".sch-key i{width:14px;height:14px;border-radius:0;display:inline-block}",
       R + ".sch-mail{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
       R + ".sch-mail input{flex:1 1 220px;min-width:0;border-radius:999px;border:2px solid var(--pk);padding:10px 16px;font:inherit;background:#fff;color:var(--ink)}",
-      "#sch-flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;background:#5b47cf;color:#fff;font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;max-width:92vw;text-align:center;margin:0}",
+      "#sch-flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;background:#7b68ee;color:#fff;font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;max-width:92vw;text-align:center;margin:0}",
       /* pop-ups */
-      D.slice(0, -1) + "{border:0;border-radius:28px;padding:24px 22px 20px;max-width:520px;width:94%;box-sizing:border-box;background:#fff;color:#5b47cf}",
+      D.slice(0, -1) + "{border:0;border-radius:28px;padding:24px 22px 20px;max-width:520px;width:94%;box-sizing:border-box;background:#fff;color:#7b68ee}",
       "#sch-dlg::backdrop{background:rgba(91,71,207,.3)}",
-      D + "h3{margin:0 0 10px;font-size:1.4rem;color:#5b47cf}",
+      D + "h3{margin:0 0 10px;font-size:1.4rem;color:#7b68ee}",
       D + "label{display:block;margin:14px 0 5px;font-weight:700}",
-      D + "select,#sch-dlg input[type=text],#sch-dlg input[type=date],#sch-dlg input[type=time],#sch-dlg input:not([type]){width:100%;box-sizing:border-box;font:inherit;font-size:1rem;border:2px solid #fad4fc;border-radius:16px;padding:11px 14px;background:#fff;color:#5b47cf}",
+      D + "select,#sch-dlg input[type=text],#sch-dlg input[type=date],#sch-dlg input[type=time],#sch-dlg input:not([type]){width:100%;box-sizing:border-box;font:inherit;font-size:1rem;border:2px solid #fad4fc;border-radius:16px;padding:11px 14px;background:#fff;color:#7b68ee}",
       D + ".row2{display:flex;gap:10px}#sch-dlg .row2>div{flex:1;min-width:0}",
       D + ".chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}",
       D + ".chips button{min-height:0;padding:7px 16px;font-size:.9rem}",
@@ -557,7 +557,7 @@
   }
   function openOther() {
     openDlg("Something else");
-    var ta = el("textarea"); ta.id = "sch-ot"; ta.rows = 4; ta.maxLength = 300; ta.placeholder = "Write it here in your own words. For example: can I swap my Friday shift with Alex?"; ta.style.cssText = "width:100%;box-sizing:border-box;font:inherit;border:2px solid #fad4fc;border-radius:16px;padding:11px 14px;color:#5b47cf";
+    var ta = el("textarea"); ta.id = "sch-ot"; ta.rows = 4; ta.maxLength = 300; ta.placeholder = "Write it here in your own words. For example: can I swap my Friday shift with Alex?"; ta.style.cssText = "width:100%;box-sizing:border-box;font:inherit;border:2px solid #fad4fc;border-radius:16px;padding:11px 14px;color:#7b68ee";
     add(dlg, field("1. What do you need?", ta), tonyBox());
     var msg = msgLine(); add(dlg, msg);
     add(dlg, actions(btn("2. Send", "", function () {
