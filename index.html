@@ -351,7 +351,10 @@ body { padding-bottom: 50px; }
 .parallax-section {
   position: relative;
   width: 100%;
-  height: 400px;
+  --ar: 2.55;                 /* photo width / height; set per banner below */
+  /* box height follows the photo's shape so little gets cropped at any width.
+     The moving layer is 130% of the box, hence the extra 1.3. */
+  height: clamp(220px, calc(100vw / var(--ar) / 1.3), 600px);
   overflow: hidden;
 }
 
@@ -371,6 +374,7 @@ body { padding-bottom: 50px; }
 }
 
 .parallax-banner-image.main-banner {
+  background-position: center 30%;
   background-image: url("https://raw.githubusercontent.com/mgilbert1983/pawsnplay/main/LARGE_BANNER_001.png");
 }
 .parallax-section-image.shop-parallax {
@@ -383,6 +387,7 @@ body { padding-bottom: 50px; }
   background-image: url("https://raw.githubusercontent.com/mgilbert1983/pawsnplay/main/banner_004.jpg");
 }
 .parallax-section-image.grooming-parallax {
+  background-position: center 20%;
   background-image: url("https://raw.githubusercontent.com/mgilbert1983/pawsnplay/main/banner_005.jpg");
 }
 .parallax-section-image.team-parallax {
@@ -1206,7 +1211,7 @@ section.white #paws-n-play-waiver .pnp-card { max-width: none; width: 100%; marg
   .social-container a { font-size: 1.15rem; }
 
   .parallax-banner,
-  .parallax-section { height: 200px; }
+  .parallax-section { height: clamp(170px, calc(100vw / var(--ar)), 290px); }
 
   .ticker-tape-container { padding: 12px 0; }
 
@@ -1593,7 +1598,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 </section>
 
 <!-- Parallax banner: main -->
-<div class="parallax-banner">
+<div class="parallax-banner" style="--ar:2.095">
   <div class="parallax-banner-image main-banner"></div>
 </div>
 
@@ -1641,7 +1646,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   </div>
 </section>
 
-<div class="parallax-section">
+<div class="parallax-section" style="--ar:2.98">
   <div class="parallax-section-image shop-parallax"></div>
 </div>
 
@@ -1679,7 +1684,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   </div>
 </section>
 
-<div class="parallax-section">
+<div class="parallax-section" style="--ar:2.99">
   <div class="parallax-section-image walking-parallax"></div>
 </div>
 
@@ -1753,7 +1758,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   </div>
 </section>
 
-<div class="parallax-section">
+<div class="parallax-section" style="--ar:2.55">
   <div class="parallax-section-image grooming-parallax"></div>
 </div>
 
@@ -1831,7 +1836,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   </div>
 </section>
 
-<div class="parallax-section">
+<div class="parallax-section" style="--ar:2.55">
   <div class="parallax-section-image birthday-parallax"></div>
 </div>
 
@@ -1906,7 +1911,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   </div>
 </section>
 
-<div class="parallax-section">
+<div class="parallax-section" style="--ar:2.55">
   <div class="parallax-section-image team-parallax"></div>
 </div>
 
@@ -1994,7 +1999,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   </div>
 </section>
 
-<div class="parallax-section">
+<div class="parallax-section" style="--ar:2.55">
   <div class="parallax-section-image waiver-parallax"></div>
 </div>
 
@@ -2210,7 +2215,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   var layers = [].slice.call(document.querySelectorAll('.parallax-banner, .parallax-section, .col-photo')).map(function (box) {
     /* the three feature cards have two layers (back + front) that pan at different speeds */
     var two = box.classList.contains('col-photo');
-    return { box: box, img: box.firstElementChild, two: two ? [[box.querySelector('.cp-bg'), 0.2], [box.querySelector('.cp-fg'), 0.7]] : null };
+    return { box: box, img: box.firstElementChild, two: two ? [[box.querySelector('.cp-bg'), 0.35], [box.querySelector('.cp-fg'), 1]] : null };
   });
   var wide = window.matchMedia('(min-width: 769px)');
   var queued = false;
@@ -2221,9 +2226,12 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     layers.forEach(function (l) {
       var r = l.box.getBoundingClientRect();
       if (r.bottom < -100 || r.top > vh + 100) return;
+      /* p runs from +1 (box just entering at the bottom) to -1 (just leaving at the top),
+         so the photo glides across its whole travel on any screen size. */
       var max = r.height * 0.15;
-      var y = (r.top + r.height / 2 - vh / 2) * -0.1;
-      y = Math.max(-max, Math.min(max, y));
+      var p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);
+      p = Math.max(-1, Math.min(1, p));
+      var y = -p * max;
       if (l.two) {
         l.two.forEach(function (t) {
           var yy = Math.max(-max, Math.min(max, y * t[1]));
@@ -2472,7 +2480,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=4" defer></script>
+<script src="paws-n-play-waiver.js?v=5" defer></script>
 <script src="pnp-rocking.js?v=1" defer></script>
 </body>
 </html>

@@ -43,7 +43,10 @@
     #${ROOT_ID} .pnp-check input[type=checkbox], #${ROOT_ID} input[type=checkbox], #${ROOT_ID} input[type=radio] { accent-color:var(--pnp-purple) !important; }
     #${ROOT_ID} .pnp-check input[type=checkbox] { -webkit-appearance:none !important; appearance:none !important; width:1.6rem !important; height:1.6rem !important; min-height:0 !important; margin:0 !important; padding:0 !important; flex:0 0 auto; border:3px solid #f0a8f6 !important; border-radius:8px !important; background:#fff !important; cursor:pointer; position:relative; transition:background-color .15s, border-color .15s; }
     #${ROOT_ID} .pnp-check input[type=checkbox]:hover { border-color:#e68ee8 !important; background:#fdf0fe !important; }
-    #${ROOT_ID} .pnp-check input[type=checkbox]:checked { background:#7b68ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/78% no-repeat !important; border-color:#7b68ee !important; }
+    #${ROOT_ID} .pnp-check input[type=checkbox]::after { content:''; position:absolute; left:50%; top:46%; width:.38rem; height:.78rem; border:solid #fff; border-width:0 .2rem .2rem 0; border-radius:1px; transform:translate(-50%,-50%) rotate(45deg) scale(0); opacity:0; transition:transform .22s cubic-bezier(.34,1.56,.64,1), opacity .12s ease; }
+    #${ROOT_ID} .pnp-check input[type=checkbox]:checked { background:#7b68ee !important; border-color:#7b68ee !important; }
+    #${ROOT_ID} .pnp-check input[type=checkbox]:checked::after { transform:translate(-50%,-50%) rotate(45deg) scale(1); opacity:1; }
+    @media (prefers-reduced-motion:reduce){ #${ROOT_ID} .pnp-check input[type=checkbox], #${ROOT_ID} .pnp-check input[type=checkbox]::after { transition:none; } }
     #${ROOT_ID} .pnp-check input[type=checkbox]:focus-visible { outline:3px solid #7b68ee !important; outline-offset:2px; }
     #${ROOT_ID} .pnp-check input:not([type=checkbox]) { width:1.15rem; height:1.15rem; margin-top:.18rem; flex:0 0 auto; accent-color:var(--pnp-purple) !important; }
     #${ROOT_ID} .pnp-note { margin:.8rem 0 0; padding:.85rem 1rem; background:var(--pnp-pale); border-radius:8px; line-height:1.5; }
