@@ -7,19 +7,21 @@
    Nothing moves for visitors who have "reduce motion" switched on. See ROCKING.md. */
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var items = [].slice.call(document.querySelectorAll("[data-rocking]"));
-  if (!items.length) return;
-  var st = items.map(function (el) {
-    el.style.transformOrigin = el.getAttribute("data-rocking-origin") || "50% 60%";
-    el.style.willChange = "transform";
-    return { el: el, k: parseFloat(el.getAttribute("data-rocking")) || 1, a: 0, w: 0, vis: true };
-  });
+  var st = [], io = null;
   if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
+    io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { st.forEach(function (s) { if (s.el === e.target) s.vis = e.isIntersecting; }); });
     });
-    st.forEach(function (s) { io.observe(s.el); });
   }
+  function register(el) {   // also used for objects added to the page later: window.PNPRocking.add(element)
+    if (el.__rocking) return; el.__rocking = true;
+    el.style.transformOrigin = el.getAttribute("data-rocking-origin") || "50% 60%";
+    el.style.willChange = "transform";
+    st.push({ el: el, k: parseFloat(el.getAttribute("data-rocking")) || 1, a: 0, w: 0, vis: true });
+    if (io) io.observe(el);
+  }
+  [].slice.call(document.querySelectorAll("[data-rocking]")).forEach(register);
+  window.PNPRocking = { add: register };
   var last = window.pageYOffset, running = false, t0 = 0;
   var STIFF = 90, DAMP = 6, KICK = 1.6, MAX = 16;   // spring feel: lower DAMP = more wobble
   window.addEventListener("scroll", function () {

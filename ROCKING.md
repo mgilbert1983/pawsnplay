@@ -18,3 +18,5 @@ Mike's shorthand: **#rocking** = make this object rock when the page scrolls.
 - Feel is set at the top of the file: `DAMP` (lower = more wobble), `STIFF`, `KICK` (how hard a scroll pushes), `MAX` (largest tilt in degrees).
 
 Currently used on: the phone and coffee cup icons in "Before You Visit". Icon files: `assets/icons/`.
+
+Objects added to the page later (for example the Schedule tab, which builds itself after sign-in): call `window.PNPRocking && PNPRocking.add(element)` after adding `data-rocking` to it. Also used on the guide document graphic in the Schedule tab.

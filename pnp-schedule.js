@@ -50,66 +50,122 @@
   function say(node, t, bad) { node.textContent = t || ""; node.style.color = bad ? "var(--bad)" : "var(--ok, #0f7a3d)"; }
   function friendly(err) {
     var m = (err && err.message) || String(err || "");
+    if (/request_feed|request_team_change|admin_decide|cancel_my_request|admin_get_notify|admin_save_approver/i.test(m) && /schema cache|Could not find the function/i.test(m)) return "Requests need one more setup step. An admin needs to run approvals.sql once (steps are in APPROVALS-SETUP.md).";
     if (/schema cache|does not exist|42P01|PGRST20|Could not find the function/i.test(m)) return "The schedule is not switched on yet. An admin needs to run schedule.sql once (steps are in SCHEDULE-SETUP.md).";
     return m;
   }
 
-  /* ---------- look ---------- */
+  /* ---------- look (white and pink, no dark sections) ---------- */
   function css() {
     if ($("sch-css")) return;
     var s = el("style"); s.id = "sch-css";
+    var R = "#sch-root ", D = "#sch-dlg ";
     s.textContent = [
-      "#sch-root .sch-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 6px}",
-      "#sch-root .sch-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
-      "#sch-root .sch-nav input[type=date]{min-width:0;max-width:200px}",
-      "#sch-root h3.sch-week{margin:6px 0 12px;font-size:1.35rem}",
-      "#sch-root .sch-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}",
-      "#sch-root .sch-tools button{min-height:48px;font-size:1rem}",
-      "#sch-root .sch-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}",
-      "#sch-root .sch-day{background:#fff;border-radius:18px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;border:1.5px solid var(--line,#f1e1f5)}",
-      "#sch-root .sch-day.today{border-color:var(--purple,#7b68ee);border-width:2.5px}",
-      "#sch-root .sch-dh{display:flex;align-items:center;justify-content:space-between;gap:6px}",
-      "#sch-root .sch-dh b{font-family:var(--font-display,inherit);color:var(--deep,#5b47cf);font-size:1.08rem}",
-      "#sch-root .sch-dh .tag{font-size:.72rem;font-weight:700;color:#fff;background:var(--deep,#5b47cf);border-radius:999px;padding:2px 9px;margin-left:6px}",
-      "#sch-root .sch-plus{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:1.4rem;line-height:1;display:grid;place-items:center}",
-      "#sch-root .it{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:8px 10px;font:inherit;font-size:.92rem;line-height:1.3;min-height:0;cursor:default;box-sizing:border-box}",
-      "#sch-root button.it{cursor:pointer}",
-      "#sch-root .it b{display:block;font-weight:700}",
-      "#sch-root .it small{display:block;opacity:.85;font-size:.8rem;font-weight:500}",
-      "#sch-root .it.shift{background:var(--purple,#7b68ee);color:#fff}",
-      "#sch-root .it.shift.me{background:var(--deep,#5b47cf)}",
-      "#sch-root .it.closed{background:#ece8ff;color:var(--deep,#5b47cf)}",
-      "#sch-root .it.off{background:var(--pink,#fad4fc);color:#4631b8}",
-      "#sch-root .it.sick{background:#fde4e4;color:#9b1c1c}",
-      "#sch-root .it.appt{background:#f6f3ff;color:#4631b8;padding:6px 10px;font-size:.85rem}",
-      "#sch-root .it.warn{outline:0;box-shadow:inset 4px 0 0 #d97706}",
-      "#sch-root .flag{display:block;font-size:.78rem;font-weight:700;color:#9a5a00;background:#fff3dc;border-radius:8px;padding:3px 8px}",
-      "#sch-root .sch-day.shut{background:#f6f3ff}","#sch-root .flag.shutflag{color:var(--deep,#5b47cf);background:#ece8ff}","#sch-root .nothing{color:var(--muted,#8a7eea);font-size:.88rem;padding:4px 2px}",
-      "#sch-root .sch-card{background:#fff;border-radius:18px;padding:14px 16px;margin:14px 0;border:1.5px solid var(--line,#f1e1f5)}",
-      "#sch-root .sch-card h3{margin:0 0 8px}",
-      "#sch-root .sch-hours{display:grid;grid-template-columns:1fr auto;gap:6px 16px;max-width:420px}",
-      "#sch-root .sch-key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.82rem;margin:12px 0 0}",
-      "#sch-root .sch-key span{display:inline-flex;align-items:center;gap:6px}",
-      "#sch-root .sch-key i{width:14px;height:14px;border-radius:5px;display:inline-block}",
-      "#sch-flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;background:#0f7a3d;color:#fff;font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;max-width:92vw;text-align:center;margin:0}",
-      "#sch-dlg{border:0;border-radius:22px;padding:22px 22px 18px;max-width:520px;width:94%;box-sizing:border-box}",
-      "#sch-dlg::backdrop{background:rgba(40,25,100,.45)}",
-      "#sch-dlg h3{margin:0 0 10px}",
-      "#sch-dlg label{display:block;margin:12px 0 4px;font-weight:700}",
-      "#sch-dlg select,#sch-dlg input[type=text],#sch-dlg input[type=date],#sch-dlg input[type=time],#sch-dlg input:not([type]){width:100%;box-sizing:border-box;font-size:1rem}",
-      "#sch-dlg .row2{display:flex;gap:10px}#sch-dlg .row2>div{flex:1;min-width:0}",
-      "#sch-dlg .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}",
-      "#sch-dlg .chips button{min-height:0;padding:6px 14px;font-size:.9rem;border-radius:999px}",
-      "#sch-dlg .chips button.on{background:var(--deep,#5b47cf);color:#fff}",
-      "#sch-dlg .big{display:flex;flex-direction:column;gap:10px;margin-top:8px}",
-      "#sch-dlg .big button{min-height:60px;font-size:1.1rem;text-align:left;padding:10px 18px}",
-      "#sch-dlg .big small{display:block;font-weight:500;font-size:.85rem;opacity:.9}",
-      "#sch-dlg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}",
-      "#sch-dlg .acts button{min-height:48px;font-size:1rem}",
-      "#sch-dlg .note{font-size:.88rem;color:var(--muted,#8a7eea);margin:4px 0 0}",
-      "#sch-dlg .confirm{background:#fde4e4;border-radius:12px;padding:10px 12px;margin-top:14px}",
-      "#sch-dlg .msg{min-height:1.2em;margin:10px 0 0;font-weight:700}",
-      "@media (max-width:700px){#sch-root .sch-board{grid-template-columns:1fr}#sch-root .sch-tools button{flex:1 1 46%}#sch-dlg .row2{flex-direction:column;gap:0}}"
+      "#sch-root{--pk:#fad4fc;--pk2:#fdf0fe;--pk3:#f3b8f8;--ink:#2b1f4f;--mute:#6b6188;--okbg:#dff5e8;--okfg:#14663a;--badbg:#ffe1e1;--badfg:#8a1c1c;--pv:#7b68ee;color:var(--ink)}",
+      R + "h2{font-size:2rem;margin:0 0 4px}",
+      R + "p.muted{color:var(--mute)}",
+      R + ".note,#sch-dlg .note{background:none !important;border:0 !important;border-radius:0 !important;padding:0 !important;color:var(--mute) !important;font-size:.9rem;margin:4px 0 0}",
+      R + ".sch-mail input,#sch-root .sch-nav input[type=date]{border:2px solid var(--pk) !important;background:#fff !important;color:var(--ink) !important;border-radius:999px !important;box-shadow:none !important}",
+      /* buttons: solid, soft, no outlines, no shadows */
+      R + "button,#sch-dlg button{font:inherit;font-weight:700;border:0;border-radius:999px;background:var(--pv);color:#fff;padding:10px 20px;min-height:46px;cursor:pointer;box-shadow:none;transform:none;transition:background-color .15s}",
+      R + "button:hover:not(:disabled),#sch-dlg button:hover:not(:disabled){background:#6654e0;transform:none;color:#fff}",
+      R + "button.alt,#sch-dlg button.alt{background:var(--pk);color:var(--ink)}",
+      R + "button.alt:hover:not(:disabled),#sch-dlg button.alt:hover:not(:disabled){background:var(--pk3);color:var(--ink)}",
+      R + "button.good,#sch-dlg button.good{background:#1f9d55;color:#fff}",
+      R + "button.good:hover:not(:disabled){background:#178246}",
+      R + "button.link,#sch-dlg button.link{background:none;color:var(--mute);text-decoration:underline;min-height:0;padding:4px 6px;font-weight:600}",
+      /* hero: what do you need? */
+      R + ".sch-hero{background:var(--pk);border-radius:28px;padding:22px 20px 20px;margin:16px 0}",
+      R + ".sch-hero h3{margin:0;font-size:1.6rem;color:var(--ink)}",
+      R + ".sch-hero p{margin:4px 0 16px;color:var(--ink);opacity:.85}",
+      R + ".sch-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}",
+      R + "button.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;color:var(--ink);border-radius:22px;padding:14px 14px 14px;min-height:118px;font-weight:700}",
+      R + "button.tile:hover:not(:disabled){background:var(--pk2);color:var(--ink)}",
+      R + "button.tile small{font-weight:500;font-size:.8rem;color:var(--mute);line-height:1.3}",
+      R + ".ico{width:40px;height:40px;border-radius:50%;background:var(--pk);display:grid;place-items:center;margin-bottom:4px}",
+      R + ".ico svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
+      /* guide card with the rocking document */
+      R + ".sch-guide{display:flex;align-items:center;gap:16px;background:#fff;border-radius:24px;padding:14px 18px;margin:12px 0;border:2px solid var(--pk)}",
+      R + ".sch-guide svg{width:64px;height:76px;flex:none}",
+      R + ".sch-guide b{display:block;font-size:1.1rem}",
+      R + ".sch-guide span{display:block;color:var(--mute);font-size:.9rem;margin-top:2px}",
+      R + ".sch-guide a{margin-left:auto;flex:none;display:inline-block;background:var(--pv);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 20px}",
+      R + ".sch-guide a:hover{background:#6654e0}",
+      /* requests */
+      R + ".sch-card{background:#fff;border-radius:24px;padding:16px 18px;margin:14px 0;border:2px solid var(--pk)}",
+      R + ".sch-card.pinkcard{background:var(--pk2)}",
+      R + ".sch-card h3{margin:0 0 10px;font-size:1.25rem;color:var(--ink)}",
+      R + ".req{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:2px solid var(--pk2)}",
+      R + ".req:first-of-type{border-top:0}",
+      R + ".req .what{min-width:0}",
+      R + ".req .what b{display:block}",
+      R + ".req .what span{display:block;color:var(--mute);font-size:.9rem;margin-top:2px;overflow-wrap:anywhere}",
+      R + ".req .acts2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}",
+      R + ".chip{display:inline-block;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700;white-space:nowrap}",
+      R + ".chip.wait{background:var(--pk);color:var(--ink)}",
+      R + ".chip.yes{background:var(--okbg);color:var(--okfg)}",
+      R + ".chip.no{background:var(--badbg);color:var(--badfg)}",
+      R + ".req .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}",
+      R + ".req .btnrow button{min-height:40px;padding:8px 18px}",
+      /* week board */
+      R + ".sch-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 6px}",
+      R + ".sch-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
+      R + ".sch-nav input[type=date]{min-width:0;max-width:190px;border-radius:999px;border:2px solid var(--pk);padding:9px 14px;font:inherit;background:#fff;color:var(--ink)}",
+      R + "h3.sch-week{margin:6px 0 12px;font-size:1.5rem;color:var(--ink)}",
+      R + ".sch-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}",
+      R + ".sch-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}",
+      R + ".sch-day{background:#fff;border-radius:24px;padding:14px 12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;border:2px solid var(--pk2)}",
+      R + ".sch-day.today{background:var(--pk2);border-color:var(--pk)}",
+      R + ".sch-day.shut{background:#f7f5f9;border-color:#f0edf3}",
+      R + ".sch-dh{display:flex;align-items:center;justify-content:space-between;gap:6px}",
+      R + ".sch-dh b{font-family:var(--font-display,inherit);color:var(--ink);font-size:1.12rem}",
+      R + ".sch-dh .tag{font-size:.72rem;font-weight:700;color:var(--ink);background:var(--pk);border-radius:999px;padding:2px 10px;margin-left:6px}",
+      R + "button.sch-plus{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:1.4rem;line-height:1;display:grid;place-items:center;background:var(--pk);color:var(--ink)}",
+      R + "button.sch-plus:hover:not(:disabled){background:var(--pk3);color:var(--ink)}",
+      R + ".it{display:block;width:100%;text-align:left;border:0;border-radius:16px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.3;min-height:0;cursor:default;box-sizing:border-box}",
+      R + "button.it{cursor:pointer;font-weight:400}",
+      R + ".it b{display:block;font-weight:700}",
+      R + ".it small{display:block;opacity:.8;font-size:.8rem;font-weight:500}",
+      R + ".it.shift,#sch-root button.it.shift{background:var(--pk);color:var(--ink)}",
+      R + ".it.shift.me,#sch-root button.it.shift.me{background:var(--pk3);color:var(--ink)}",
+      R + "button.it.shift:hover:not(:disabled){background:var(--pk3);color:var(--ink)}",
+      R + ".it.closed,#sch-root button.it.closed{background:#efedf2;color:var(--ink)}",
+      R + "button.it.closed:hover:not(:disabled){background:#e4e1ea;color:var(--ink)}",
+      R + ".it.off,#sch-root button.it.off{background:#ffe9f0;color:var(--ink)}",
+      R + ".it.sick,#sch-root button.it.sick{background:#ffdede;color:#7a1818}",
+      R + "button.it.off:hover:not(:disabled),#sch-root button.it.sick:hover:not(:disabled){filter:brightness(.97);color:inherit}",
+      R + ".it.appt{background:#fff;color:var(--mute);padding:6px 12px;font-size:.85rem}",
+      R + ".it.warn{box-shadow:inset 4px 0 0 #e0457b}",
+      R + ".flag{display:block;font-size:.78rem;font-weight:700;color:#a3225a;background:#fff;border-radius:10px;padding:3px 8px;margin-top:4px}",
+      R + ".flag.shutflag{color:var(--mute);background:#fff}",
+      R + ".nothing{color:var(--mute);font-size:.88rem;padding:4px 2px}",
+      R + ".sch-hours{display:grid;grid-template-columns:1fr auto;gap:6px 16px;max-width:420px}",
+      R + ".sch-key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.82rem;margin:12px 0 0;color:var(--mute)}",
+      R + ".sch-key span{display:inline-flex;align-items:center;gap:6px}",
+      R + ".sch-key i{width:14px;height:14px;border-radius:5px;display:inline-block}",
+      R + ".sch-mail{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
+      R + ".sch-mail input{flex:1 1 220px;min-width:0;border-radius:999px;border:2px solid var(--pk);padding:10px 16px;font:inherit;background:#fff;color:var(--ink)}",
+      "#sch-flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;background:#1f9d55;color:#fff;font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;max-width:92vw;text-align:center;margin:0}",
+      /* pop-ups */
+      D.slice(0, -1) + "{border:0;border-radius:28px;padding:24px 22px 20px;max-width:520px;width:94%;box-sizing:border-box;background:#fff;color:#2b1f4f}",
+      "#sch-dlg::backdrop{background:rgba(43,31,79,.35)}",
+      D + "h3{margin:0 0 10px;font-size:1.4rem;color:#2b1f4f}",
+      D + "label{display:block;margin:14px 0 5px;font-weight:700}",
+      D + "select,#sch-dlg input[type=text],#sch-dlg input[type=date],#sch-dlg input[type=time],#sch-dlg input:not([type]){width:100%;box-sizing:border-box;font:inherit;font-size:1rem;border:2px solid #fad4fc;border-radius:16px;padding:11px 14px;background:#fff;color:#2b1f4f}",
+      D + ".row2{display:flex;gap:10px}#sch-dlg .row2>div{flex:1;min-width:0}",
+      D + ".chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}",
+      D + ".chips button{min-height:0;padding:7px 16px;font-size:.9rem}",
+      D + ".chips button.on{background:#7b68ee;color:#fff}",
+      D + ".big{display:flex;flex-direction:column;gap:10px;margin-top:8px}",
+      D + ".big button{min-height:60px;font-size:1.1rem;text-align:left;padding:10px 20px;border-radius:22px}",
+      D + ".big small{display:block;font-weight:500;font-size:.85rem;opacity:.85}",
+      D + ".acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}",
+      D + ".acts button{min-height:50px;font-size:1rem}",
+      
+      D + ".confirm{background:#ffe1e1;border-radius:18px;padding:12px 14px;margin-top:14px}",
+      D + ".msg{min-height:1.2em;margin:10px 0 0;font-weight:700}",
+      D + ".tonybox{background:#fdf0fe;border-radius:16px;padding:10px 14px;margin:12px 0 0;font-size:.92rem}",
+      "@media (max-width:700px){#sch-root .sch-board{grid-template-columns:1fr}#sch-root .sch-tools button{flex:1 1 46%}#sch-dlg .row2{flex-direction:column;gap:0}#sch-root .sch-guide{flex-wrap:wrap}#sch-root .sch-guide a{margin-left:0;width:100%;text-align:center;box-sizing:border-box}#sch-root .req{flex-direction:column}#sch-root .req .acts2{align-items:flex-start;flex-direction:row;flex-wrap:wrap}#sch-root .sch-hero h3{font-size:1.4rem}}"
     ].join("\n");
     document.head.appendChild(s);
   }
@@ -396,34 +452,180 @@
     }), btn("Cancel", "alt", closeDlg)));
   }
 
-  function openSick() {   // anyone on staff: tell the manager "I am sick"
+  /* ---------- requests: everything goes to Tony, the answer comes back here ---------- */
+  var APPROVER = "Tony", GUIDE_URL = "docs/Schedule-Easy-Guide.pdf", myFeed = [], allFeed = [], feedOk = true;
+  var ICON = {
+    sick: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+    days: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
+    part: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    fix: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+    forgot: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4V5z"/>'
+  };
+  function tile(icon, title, sub, fn) {
+    var b = btn("", "tile", fn), ic = el("span", "ico"); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[icon] + "</svg>";
+    add(b, ic, el("span", null, title), el("small", null, sub)); return b;
+  }
+  function tonyBox() { return el("p", "tonybox", "This goes to " + APPROVER + " by email. He taps Yes or No. You will see his answer under My requests on this page."); }
+  function sent() { return done("Done! Sent to " + APPROVER + ". His answer will show under My requests."); }
+  function rowOf(a, b) { var r = el("div", "row2"); add(r, a, b); return r; }
+  function sendTeam(msg, kind, day, from, to, shift, details) {
+    lock(); say(msg, "Sending...");
+    run(msg, function () { return S.sb.rpc("request_team_change", { p_kind: kind, p_day: day || null, p_from: from || null, p_to: to || null, p_shift: shift || null, p_details: details || null }); }, sent());
+  }
+
+  function openSick() {   // anyone on staff: "I am sick"
     openDlg("I am sick");
-    add(dlg, el("p", null, "This tells the manager right away, and it shows on the schedule. Please also call the store if you can."));
+    add(dlg, el("p", null, "Please also call the store if you can."));
     var today = ymdOf(new Date()), d = input("date", "sch-sd", today);
     var part = input("checkbox", "sch-sp"); part.style.cssText = "width:auto;margin-right:8px"; var pl = el("label"); pl.htmlFor = "sch-sp"; add(pl, part, document.createTextNode("Only part of the day (leaving early or coming in late)"));
-    var t1 = input("time", "sch-st1", "13:00"), t2 = input("time", "sch-st2", "17:00"), times = el("div", "row2"); add(times, field("From", t1), field("To", t2)); times.style.display = "none";
+    var t1 = input("time", "sch-st1", "13:00"), t2 = input("time", "sch-st2", "17:00"), times = rowOf(field("From", t1), field("To", t2)); times.style.display = "none";
     part.onchange = function () { times.style.display = part.checked ? "" : "none"; };
     var note = input("text", "sch-sn", "", { maxlength: 250, placeholder: "Optional" });
-    add(dlg, field("Which day?", d), pl, times, field("Note for the manager (you can skip this)", note));
+    add(dlg, field("1. Which day?", d), pl, times, field("2. Note (you can skip this)", note), tonyBox());
     var msg = msgLine(); add(dlg, msg);
-    add(dlg, actions(btn("Send", "", function () {
+    add(dlg, actions(btn("3. Send", "", function () {
       if (!d.value) return say(msg, "Please pick the day.", true);
       if (part.checked && (!t1.value || !t2.value || t2.value <= t1.value)) return say(msg, "The to time must be after the from time.", true);
       lock(); say(msg, "Sending...");
-      run(msg, function () { return S.sb.rpc("report_sick", { p_date: d.value, p_from: part.checked ? t1.value : null, p_to: part.checked ? t2.value : null, p_note: note.value }); }, function () { weekStart = mondayOf(d.value); setWeekInput(); refresh(); done("Sent. The manager can see you are sick. Feel better!")(); });
+      run(msg, function () { return S.sb.rpc("report_sick", { p_date: d.value, p_from: part.checked ? t1.value : null, p_to: part.checked ? t2.value : null, p_note: note.value }); }, function () { weekStart = mondayOf(d.value); setWeekInput(); refresh(); sent()(); });
     }), btn("Cancel", "alt", closeDlg)));
   }
-  function openPartOff() {   // anyone on staff: ask for part of a day off
-    openDlg("Ask for part of a day off");
-    var d = input("date", "sch-pd", ymdOf(new Date())), t1 = input("time", "sch-pt1", "13:00"), t2 = input("time", "sch-pt2", "17:00"), why = input("text", "sch-pr", "", { maxlength: 300, placeholder: "Optional, e.g. dentist" });
-    var r = el("div", "row2"); add(r, field("From", t1), field("To", t2));
-    add(dlg, field("Which day?", d), r, field("Reason", why), el("p", "note", "A manager will approve it. For whole days, use Request time off on the Time Clock tab."));
+  function openDaysOff() {
+    openDlg("Ask for days off");
+    var t = addDays(ymdOf(new Date()), 1), d1 = input("date", "sch-f1", t), d2 = input("date", "sch-f2", t), why = input("text", "sch-fr", "", { maxlength: 300, placeholder: "Optional, e.g. family trip" });
+    d1.onchange = function () { if (d2.value < d1.value) d2.value = d1.value; };
+    add(dlg, field("1. First day off", d1), field("2. Last day off (the same day if it is just one day)", d2), field("3. Reason (you can skip this)", why), tonyBox());
     var msg = msgLine(); add(dlg, msg);
-    add(dlg, actions(btn("Send request", "", function () {
-      if (!d.value || !t1.value || !t2.value || t2.value <= t1.value) return say(msg, "Please pick a day and a to time that is after the from time.", true);
-      lock(); say(msg, "Sending..."); run(msg, function () { return S.sb.rpc("request_time_off_part", { p_date: d.value, p_from: t1.value, p_to: t2.value, p_reason: why.value }); }, done("Request sent. A manager will answer it."));
+    add(dlg, actions(btn("4. Send", "", function () {
+      if (!d1.value || !d2.value || d2.value < d1.value) return say(msg, "The last day must be the same day or later.", true);
+      lock(); say(msg, "Sending..."); run(msg, function () { return S.sb.rpc("request_time_off", { p_start: d1.value, p_end: d2.value, p_reason: why.value }); }, sent());
     }), btn("Cancel", "alt", closeDlg)));
   }
+  function openPartOff() {
+    openDlg("Ask for part of a day off");
+    var d = input("date", "sch-pd", addDays(ymdOf(new Date()), 1)), t1 = input("time", "sch-pt1", "13:00"), t2 = input("time", "sch-pt2", "17:00"), why = input("text", "sch-pr", "", { maxlength: 300, placeholder: "Optional, e.g. dentist" });
+    add(dlg, field("1. Which day?", d), el("label", null, "2. Which hours will you be away?"), rowOf(field("From", t1), field("To", t2)), field("3. Reason (you can skip this)", why), tonyBox());
+    var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("4. Send", "", function () {
+      if (!d.value || !t1.value || !t2.value || t2.value <= t1.value) return say(msg, "Please pick a day and a to time that is after the from time.", true);
+      lock(); say(msg, "Sending..."); run(msg, function () { return S.sb.rpc("request_time_off_part", { p_date: d.value, p_from: t1.value, p_to: t2.value, p_reason: why.value }); }, sent());
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function openChangeShift() {
+    openDlg("Change one of my shifts");
+    if (!mine.length) { add(dlg, el("p", null, "You have no shifts coming up, so there is nothing to change. Use \"Work an extra day\" to ask for a new one."), actions(btn("OK", "alt", closeDlg))); return; }
+    var sel = el("select"); sel.id = "sch-cs";
+    mine.forEach(function (s, i) { var o = el("option", null, niceDay(ymdOf(new Date(s.start_time))) + ": " + span(new Date(s.start_time), new Date(s.end_time))); o.value = i; add(sel, o); });
+    var t1 = input("time", "sch-ct1", ""), t2 = input("time", "sch-ct2", ""), why = input("text", "sch-cn", "", { maxlength: 300, placeholder: "Optional, e.g. doctor visit" });
+    function fill() { var s = mine[sel.value]; t1.value = hmOf(new Date(s.start_time)); t2.value = hmOf(new Date(s.end_time)); }
+    sel.onchange = fill; fill();
+    add(dlg, field("1. Which shift?", sel), el("label", null, "2. What time would you like instead?"), rowOf(field("Starts", t1), field("Ends", t2)), field("3. Why? (you can skip this)", why), tonyBox());
+    var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("4. Send", "", function () {
+      var s = mine[sel.value]; if (!t1.value || !t2.value || t1.value === t2.value) return say(msg, "Please fill in the start and end time.", true);
+      sendTeam(msg, "change_shift", ymdOf(new Date(s.start_time)), t1.value, t2.value, s.id, why.value);
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function openExtra() {
+    openDlg("Work an extra day");
+    var d = input("date", "sch-xd", addDays(ymdOf(new Date()), 1)), t1 = input("time", "sch-xt1", presets()[2][1]), t2 = input("time", "sch-xt2", presets()[2][2]), why = input("text", "sch-xn", "", { maxlength: 300, placeholder: "Optional" });
+    var chips = el("div", "chips"); presets().forEach(function (p) { add(chips, btn(p[0] + " " + nice12(p[1]) + "-" + nice12(p[2]), "alt", function () { t1.value = p[1]; t2.value = p[2]; })); });
+    add(dlg, field("1. Which day?", d), el("label", null, "2. What time? Tap one, or type your own"), chips, rowOf(field("Starts", t1), field("Ends", t2)), field("3. Note (you can skip this)", why), tonyBox());
+    var msg = msgLine(), warned = false; add(dlg, msg);
+    add(dlg, actions(btn("4. Send", "", function () {
+      if (!d.value || !t1.value || !t2.value || t1.value === t2.value) return say(msg, "Please fill in the day, start and end.", true);
+      var cn = closedNote(d.value); if (cn && !warned) { warned = true; return say(msg, cn + " Press Send again if you still want to ask.", true); }
+      sendTeam(msg, "extra_shift", d.value, t1.value, t2.value, null, why.value);
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function openForgot() {
+    openDlg("I forgot to clock in or out");
+    add(dlg, el("p", null, "Tell us the day and the times you really worked. When " + APPROVER + " says yes, the shift is added to your timesheet."));
+    var d = input("date", "sch-gd", addDays(ymdOf(new Date()), -1)), t1 = input("time", "sch-gt1", STORE.open), t2 = input("time", "sch-gt2", STORE.close), why = input("text", "sch-gn", "", { maxlength: 300, placeholder: "e.g. I forgot to clock in" });
+    add(dlg, field("1. Which day did you work?", d), el("label", null, "2. The times you really worked"), rowOf(field("I arrived", t1), field("I left", t2)), field("3. Why? (you can skip this)", why), tonyBox());
+    var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("4. Send", "", function () {
+      if (!d.value || !t1.value || !t2.value || t1.value === t2.value) return say(msg, "Please fill in the day, when you arrived and when you left.", true);
+      if (d.value > ymdOf(new Date())) return say(msg, "That day has not happened yet.", true);
+      sendTeam(msg, "forgot_clock", d.value, t1.value, t2.value, null, why.value);
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function openOther() {
+    openDlg("Something else");
+    var ta = el("textarea"); ta.id = "sch-ot"; ta.rows = 4; ta.maxLength = 300; ta.placeholder = "Write it here in your own words. For example: can I swap my Friday shift with Alex?"; ta.style.cssText = "width:100%;box-sizing:border-box;font:inherit;border:2px solid #fad4fc;border-radius:16px;padding:11px 14px;color:#2b1f4f";
+    add(dlg, field("1. What do you need?", ta), tonyBox());
+    var msg = msgLine(); add(dlg, msg);
+    add(dlg, actions(btn("2. Send", "", function () {
+      if (ta.value.trim().length < 3) return say(msg, "Please write what you need.", true);
+      sendTeam(msg, "other", null, null, null, null, ta.value);
+    }), btn("Cancel", "alt", closeDlg)));
+  }
+  function goClock() {
+    var t = document.querySelector('nav.tabs button[data-tab="clock"]'); if (t) { t.click(); try { window.scrollTo(0, 0); } catch (e) {} }
+    setTimeout(function () { flash("Press the Fix my time button next to the day that is wrong."); }, 200);
+  }
+
+  /* ---------- the request lists ---------- */
+  async function loadFeed() {
+    try {
+      var a = await S.sb.rpc("request_feed", { p_all: false });
+      feedOk = !a.error; myFeed = a.error ? [] : (a.data || []);
+      if (isAdmin() && feedOk) { var b = await S.sb.rpc("request_feed", { p_all: true }); allFeed = b.error ? [] : (b.data || []); }
+    } catch (e) { feedOk = false; }
+    paintFeed();
+  }
+  function statusChip(r) {
+    if (r.status === "pending") return el("span", "chip wait", "Waiting for " + APPROVER);
+    if (r.status === "approved") return el("span", "chip yes", "Approved");
+    return el("span", "chip no", "Not approved");
+  }
+  function paintFeed() {
+    var box = $("sch-myreq"); if (box) {
+      box.textContent = "";
+      if (!feedOk) add(box, el("p", "nothing", "Requests need one more setup step. Ask Mike to run approvals.sql (steps are in APPROVALS-SETUP.md)."));
+      else if (!myFeed.length) add(box, el("p", "nothing", "Nothing yet. When you ask for something, it shows here with " + APPROVER + "'s answer."));
+      myFeed.forEach(function (r) {
+        var row = el("div", "req"), what = el("div", "what"), side = el("div", "acts2");
+        add(what, el("b", null, r.label.charAt(0).toUpperCase() + r.label.slice(1)), el("span", null, r.summary));
+        if (r.status !== "pending" && r.note) add(what, el("span", null, "Note: " + r.note));
+        add(side, statusChip(r));
+        if (r.status === "pending") add(side, btn("Take it back", "link", function () {
+          this.disabled = true; S.sb.rpc("cancel_my_request", { p_kind: r.kind, p_id: r.id }).then(function (x) { if (x.error) flash(friendly(x.error)); else flash("Done! Your request was taken back."); refresh(); });
+        }));
+        add(row, what, side); add(box, row);
+      });
+    }
+    var w = $("sch-waiting"); if (w) {
+      var pend = allFeed.filter(function (r) { return r.status === "pending"; });
+      w.style.display = pend.length ? "" : "none"; w.textContent = "";
+      if (!pend.length) return;
+      add(w, el("h3", null, pend.length + (pend.length === 1 ? " request is" : " requests are") + " waiting for an answer"), el("p", "note", APPROVER + " also gets each one by email. Whoever answers first decides, and the worker is told."));
+      pend.forEach(function (r) {
+        var row = el("div", "req"), what = el("div", "what");
+        add(what, el("b", null, who(r.user_id) + " asks for " + r.label), el("span", null, r.summary));
+        var br = el("div", "btnrow");
+        function decide(ok) { return function () {
+          var bs = row.querySelectorAll("button"); for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+          S.sb.rpc("admin_decide", { p_kind: r.kind, p_id: r.id, p_approve: ok, p_note: null }).then(function (x) {
+            if (x.error) { flash(friendly(x.error)); for (var j = 0; j < bs.length; j++) bs[j].disabled = false; return; }
+            flash(ok ? "Done! Approved. " + who(r.user_id).split(" ")[0] + " is told." : "Done! Not approved. " + who(r.user_id).split(" ")[0] + " is told."); refresh();
+          });
+        }; }
+        add(br, btn("Approve", "good", decide(true)), btn("Say no", "alt", decide(false))); add(what, br); add(row, what); add(w, row);
+      });
+    }
+  }
+  async function loadNotify() {
+    var inp = $("sch-mailin"), st = $("sch-mailst"); if (!inp) return;
+    var r = await S.sb.rpc("admin_get_notify");
+    if (r.error) { st.textContent = "Not switched on yet. Run approvals.sql first."; return; }
+    inp.value = (r.data && r.data.approver_email) || "";
+    st.textContent = r.data && r.data.email_ready ? "Emails are switched on." : "Emails are not switched on yet. Requests still show on this page, and you can answer them here.";
+  }
+
   function openCopy() {
     var prev = addDays(weekStart, -7);
     openDlg("Copy last week's shifts");
@@ -442,7 +644,7 @@
   /* ---------- page ---------- */
   function setWeekInput() { var i = $("sch-go"); if (i) i.value = weekStart; var t = $("sch-week"); if (t) t.textContent = niceDay(weekStart) + " to " + niceDay(addDays(weekStart, 6)); }
   async function refresh() {
-    setWeekInput(); var sl = $("sch-store"); if (sl) { var p = sl.querySelector("p"); if (p) p.textContent = storeLine(); } var ok = await loadWeek(); if (ok) { await loadMine(); paintBoard(); }
+    setWeekInput(); var sl = $("sch-store"); if (sl) { var p = sl.querySelector("p"); if (p) p.textContent = storeLine(); } var ok = await loadWeek(); if (ok) { await loadMine(); paintBoard(); } loadFeed();
   }
   function storeLine() {
     var open = []; DAYS.forEach(function (n, i) { if (STORE.closed.indexOf(i) < 0) open.push(n); });
@@ -471,27 +673,62 @@
       run(msg, async function () { var r = await S.sb.rpc("admin_save_store_hours", { p_closed: closed.map(function (i) { return i + 1; }), p_open: o.value, p_close: c.value }); if (!r.error) await loadStore(); return r; }, done("Done! Store hours saved."));
     }), btn("Cancel", "alt", closeDlg)));
   }
+  function guideCard() {
+    var c = el("div", "sch-guide"), g = el("div");
+    g.innerHTML = '<svg data-rocking="1.5" data-rocking-origin="50% 92%" viewBox="0 0 64 76" aria-hidden="true"><path d="M10 4h32l14 14v50a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#fad4fc"/><path d="M42 4v10a4 4 0 0 0 4 4h10z" fill="#f3b8f8"/><rect x="14" y="26" width="30" height="4" rx="2" fill="#fff"/><rect x="14" y="35" width="24" height="4" rx="2" fill="#fff"/><rect x="14" y="44" width="28" height="4" rx="2" fill="#fff"/><circle cx="46" cy="58" r="11" fill="#1f9d55"/><path d="M41 58l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var svg = g.firstChild; add(c, svg);
+    var t = el("div"); add(t, el("b", null, "Not sure how this works?"), el("span", null, "A short guide with pictures. Every step, one at a time."));
+    var a = el("a", null, "Open the guide"); a.href = GUIDE_URL; a.target = "_blank"; a.rel = "noopener";
+    add(c, t, a);
+    try { if (window.PNPRocking) window.PNPRocking.add(svg); } catch (e) { /* the effect is a nicety */ }
+    return c;
+  }
   function build() {
     root.textContent = "";
-    add(root, el("h2", null, "Schedule"), el("p", "muted", isAdmin() ? "Everything for the week in one place. Tap + on any day to add something, or tap anything on the board to change or delete it." : "Who is working and when. Feeling unwell? Tap I am sick."));
+    add(root, el("h2", null, "Schedule"), el("p", "muted", "Your week, and everything you might need to ask for. Every request goes to " + APPROVER + ", and his answer comes back to this page."));
+    var wait = el("div", "sch-card pinkcard"); wait.id = "sch-waiting"; wait.style.display = "none"; if (isAdmin()) add(root, wait);
+    var hero = el("div", "sch-hero"); add(hero, el("h3", null, "What do you need?"), el("p", null, "Tap one. It takes about a minute."));
+    var tiles = el("div", "sch-tiles");
+    add(tiles,
+      tile("sick", "I am sick", "Tell " + APPROVER + " you cannot come in", openSick),
+      tile("days", "Ask for days off", "One day or a few days", openDaysOff),
+      tile("part", "Part of a day off", "Leaving early or coming in late", openPartOff),
+      tile("swap", "Change a shift", "Different hours on a day I work", openChangeShift),
+      tile("plus", "Work an extra day", "I would like more hours", openExtra),
+      tile("fix", "My clock time is wrong", "I clocked in or out at the wrong time", goClock),
+      tile("forgot", "I forgot to clock", "No time was saved for a day I worked", openForgot),
+      tile("chat", "Something else", "Write it in your own words", openOther));
+    add(hero, tiles); add(root, hero);
+    add(root, guideCard());
+    var my = el("div", "sch-card"); add(my, el("h3", null, "My requests")); var myb = el("div"); myb.id = "sch-myreq"; add(my, myb); add(root, my);
+
     var top = el("div", "sch-top"), nav = el("div", "sch-nav");
     add(nav, btn("← Last week", "alt", function () { weekStart = addDays(weekStart, -7); refresh(); }), btn("This week", "alt", function () { weekStart = mondayOf(ymdOf(new Date())); refresh(); }), btn("Next week →", "alt", function () { weekStart = addDays(weekStart, 7); refresh(); }));
     var go = input("date", "sch-go", weekStart); go.setAttribute("aria-label", "Jump to a date"); go.onchange = function () { if (go.value) { weekStart = mondayOf(go.value); refresh(); } }; add(nav, go);
     add(top, nav); add(root, top);
     var wk = el("h3", "sch-week"); wk.id = "sch-week"; add(root, wk);
     var fl = el("p", "msg"); fl.id = "sch-flash"; fl.setAttribute("role", "status"); fl.style.display = "none"; add(document.body, fl);
-    var tools = el("div", "sch-tools");
-    if (isAdmin()) add(tools, btn("+ Add a shift", "", function () { openShift(null, openDay()); }),
-      btn("+ Time off / sick day", "alt", function () { openOff(null, weekStart); }), btn("+ Closed / block off time", "alt", function () { openClosure(null, weekStart); }), btn("Copy last week", "alt", openCopy));
-    add(tools, btn("I am sick", "alt", openSick), btn("Ask for part of a day off", "alt", openPartOff));
-    add(root, tools);
+    if (isAdmin()) {
+      var tools = el("div", "sch-tools");
+      add(tools, btn("+ Add a shift", "", function () { openShift(null, openDay()); }),
+        btn("+ Time off / sick day", "alt", function () { openOff(null, weekStart); }), btn("+ Closed / block off time", "alt", function () { openClosure(null, weekStart); }), btn("Copy last week", "alt", openCopy));
+      add(root, tools);
+    }
     board = el("div", "sch-board"); board.id = "sch-board"; add(root, board);
-    var key = el("div", "sch-key"); [["#7b68ee", "Shift"], ["#5b47cf", "Your shift"], ["#fad4fc", "Time off"], ["#fde4e4", "Sick"], ["#ece8ff", "Closed"], ["#f6f3ff", "Booking"]].forEach(function (k) { var s = el("span"); var i = el("i"); i.style.background = k[0]; add(s, i, document.createTextNode(k[1])); add(key, s); });
+    var key = el("div", "sch-key"); [["#fad4fc", "Shift"], ["#f3b8f8", "Your shift"], ["#ffe9f0", "Time off"], ["#ffdede", "Sick"], ["#efedf2", "Closed"], ["#fff", "Booking"]].forEach(function (k) { var sp = el("span"), i = el("i"); i.style.background = k[0]; if (k[0] === "#fff") i.style.border = "1.5px solid #e6dfee"; add(sp, i, document.createTextNode(k[1])); add(key, sp); });
     add(root, key);
     add(root, (function () { var c = el("div", "sch-card"); add(c, el("h3", null, "My next shifts")); var b = el("div"); b.id = "sch-mine"; add(c, b); return c; })());
     add(root, (function () { var c = el("div", "sch-card"); add(c, el("h3", null, "Hours scheduled this week")); var b = el("div", "sch-hours"); b.id = "sch-hours"; add(c, b); return c; })());
     add(root, storeCard());
-    add(root, el("p", "note", "Bookings are shown here so you can see how busy a day is. To change or cancel a booking, use the Today tab."));
+    if (isAdmin()) {
+      var mc = el("div", "sch-card"); add(mc, el("h3", null, "Where do requests go?"), el("p", "note", "Every request is emailed to this address with a Yes and a No button."));
+      var mr = el("div", "sch-mail"), mi = el("input"); mi.type = "email"; mi.id = "sch-mailin"; mi.placeholder = "tony@example.com"; mi.setAttribute("aria-label", "Email address for requests");
+      var mb = btn("Save", "", function () {
+        mb.disabled = true; S.sb.rpc("admin_save_approver", { p_email: mi.value }).then(function (x) { mb.disabled = false; if (x.error) { say($("sch-mailst"), friendly(x.error), true); return; } flash("Done! Requests will be emailed to " + mi.value.trim() + "."); loadNotify(); });
+      });
+      add(mr, mi, mb); var ms = el("p", "note"); ms.id = "sch-mailst"; add(mc, mr, ms); add(root, mc);
+    }
+    add(root, el("p", "note", "Bookings are shown on the board so you can see how busy a day is. To change or cancel a booking, use the Today tab."));
     dlg = el("dialog"); dlg.id = "sch-dlg"; add(root, dlg);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(); });
   }
@@ -502,7 +739,7 @@
     css(); weekStart = mondayOf(ymdOf(new Date()));
     try { await loadStaff(); } catch (e) { staff = []; }
     try { await loadStore(); } catch (e) { /* defaults */ }
-    build(); await refresh();
+    build(); await refresh(); if (isAdmin()) loadNotify();
   };
   S.closedNote = closedNote;
   S._t = { zonedToUtc: zonedToUtc, ymdOf: ymdOf, hmOf: hmOf, mondayOf: mondayOf, addDays: addDays, setWeek: function (w) { weekStart = w; return refresh(); } };

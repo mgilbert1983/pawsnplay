@@ -1230,7 +1230,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <div class="card">
         <ol>
           <li><strong>Today</strong> tab: check the day's bookings. The page refreshes by itself every couple of minutes, or press <em>Refresh</em>. Bookings the team adds (or puts in Google Calendar) appear within about 5 minutes. Customers now call the store to book, so there are no more website bookings.</li>
-          <li><strong>Schedule</strong> tab: look at who is working this week. Not feeling well? Press <em>I am sick</em>.</li>
+          <li><strong>Schedule</strong> tab: look at who is working this week. Need something (sick, time off, a different shift)? Tap the pink button for it. Tony answers by email.</li>
           <li><strong>Waivers &amp; vaccinations</strong> tab: open the records waiting for review, press <em>View file</em> to check the vet record (right dog, right vaccine, date not expired), then <em>Approve</em> or <em>Reject</em>.</li>
           <li><strong>Extra-time requests</strong> (bottom of Today): <em>Approve</em> or <em>Decline</em>. If you approve, also lengthen that appointment in Google Calendar by hand.</li>
           <li><strong>Customers &amp; dogs</strong> tab: search by name, email, phone or dog's name. Red means something is missing or expired.</li>
@@ -1244,10 +1244,11 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       <h3>Schedule: quick help</h3>
       <div class="card">
-        <p><strong>The 3 rules:</strong> (1) tap the purple <b>+</b> or the big button for what you want, (2) fill in the numbered boxes from the top, (3) wait for the green <b>Done!</b>. No green Done means it did not save, so try again.</p>
-        <p><strong>See who works when.</strong> Open the <em>Schedule</em> tab. Dark purple boxes are your shifts. Use <em>Last week</em> and <em>Next week</em> to move around.</p>
-        <p><strong>I am sick.</strong> Press <em>I am sick</em>, check the day, press <em>Send</em>. For only part of the day, tick the box and fill in from and to. Please also call the store.</p>
-        <p><strong>Part of a day off.</strong> Press <em>Ask for part of a day off</em>. For whole days use <em>Request time off</em> on the Time clock tab.</p>
+        <p><strong>The 3 rules:</strong> (1) tap the big pink button for what you need, (2) fill in the numbered boxes from the top, (3) wait for the green <b>Done!</b>. No green Done means it did not send, so try again.</p>
+        <p><strong>Every request goes to Tony.</strong> He gets an email with a Yes button and a No button. His answer comes back to the <em>My requests</em> box on the Schedule tab. It says <b>Waiting for Tony</b>, then <b>Approved</b> or <b>Not approved</b>. Changed your mind? Press <em>Take it back</em>.</p>
+        <p><strong>What can I ask for?</strong> I am sick. Days off. Part of a day off. Change a shift. Work an extra day. My clock time is wrong. I forgot to clock. Something else (write it in your own words).</p>
+        <p><strong>See who works when.</strong> The board shows every day of the week. Pink boxes are shifts. Your own shifts are the darker pink. Use <em>Last week</em> and <em>Next week</em> to move around.</p>
+        <p><strong>Not sure?</strong> Press <em>Open the guide</em> on the Schedule tab (the little paper that wobbles). It has pictures of every step.</p>
         <div id="sch-help-admin" class="hidden">
           <p><strong>Add a shift (managers).</strong> Tap the <b>+</b> on the day, then <em>A worker's shift</em>. Pick the worker, check the day, tap a quick time like <em>Full day</em>, press <em>Add shift</em>.</p>
           <p><strong>Same shifts every week.</strong> Tick <em>Repeat every week</em>, tap the days, pick how many weeks.</p>
@@ -1255,7 +1256,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <p><strong>Closed day, holiday or meeting.</strong> Tap <b>+</b>, then <em>Closed or blocked off</em>. Time off or a sick day for someone is the same menu.</p>
           <p><strong>Fill a week fast.</strong> Go to the week and press <em>Copy last week</em>.</p>
           <p><strong>Store hours.</strong> At the bottom of Schedule, press <em>Change store hours</em>. Tap a day to switch it between open and CLOSED. Right now: 10am to 5pm, closed Mondays.</p>
-          <p><strong>Yellow warnings.</strong> They never block you. They say a worker is double booked, sick, off, or the store is closed. Press <em>Save anyway</em> if it is okay.</p>
+          <p><strong>Warnings.</strong> They never block you. They say a worker is double booked, sick, off, or the store is closed. Press <em>Save anyway</em> if it is okay.</p>
         </div>
         <p><strong>Want pictures?</strong> Open <em>Schedule: the easy guide</em> in the <em>Documents</em> tab. One step-by-step page for every job.</p>
         <p><strong>It says the schedule is &ldquo;not switched on yet&rdquo;.</strong> An admin needs to run <code>schedule.sql</code> once (see SCHEDULE-SETUP.md).</p>
@@ -1304,7 +1305,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 <script src="pnp-menu.js?v=3"></script>
 
 <script src="pnp-config.js?v=5"></script>
-<script src="pnp-schedule.js?v=5"></script>
+<script src="pnp-rocking.js?v=2" defer></script>
+<script src="pnp-schedule.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";

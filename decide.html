@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Approve a request | Paws n' Play</title>
+<style>
+:root{--pink:#fad4fc;--pink2:#fdeefe;--ink:#2b1f4f;--muted:#6b6188;--ok:#1f9d55;--bad:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pink2);color:var(--ink);font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{background:#fff;border-radius:28px;max-width:480px;width:100%;overflow:hidden}
+.top{background:var(--pink);padding:22px 26px}
+.top small{display:block;font-weight:700;letter-spacing:.08em;font-size:.75rem;color:var(--ink);opacity:.7}
+.top h1{margin:6px 0 0;font-size:1.45rem;line-height:1.25}
+.body{padding:22px 26px 26px}
+.what{font-size:1.1rem;line-height:1.5;margin:0 0 22px}
+.row{display:flex;flex-direction:column;gap:12px}
+button{font:inherit;font-weight:700;font-size:1.15rem;border:0;border-radius:999px;padding:17px 24px;cursor:pointer;min-height:56px}
+.yes{background:var(--ok);color:#fff}
+.no{background:var(--pink);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button.pick{outline:3px solid var(--ink);outline-offset:2px}
+.result{font-size:1.2rem;font-weight:700;line-height:1.4;margin:0}
+.result.ok{color:var(--ok)}.result.bad{color:var(--bad)}
+.hint{color:var(--muted);font-size:.9rem;margin:16px 0 0}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top"><small>PAWS N' PLAY</small><h1 id="title">One moment...</h1></div>
+  <div class="body" id="body"><p class="what">Loading the request...</p></div>
+</main>
+<script src="pnp-config.js"></script>
+<script>
+(function () {
+  var cfg = window.PNP_CONFIG || {}, q = new URLSearchParams(location.search), token = q.get("t") || "", pre = q.get("a");
+  var title = document.getElementById("title"), body = document.getElementById("body");
+  function say(t, cls) { body.textContent = ""; var p = document.createElement("p"); p.className = "result " + (cls || ""); p.textContent = t; body.appendChild(p); }
+  function call(fn, args) {
+    return fetch(cfg.SUPABASE_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY }, body: JSON.stringify(args) }).then(function (r) { return r.json(); });
+  }
+  if (!token) { title.textContent = "This link is not complete"; say("Please open the button in the email again.", "bad"); return; }
+  call("decision_info", { p_token: token }).then(function (i) {
+    if (!i || !i.found) { title.textContent = "Link not found"; say("This link is not valid. It may be old or copied wrong.", "bad"); return; }
+    title.textContent = i.who + " asks for " + i.label;
+    body.textContent = "";
+    var p = document.createElement("p"); p.className = "what"; p.textContent = i.summary; body.appendChild(p);
+    if (i.status !== "pending") {
+      var d = document.createElement("p"); d.className = "result"; d.textContent = i.status === "approved" ? "This was already approved." : "This was already answered (" + (i.status === "declined" ? "not approved" : i.status) + ").";
+      body.appendChild(d); return;
+    }
+    var row = document.createElement("div"); row.className = "row";
+    var yes = document.createElement("button"); yes.className = "yes"; yes.textContent = "Yes, approve";
+    var no = document.createElement("button"); no.className = "no"; no.textContent = "No, decline";
+    if (pre === "yes") yes.classList.add("pick"); if (pre === "no") no.classList.add("pick");
+    function go(a) { return function () {
+      yes.disabled = no.disabled = true;
+      call("decide_by_token", { p_token: token, p_approve: a }).then(function (r) {
+        if (r && r.ok) { title.textContent = a ? "Approved" : "Declined"; say("Done! " + r.message + " The worker has been told.", "ok"); }
+        else { yes.disabled = no.disabled = false; var m = document.createElement("p"); m.className = "result bad"; m.textContent = (r && r.message) || "Something went wrong. Please try again."; body.appendChild(m); }
+      }).catch(function () { yes.disabled = no.disabled = false; });
+    }; }
+    yes.onclick = go(true); no.onclick = go(false);
+    row.appendChild(yes); row.appendChild(no); body.appendChild(row);
+    var h = document.createElement("p"); h.className = "hint"; h.textContent = "Nothing changes until you press a button."; body.appendChild(h);
+  }).catch(function () { title.textContent = "No connection"; say("Please check your internet and open the link again.", "bad"); });
+})();
+</script>
+</body>
+</html>

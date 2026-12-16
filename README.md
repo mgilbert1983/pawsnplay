@@ -32,3 +32,8 @@ The site includes specific mobile optimizations:
 
 ## Update: Fix my time (clock corrections)
 Staff can press **Fix my time** on any of their last 14 days of shifts, enter the real in/out times and a reason. A manager sees the request in the Time clock tab and presses Approve or Say no. Approval applies the change through `admin_save_entry`, so it lands in the normal change log. Run `clock-corrections.sql` once in Supabase. Until then the button shows a plain "not switched on yet" message.
+
+## Update: requests, approvals and the new Schedule look
+- Schedule tab redesigned in white and pink with big request tiles, a "My requests" list that shows Tony's answer, and a guide button (rocking paper graphic) that opens `docs/Schedule-Easy-Guide.pdf`.
+- `approvals.sql`, `NotifyMail.gs`, `decide.html`, `APPROVALS-SETUP.md`: every request is emailed to Tony with Yes / No buttons; the answer is reported back to the worker.
+- Sick days now wait for the yes as well.
