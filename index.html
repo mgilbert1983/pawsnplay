@@ -1383,7 +1383,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 ========================================================= */
 .section.white .paw-header { position: relative; margin: 46px 0 20px; padding-bottom: 16px; color: var(--purple-deep); }
 .section.white .full-width-content > .paw-header:first-child { margin-top: 10px; }
-.section.white .paw-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 64px; height: 6px; border-radius: 3px; background: #f3b8f8; }
+.section.white .paw-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 72px; height: 7px; border-radius: 4px; background: var(--ul, #f3b8f8); }
 .section.white .centered-content p { color: var(--purple-deep); line-height: 1.65; max-width: 74ch; }
 .section.white .table-container { margin: 0 0 14px; }
 .section.white table.grooming-table.menu-info { background: #fdf3fe; border-radius: 28px; padding: 6px 30px; }
@@ -2464,8 +2464,15 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 
+<script>
+/* Section underlines walk through the logo colours in order: P A W S heart P L A Y */
+(function () {
+  var logo = ['#e09058', '#f0d868', '#e068b8', '#7850e8', '#78d0d8', '#7850e8', '#e068b8', '#f0d860', '#e09058'];
+  [].forEach.call(document.querySelectorAll('.section.white .paw-header'), function (h, i) { h.style.setProperty('--ul', logo[i % logo.length]); });
+})();
+</script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js" defer></script>
+<script src="paws-n-play-waiver.js?v=3" defer></script>
 <script src="pnp-rocking.js?v=1" defer></script>
 </body>
 </html>

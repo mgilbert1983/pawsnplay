@@ -24,7 +24,7 @@
   const ROOT_ID = "paws-n-play-waiver";
 
   const styles = `
-    #${ROOT_ID} { --pnp-purple:#3414fd; --pnp-line:#d9d3ff; --pnp-pale:#f7f5ff; color:var(--pnp-purple); font-family:inherit; width:100%; }
+    #${ROOT_ID} { --pnp-purple:#5b47cf; --pnp-line:#fad4fc; --pnp-pale:#fdf3fe; color:var(--pnp-purple); font-family:inherit; width:100%; }
     #${ROOT_ID} *, #${ROOT_ID} *::before, #${ROOT_ID} *::after { box-sizing:border-box; }
     #${ROOT_ID} .pnp-card { width:100%; max-width:900px; margin:2rem auto; padding:clamp(1rem,3vw,2rem); background:transparent; border:0; border-radius:0; box-shadow:none; }
     #${ROOT_ID} .pnp-intro { width:100%; margin:0 0 1.5rem; color:var(--pnp-purple) !important; line-height:1.65; text-align:left; }
@@ -37,11 +37,15 @@
     #${ROOT_ID} label { font-weight:650; font-size:.94rem; }
     #${ROOT_ID} input:not([type=checkbox]):not([type=radio]), #${ROOT_ID} select, #${ROOT_ID} textarea { width:100%; min-height:44px; padding:.7rem .8rem; border:1px solid #c9c1ff; border-radius:8px; background:#fff; color:var(--pnp-purple) !important; font:inherit; text-align:left; }
     #${ROOT_ID} textarea { min-height:90px; resize:vertical; }
-    #${ROOT_ID} input:focus, #${ROOT_ID} select:focus, #${ROOT_ID} textarea:focus { outline:3px solid rgba(52,20,253,.15); border-color:var(--pnp-purple); }
+    #${ROOT_ID} input:focus, #${ROOT_ID} select:focus, #${ROOT_ID} textarea:focus { outline:3px solid rgba(123,104,238,.25); border-color:var(--pnp-purple); }
     #${ROOT_ID} .pnp-checks { display:grid; width:100%; gap:.85rem; margin-top:.8rem; }
     #${ROOT_ID} .pnp-check { display:flex; align-items:flex-start; gap:.7rem; line-height:1.5; font-weight:400; width:100%; }
     #${ROOT_ID} .pnp-check input[type=checkbox], #${ROOT_ID} input[type=checkbox], #${ROOT_ID} input[type=radio] { accent-color:var(--pnp-purple) !important; }
-    #${ROOT_ID} .pnp-check input { width:1.15rem; height:1.15rem; margin-top:.18rem; flex:0 0 auto; accent-color:var(--pnp-purple) !important; }
+    #${ROOT_ID} .pnp-check input[type=checkbox] { -webkit-appearance:none !important; appearance:none !important; width:1.6rem !important; height:1.6rem !important; min-height:0 !important; margin:0 !important; padding:0 !important; flex:0 0 auto; border:3px solid #f0a8f6 !important; border-radius:8px !important; background:#fff !important; cursor:pointer; position:relative; transition:background-color .15s, border-color .15s; }
+    #${ROOT_ID} .pnp-check input[type=checkbox]:hover { border-color:#e68ee8 !important; background:#fdf0fe !important; }
+    #${ROOT_ID} .pnp-check input[type=checkbox]:checked { background:#7b68ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/78% no-repeat !important; border-color:#7b68ee !important; }
+    #${ROOT_ID} .pnp-check input[type=checkbox]:focus-visible { outline:3px solid #7b68ee !important; outline-offset:2px; }
+    #${ROOT_ID} .pnp-check input:not([type=checkbox]) { width:1.15rem; height:1.15rem; margin-top:.18rem; flex:0 0 auto; accent-color:var(--pnp-purple) !important; }
     #${ROOT_ID} .pnp-note { margin:.8rem 0 0; padding:.85rem 1rem; background:var(--pnp-pale); border-radius:8px; line-height:1.5; }
     #${ROOT_ID} .pnp-legal { line-height:1.65; }
     #${ROOT_ID} .pnp-actions { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:1.5rem; width:100%; }
