@@ -24,7 +24,7 @@
   const ROOT_ID = "paws-n-play-waiver";
 
   const styles = `
-    #${ROOT_ID} { --pnp-purple:#5b47cf; --pnp-line:#fad4fc; --pnp-pale:#fdf3fe; color:var(--pnp-purple); font-family:inherit; width:100%; }
+    #${ROOT_ID} { --pnp-purple:#7b68ee; --pnp-line:#fad4fc; --pnp-pale:#fdf3fe; color:var(--pnp-purple); font-family:inherit; width:100%; }
     #${ROOT_ID} *, #${ROOT_ID} *::before, #${ROOT_ID} *::after { box-sizing:border-box; }
     #${ROOT_ID} .pnp-card { width:100%; max-width:900px; margin:2rem auto; padding:clamp(1rem,3vw,2rem); background:transparent; border:0; border-radius:0; box-shadow:none; }
     #${ROOT_ID} .pnp-intro { width:100%; margin:0 0 1.5rem; color:var(--pnp-purple) !important; line-height:1.65; text-align:left; }
@@ -35,7 +35,7 @@
     #${ROOT_ID} .pnp-grid { display:grid; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
     #${ROOT_ID} .pnp-field { display:flex; flex-direction:column; gap:.4rem; min-width:0; width:100%; }
     #${ROOT_ID} label { font-weight:650; font-size:.94rem; }
-    #${ROOT_ID} input:not([type=checkbox]):not([type=radio]), #${ROOT_ID} select, #${ROOT_ID} textarea { width:100%; min-height:44px; padding:.7rem .8rem; border:1px solid #c9c1ff; border-radius:8px; background:#fff; color:var(--pnp-purple) !important; font:inherit; text-align:left; }
+    #${ROOT_ID} input:not([type=checkbox]):not([type=radio]), #${ROOT_ID} select, #${ROOT_ID} textarea { width:100%; min-height:44px; padding:.7rem .8rem; border:1px solid #f3b8f8; border-radius:8px; background:#fff; color:var(--pnp-purple) !important; font:inherit; text-align:left; }
     #${ROOT_ID} textarea { min-height:90px; resize:vertical; }
     #${ROOT_ID} input:focus, #${ROOT_ID} select:focus, #${ROOT_ID} textarea:focus { outline:3px solid rgba(123,104,238,.25); border-color:var(--pnp-purple); }
     #${ROOT_ID} .pnp-checks { display:grid; width:100%; gap:.85rem; margin-top:.8rem; }
