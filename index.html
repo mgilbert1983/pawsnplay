@@ -1328,7 +1328,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .visit-guide .vg-title { text-align: center; margin: 0 0 8px; color: var(--purple-deep); font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
 .visit-guide .vg-lead { text-align: center; margin: 0 auto 34px; max-width: 40ch; font-size: 1.1rem; }
 .visit-guide .vg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.visit-guide .vg-card { border-radius: 28px; padding: 30px 28px 28px; display: flex; flex-direction: column; gap: 14px; text-align: left; transition: transform .25s ease; }
+.visit-guide .vg-card { border-radius: 0 0 28px 28px; padding: 30px 28px 28px; display: flex; flex-direction: column; gap: 14px; text-align: left; transition: transform .25s ease; }
 .visit-guide .vg-card:hover { transform: translateY(-4px); }
 .visit-guide .vg-card.call { background: #fad4fc; }
 .visit-guide .vg-card.cafe { background: #ece8ff; }
@@ -1358,10 +1358,13 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .visit-guide .vg-chip i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .8rem; background: #7b68ee; color: #fff; }
 .visit-guide .vg-chip.no { background: transparent; color: #9a8fe0; font-weight: 500; }
 .visit-guide .vg-chip.no i { background: #e4defa; color: #9a8fe0; }
-.visit-guide .vg-waiver { background: #5b47cf; color: #fff; border-radius: 28px; padding: 24px 28px; margin: 0 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px 24px; flex-wrap: wrap; text-align: left; }
-.visit-guide .vg-waiver div { flex: 1 1 320px; min-width: 0; }
+.visit-guide .vg-waiver { background: #5b47cf; color: #fff; border-radius: 0; padding: 26px 28px; margin: 0 0 22px; display: flex; align-items: center; gap: 18px 22px; flex-wrap: wrap; text-align: left; }
+.visit-guide .vg-waiver div { flex: 1 1 280px; min-width: 0; }
+.visit-guide .vg-wico { flex: none; width: 60px; height: 60px; border-radius: 50%; background: #fad4fc; display: grid; place-items: center; }
+.visit-guide .vg-wico svg { width: 32px; height: 32px; fill: none; stroke: #5b47cf; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.visit-guide .vg-wtag { display: inline-block; margin: 0 0 8px; background: #fad4fc; color: #5b47cf; font-weight: 800; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 5px 12px; opacity: 1; }
 .visit-guide .vg-waiver strong { display: block; font-size: clamp(1.35rem, 3.4vw, 1.9rem); line-height: 1.2; }
-.visit-guide .vg-waiver span { display: block; margin-top: 6px; font-size: 1.05rem; line-height: 1.45; opacity: .95; }
+.visit-guide .vg-waiver span.vg-wsub { display: block; margin-top: 6px; font-size: 1.05rem; line-height: 1.45; }
 .visit-guide .vg-wbtn { background: #fff; color: #5b47cf; font-weight: 700; font-size: 1.1rem; border-radius: 999px; padding: 15px 28px; text-decoration: none; text-align: center; transition: background-color .2s; }
 .visit-guide .vg-wbtn:hover { background: #fad4fc; }
 .visit-guide .vg-perk { background: #fff; }
@@ -1373,9 +1376,54 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .js-vg .visit-guide .vg-in.vg-card:hover { transform: translateY(-4px); transition: transform .25s ease; }
 @media (max-width: 760px) { .visit-guide { padding: 44px 16px 52px; } .visit-guide .vg-grid { grid-template-columns: 1fr; } .visit-guide .vg-card { padding: 26px 20px 22px; border-radius: 24px; } }
 @media (prefers-reduced-motion: reduce) { .js-vg .visit-guide .vg-card, .js-vg .visit-guide .vg-tile { opacity: 1; transform: none; } .visit-guide .vg-card:hover, .visit-guide a.vg-step:hover { transform: none; } }
+/* =========================================================
+   INFO SHEETS (policies, pricing, party details): contained cards,
+   pink accent markers, price pills. Rounded = containers and pills,
+   square = small markers.
+========================================================= */
+.section.white .paw-header { position: relative; margin: 46px 0 20px; padding-bottom: 16px; color: var(--purple-deep); }
+.section.white .full-width-content > .paw-header:first-child { margin-top: 10px; }
+.section.white .paw-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 64px; height: 6px; border-radius: 3px; background: #f3b8f8; }
+.section.white .centered-content p { color: var(--purple-deep); line-height: 1.65; max-width: 74ch; }
+.section.white .table-container { margin: 0 0 14px; }
+.section.white table.grooming-table.menu-info { background: #fdf3fe; border-radius: 28px; padding: 6px 30px; }
+.section.white table.grooming-table.menu-info tbody tr { grid-template-columns: 220px 1fr; gap: 6px 32px; padding: 20px 0; border-bottom: 2px solid #fad4fc; align-items: start; }
+.section.white table.grooming-table.menu-info tbody tr:first-child { padding-top: 20px; }
+.section.white table.grooming-table.menu-info tbody tr:last-child { padding-bottom: 20px; border-bottom: 0; }
+.section.white table.grooming-table.menu-info td.mi-label { display: flex; align-items: flex-start; gap: 10px; color: var(--purple-deep); line-height: 1.25; }
+.section.white table.grooming-table.menu-info td.mi-label::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: .42em; border-radius: 2px; background: #f3b8f8; }
+.section.white table.grooming-table.menu-info td.mi-text { color: var(--purple-deep); line-height: 1.6; }
+.section.white table.grooming-table.menu-info td.mi-text a { color: var(--purple-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #f3b8f8; text-decoration-thickness: 2px; }
+.section.white table.grooming-table.menu-info tbody tr.menu-sub { padding: 26px 0 6px; border-bottom: 0; }
+.section.white table.grooming-table.menu-info tbody tr.menu-sub td { color: var(--purple-deep); }
+.section.white table.grooming-table.menu-table tbody tr,
+.section.white table.grooming-table.menu-table tbody tr:first-child,
+.section.white table.grooming-table.menu-table tbody tr:last-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "sub sub"; column-gap: 16px; row-gap: 10px; align-items: center; background: #fff; border: 2px solid #fad4fc; border-radius: 24px; padding: 18px 22px; margin: 0 0 14px; transition: border-color .2s, transform .2s; }
+.section.white table.grooming-table.menu-table tbody tr:hover { border-color: #f3b8f8; transform: translateY(-2px); }
+.section.white table.grooming-table.menu-table tbody tr::before { display: none; }
+.section.white table.grooming-table.menu-table td.pm-name { color: var(--purple-deep); }
+.section.white table.grooming-table.menu-table td.pm-price { background: #fad4fc; color: var(--purple-deep); border-radius: 999px; padding: 8px 18px; line-height: 1.1; }
+.section.white table.grooming-table.menu-table td.pm-sub { color: var(--purple-deep); max-width: none; line-height: 1.55; }
+.section.white .pm-tag { display: inline-block; margin: 0 10px 4px 0; padding: 4px 12px; border-radius: 999px; background: var(--purple); color: #fff; font-size: .74rem; line-height: 1.2; vertical-align: 1px; }
+@media (max-width: 680px) {
+  .section.white table.grooming-table.menu-info { padding: 4px 18px; border-radius: 22px; }
+  .section.white table.grooming-table.menu-info tbody tr { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; }
+  .section.white table.grooming-table.menu-table tbody tr,
+  .section.white table.grooming-table.menu-table tbody tr:first-child,
+  .section.white table.grooming-table.menu-table tbody tr:last-child { padding: 14px 16px; border-radius: 20px; }
+  .section.white table.grooming-table.menu-table td.pm-price { padding: 6px 14px; }
+}
+.section.white table.grooming-table.menu-table td.pm-price { max-width: 100%; text-align: right; }
+@media (max-width: 680px) {
+  .section.white table.grooming-table.menu-table td.pm-price, .section.white table.grooming-table.menu-table td.pm-price.txt { white-space: normal; border-radius: 18px; font-size: 1rem; max-width: 8.5em; line-height: 1.2; }
+  .section.white table.grooming-table.menu-table tbody tr, .section.white table.grooming-table.menu-table tbody tr:first-child, .section.white table.grooming-table.menu-table tbody tr:last-child { grid-template-columns: minmax(46%, 1fr) auto; }
+  .section.white .centered-content p, .section.white > .centered-content p { text-align: left; hyphens: none; }
+}
+@media (prefers-reduced-motion: reduce) { .section.white table.grooming-table.menu-table tbody tr { transition: none; } .section.white table.grooming-table.menu-table tbody tr:hover { transform: none; } }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
-<noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }</style></noscript>
+<noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
+</style></noscript>
 </head>
 
 <body>
@@ -1441,7 +1489,8 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
   <div class="vg-wrap">
     <h2 class="vg-title" id="vg-title">Before You Visit</h2>
     <div class="vg-waiver">
-      <div><strong>Waiver is required before entering the facility</strong><span>Please upload it online before you come. It covers every area, including the café.</span></div>
+      <span class="vg-wico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 14.5l2 2 3.5-4"/></svg></span>
+      <div><span class="vg-wtag">Required before entering</span><strong>Step one: your waiver</strong><span class="vg-wsub">Upload it online before you come. It covers every area, including the café.</span></div>
       <a href="#waiver" class="vg-wbtn">Upload your waiver</a>
     </div>
     <div class="vg-grid">
