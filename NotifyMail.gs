@@ -23,14 +23,14 @@ function doPost(e) {
     var html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:8px">' +
       '<div style="background:#fad4fc;border-radius:16px;padding:20px 22px">' +
       '<div style="font-size:13px;font-weight:700;color:#5b47cf;letter-spacing:.06em">PAWS N\' PLAY</div>' +
-      '<div style="font-size:21px;font-weight:700;color:#2b1f4f;margin:6px 0 0">' + esc_(heading) + '</div></div>' +
-      '<div style="padding:16px 6px 4px;font-size:16px;line-height:1.5;color:#2b1f4f">' +
+      '<div style="font-size:21px;font-weight:700;color:#5b47cf;margin:6px 0 0">' + esc_(heading) + '</div></div>' +
+      '<div style="padding:16px 6px 4px;font-size:16px;line-height:1.5;color:#5b47cf">' +
       lines.map(function (l) { return '<p style="margin:0 0 10px">' + esc_(l) + '</p>'; }).join('') + '</div>';
     if (yes && no) {
       html += '<div style="padding:8px 0 14px">' +
-        '<a href="' + yes + '" style="display:inline-block;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:14px 26px;border-radius:999px;margin:0 8px 10px 0">Yes, approve</a>' +
-        '<a href="' + no + '" style="display:inline-block;background:#fad4fc;color:#2b1f4f;text-decoration:none;font-weight:700;font-size:17px;padding:14px 26px;border-radius:999px;margin:0 0 10px 0">No, decline</a></div>' +
-        '<p style="font-size:13px;color:#6b6188;margin:0">You will get one more page to confirm. The worker is told your answer.</p>';
+        '<a href="' + yes + '" style="display:inline-block;background:#7b68ee;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:14px 26px;border-radius:999px;margin:0 8px 10px 0">Yes, approve</a>' +
+        '<a href="' + no + '" style="display:inline-block;background:#fad4fc;color:#5b47cf;text-decoration:none;font-weight:700;font-size:17px;padding:14px 26px;border-radius:999px;margin:0 0 10px 0">No, decline</a></div>' +
+        '<p style="font-size:13px;color:#7b68ee;margin:0">You will get one more page to confirm. The worker is told your answer.</p>';
     }
     html += '</div>';
     var plain = heading + '\n\n' + lines.join('\n\n') + (yes ? '\n\nYes: ' + yes + '\nNo: ' + no : '');
