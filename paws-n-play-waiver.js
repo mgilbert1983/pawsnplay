@@ -58,6 +58,7 @@
     #${ROOT_ID} button:disabled { opacity:.65; cursor:wait; }
     #${ROOT_ID} .pnp-status { margin:.8rem 0 0; font-weight:650; }
     #${ROOT_ID} .pnp-small { font-size:.88rem; line-height:1.5; }
+    #${ROOT_ID} ::placeholder { color:#e79ff0 !important; opacity:1; }
     #${ROOT_ID} .pnp-required { color:var(--pnp-purple) !important; font-weight:750; }
     #${ROOT_ID} .pnp-trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
     @keyframes pnpShake { 0%,100% { transform:translateX(0); } 12% { transform:translateX(-14px); } 28% { transform:translateX(12px); } 44% { transform:translateX(-9px); } 60% { transform:translateX(7px); } 76% { transform:translateX(-4px); } 90% { transform:translateX(2px); } }
@@ -87,7 +88,7 @@
   root.innerHTML = `
     <section class="pnp-card" aria-labelledby="pnp-title">
       <p class="pnp-intro" id="pnp-title"><strong>Dog Owner Waiver, Release &amp; Responsibility Agreement</strong><br>
-      Required fields are marked <span class="pnp-required">*</span>.</p>
+      Everything is required unless it says optional.</p>
       <p class="pnp-how"><strong>How this works:</strong> Fill in every field and tick every box below (they are all required), then press <strong>Submit Waiver</strong> and wait for the &ldquo;Thank you&rdquo; message to appear. Your dog&rsquo;s rabies and kennel cough records are sent separately: upload a photo or scan from your account, or bring the paper copy with you. If anything will not go through, call ${FALLBACK_PHONE} and we will sort it out.</p>
 
       <form id="pnp-waiver-form" action="${ENDPOINT}" method="POST" novalidate>
@@ -102,27 +103,27 @@
         <fieldset>
           <legend>Owner / Handler Information</legend>
           <div class="pnp-grid">
-            <div class="pnp-field"><label for="pnp-owner">Owner/Handler full name <span class="pnp-required">*</span></label><input id="pnp-owner" name="Owner / Handler Name" autocomplete="name" required></div>
-            <div class="pnp-field"><label for="pnp-phone">Phone <span class="pnp-required">*</span></label><input id="pnp-phone" name="Owner Phone" type="tel" autocomplete="tel" required></div>
-            <div class="pnp-field"><label for="pnp-email">Email <span class="pnp-required">*</span></label><input id="pnp-email" name="Owner Email" type="email" autocomplete="email" required></div>
-            <div class="pnp-field"><label for="pnp-emergency-name">Emergency contact name <span class="pnp-required">*</span></label><input id="pnp-emergency-name" name="Emergency Contact Name" required></div>
-            <div class="pnp-field"><label for="pnp-emergency-phone">Emergency contact phone <span class="pnp-required">*</span></label><input id="pnp-emergency-phone" name="Emergency Contact Phone" type="tel" required></div>
+            <div class="pnp-field"><label for="pnp-owner">Owner/Handler full name</label><input id="pnp-owner" name="Owner / Handler Name" autocomplete="name" required></div>
+            <div class="pnp-field"><label for="pnp-phone">Phone</label><input id="pnp-phone" name="Owner Phone" type="tel" autocomplete="tel" required></div>
+            <div class="pnp-field"><label for="pnp-email">Email</label><input id="pnp-email" name="Owner Email" type="email" autocomplete="email" required></div>
+            <div class="pnp-field"><label for="pnp-emergency-name">Emergency contact name</label><input id="pnp-emergency-name" name="Emergency Contact Name" required></div>
+            <div class="pnp-field"><label for="pnp-emergency-phone">Emergency contact phone</label><input id="pnp-emergency-phone" name="Emergency Contact Phone" type="tel" required></div>
           </div>
         </fieldset>
 
         <fieldset>
           <legend>Dog Information</legend>
           <div class="pnp-grid">
-            <div class="pnp-field"><label for="pnp-dog">Dog's name <span class="pnp-required">*</span></label><input id="pnp-dog" name="Dog Name" required></div>
-            <div class="pnp-field"><label for="pnp-breed">Breed (or best-known mix) <span class="pnp-required">*</span></label><input id="pnp-breed" name="Dog Breed" required></div>
-            <div class="pnp-field"><label for="pnp-tag">Dog licence tag number <span class="pnp-required">*</span></label><input id="pnp-tag" name="Dog Licence Tag Number" required></div>
-            <div class="pnp-field"><label for="pnp-service">Primary service / area</label>
+            <div class="pnp-field"><label for="pnp-dog">Dog's name</label><input id="pnp-dog" name="Dog Name" required></div>
+            <div class="pnp-field"><label for="pnp-breed">Breed (or best-known mix)</label><input id="pnp-breed" name="Dog Breed" required></div>
+            <div class="pnp-field"><label for="pnp-tag">Dog licence tag number</label><input id="pnp-tag" name="Dog Licence Tag Number" required></div>
+            <div class="pnp-field"><label for="pnp-service">Primary service / area (optional)</label>
               <select id="pnp-service" name="Intended Service">
                 <option value="">Select an option</option><option>Dog Cafe</option><option>Playground</option><option>Daycare</option><option>Boarding</option><option>Grooming</option><option>Other / multiple areas</option>
               </select>
             </div>
-            <div class="pnp-field"><label for="pnp-vet">Preferred veterinarian</label><input id="pnp-vet" name="Preferred Veterinarian"></div>
-            <div class="pnp-field"><label for="pnp-vet-phone">Veterinarian phone</label><input id="pnp-vet-phone" name="Veterinarian Phone" type="tel"></div>
+            <div class="pnp-field"><label for="pnp-vet">Preferred veterinarian (optional)</label><input id="pnp-vet" name="Preferred Veterinarian"></div>
+            <div class="pnp-field"><label for="pnp-vet-phone">Veterinarian phone (optional)</label><input id="pnp-vet-phone" name="Veterinarian Phone" type="tel"></div>
           </div>
         </fieldset>
 
@@ -130,10 +131,10 @@
           <legend>Vaccination Requirements — Mandatory</legend>
           <p class="pnp-legal">All dogs must have current vaccination records on file before entering or using any part of the premises. Records must identify the dog and show the vaccine type and current expiry/renewal date. Proof can be obtained from your veterinarian. Playground access is refused if records are missing, incomplete or expired.</p>
           <div class="pnp-checks">
-            <label class="pnp-check"><input type="checkbox" name="Rabies Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Rabies vaccination record, or will provide it before my dog's first visit. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Bordetella Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Kennel Cough (Bordetella) vaccination record, or will provide it before my dog's first visit. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Vaccination Records Required Before Entry" value="Acknowledged" required><span>I understand my dog cannot enter or use any part of the premises, including the cafe lounge and indoor playground, until both required vaccination records have been provided and are on file. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Update Vaccination Records" value="Acknowledged" required><span>I am responsible for providing updated vaccination records when vaccinations are renewed or expire. <span class="pnp-required">*</span></span></label>
+            <label class="pnp-check"><input type="checkbox" name="Rabies Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Rabies vaccination record, or will provide it before my dog's first visit.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Bordetella Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Kennel Cough (Bordetella) vaccination record, or will provide it before my dog's first visit.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Vaccination Records Required Before Entry" value="Acknowledged" required><span>I understand my dog cannot enter or use any part of the premises, including the cafe lounge and indoor playground, until both required vaccination records have been provided and are on file.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Update Vaccination Records" value="Acknowledged" required><span>I am responsible for providing updated vaccination records when vaccinations are renewed or expire.</span></label>
           </div>
           <p class="pnp-note"><strong>Important:</strong> Checking these boxes does not upload the records. Upload a photo or scan of each record from your Paws N Play account, or bring the paper copy with you.</p>
         </fieldset>
@@ -141,61 +142,61 @@
         <fieldset>
           <legend>Dog Health &amp; Behaviour</legend>
           <div class="pnp-checks">
-            <label class="pnp-check"><input type="checkbox" name="Non-Reactive Confirmation" value="Confirmed" required><span><strong>Non-reactive:</strong> To the best of my knowledge, my dog is not reactive toward people or other dogs in a way that would make participation unsafe. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Non-Aggressive Confirmation" value="Confirmed" required><span><strong>Non-aggressive:</strong> To the best of my knowledge, my dog is not aggressive toward people or other dogs. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Good Health Confirmation" value="Confirmed" required><span>My dog is currently in good health and, to the best of my knowledge, does not have a contagious illness, infection, parasites, vomiting, diarrhea, coughing or another condition that could put other dogs or people at risk. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Behaviour Disclosure Agreement" value="Agreed" required><span>I will immediately inform staff of known behavioural concerns, bite history, guarding behaviour, fear, anxiety or other information that could affect safety. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Dogs In Heat Not Permitted" value="Acknowledged" required><span>I understand that dogs in heat are not permitted in the cafe lounge or indoor playground. <span class="pnp-required">*</span></span></label>
+            <label class="pnp-check"><input type="checkbox" name="Non-Reactive Confirmation" value="Confirmed" required><span><strong>Non-reactive:</strong> To the best of my knowledge, my dog is not reactive toward people or other dogs in a way that would make participation unsafe.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Non-Aggressive Confirmation" value="Confirmed" required><span><strong>Non-aggressive:</strong> To the best of my knowledge, my dog is not aggressive toward people or other dogs.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Good Health Confirmation" value="Confirmed" required><span>My dog is currently in good health and, to the best of my knowledge, does not have a contagious illness, infection, parasites, vomiting, diarrhea, coughing or another condition that could put other dogs or people at risk.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Behaviour Disclosure Agreement" value="Agreed" required><span>I will immediately inform staff of known behavioural concerns, bite history, guarding behaviour, fear, anxiety or other information that could affect safety.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Dogs In Heat Not Permitted" value="Acknowledged" required><span>I understand that dogs in heat are not permitted in the cafe lounge or indoor playground.</span></label>
             <p class="pnp-small">Paws N Play may refuse or discontinue access if a dog's health or behaviour presents a safety concern.</p>
           </div>
-          <div class="pnp-field" style="margin-top:1rem"><label for="pnp-behaviour">Additional health or behaviour information (if applicable)</label><textarea id="pnp-behaviour" name="Additional Health or Behaviour Information" placeholder="Please disclose anything staff should know for safety."></textarea></div>
+          <div class="pnp-field" style="margin-top:1rem"><label for="pnp-behaviour">Additional health or behaviour information (optional)</label><textarea id="pnp-behaviour" name="Additional Health or Behaviour Information" placeholder="Please disclose anything staff should know for safety."></textarea></div>
         </fieldset>
 
         <fieldset>
           <legend>Owner / Handler Responsibility</legend>
           <div class="pnp-checks">
-            <label class="pnp-check"><input type="checkbox" name="Supervision Responsibility" value="Agreed" required><span>I am responsible for my dog and its behaviour while on the premises, including while my dog is in the cafe lounge or the playground. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Supervise and Control Dog" value="Agreed" required><span>I will supervise and maintain reasonable control of my dog in the cafe, playground and other customer areas. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Leash at Table in Cafe Lounge" value="Agreed" required><span>I will keep my dog on a leash at my table in the cafe lounge and under my direct supervision. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Playground Responsibility and Attendants" value="Agreed" required><span>I understand I remain responsible for my dog while it uses the playground, whether I am in the playground or the cafe lounge. Playground attendants provide general supervision, help prevent and address issues, and support a positive playground experience, but their supervision does not replace my responsibility for my dog. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Notify Attendant Before Leaving Dog" value="Agreed" required><span>If I need to use the washroom or leave my dog at any point while in the seating lounge, foyer or playground, I must notify a playground attendant and arrange for the attendant to watch my dog until I return. I must receive confirmation from the attendant before leaving my dog and I remain responsible for my dog. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Dog Licence Tag on Collar" value="Acknowledged" required><span>As per City of Vancouver Animal Control By-law No. 9150, s. 3.5, my dog must wear a licence tag on its collar, and the tag must match the licence tag number entered above. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Cleanup and Rules" value="Agreed" required><span>I will clean up after my dog and follow posted rules and staff instructions. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Responsibility for Dog Damage" value="Agreed" required><span>I accept responsibility for injury or damage caused by my dog to another dog, person, property, furniture, equipment or the premises, to the extent permitted by law. <span class="pnp-required">*</span></span></label>
+            <label class="pnp-check"><input type="checkbox" name="Supervision Responsibility" value="Agreed" required><span>I am responsible for my dog and its behaviour while on the premises, including while my dog is in the cafe lounge or the playground.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Supervise and Control Dog" value="Agreed" required><span>I will supervise and maintain reasonable control of my dog in the cafe, playground and other customer areas.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Leash at Table in Cafe Lounge" value="Agreed" required><span>I will keep my dog on a leash at my table in the cafe lounge and under my direct supervision.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Playground Responsibility and Attendants" value="Agreed" required><span>I understand I remain responsible for my dog while it uses the playground, whether I am in the playground or the cafe lounge. Playground attendants provide general supervision, help prevent and address issues, and support a positive playground experience, but their supervision does not replace my responsibility for my dog.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Notify Attendant Before Leaving Dog" value="Agreed" required><span>If I need to use the washroom or leave my dog at any point while in the seating lounge, foyer or playground, I must notify a playground attendant and arrange for the attendant to watch my dog until I return. I must receive confirmation from the attendant before leaving my dog and I remain responsible for my dog.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Dog Licence Tag on Collar" value="Acknowledged" required><span>As per City of Vancouver Animal Control By-law No. 9150, s. 3.5, my dog must wear a licence tag on its collar, and the tag must match the licence tag number entered above.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Cleanup and Rules" value="Agreed" required><span>I will clean up after my dog and follow posted rules and staff instructions.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Responsibility for Dog Damage" value="Agreed" required><span>I accept responsibility for injury or damage caused by my dog to another dog, person, property, furniture, equipment or the premises, to the extent permitted by law.</span></label>
           </div>
         </fieldset>
 
         <fieldset>
           <legend>Assumption of Risk</legend>
           <p class="pnp-legal">I understand that interactions between dogs involve inherent and unpredictable risks. Even friendly, well-socialized dogs may become frightened, reactive or defensive, be injured or become involved in an altercation. I voluntarily assume the ordinary and inherent risks associated with bringing my dog onto the premises and allowing interaction with other dogs and people, including bites, scratches, falls, collisions, illness, disease transmission, escape, property damage and injury.</p>
-          <label class="pnp-check"><input type="checkbox" name="Assumption of Risk Acknowledged" value="Acknowledged" required><span>I have read and acknowledge the assumption-of-risk statement above. <span class="pnp-required">*</span></span></label>
+          <label class="pnp-check"><input type="checkbox" name="Assumption of Risk Acknowledged" value="Acknowledged" required><span>I have read and acknowledge the assumption-of-risk statement above.</span></label>
         </fieldset>
 
         <fieldset>
           <legend>Release &amp; Liability</legend>
           <p class="pnp-legal">To the fullest extent permitted by applicable law, I agree that Paws N Play, its owners, employees, contractors and representatives will not be responsible for injury, illness, loss or damage arising from the ordinary and inherent risks of dog interactions or use of the premises. Nothing in this waiver is intended to exclude or limit liability that cannot legally be excluded or limited under British Columbia law.</p>
-          <label class="pnp-check"><input type="checkbox" name="Release and Liability Acknowledged" value="Acknowledged" required><span>I have read and acknowledge the release and liability statement above. <span class="pnp-required">*</span></span></label>
+          <label class="pnp-check"><input type="checkbox" name="Release and Liability Acknowledged" value="Acknowledged" required><span>I have read and acknowledge the release and liability statement above.</span></label>
         </fieldset>
 
         <fieldset>
           <legend>Emergency Care</legend>
           <p class="pnp-legal">If an emergency occurs and I cannot be reached, I authorize Paws N Play staff to take reasonable steps to protect my dog's immediate health and safety, including contacting or transporting my dog to a veterinarian when reasonably necessary. I understand that I am responsible for veterinary expenses incurred on my dog's behalf, except to the extent responsibility is determined otherwise under applicable law.</p>
-          <label class="pnp-check"><input type="checkbox" name="Emergency Veterinary Care Authorization" value="Authorized" required><span>I authorize the emergency-care steps described above. <span class="pnp-required">*</span></span></label>
+          <label class="pnp-check"><input type="checkbox" name="Emergency Veterinary Care Authorization" value="Authorized" required><span>I authorize the emergency-care steps described above.</span></label>
         </fieldset>
 
         <fieldset>
           <legend>Acknowledgement &amp; Signature</legend>
           <div class="pnp-checks">
-            <label class="pnp-check"><input type="checkbox" name="Agreement Accuracy Acknowledged" value="Acknowledged" required><span>I have read and understand this agreement and confirm the information I provided is accurate to the best of my knowledge. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Rules Acknowledged" value="Agreed" required><span>I agree to follow Paws N Play rules and reasonable staff instructions. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Requirements Apply To Cafe and Playground" value="Acknowledged" required><span>I understand the vaccination record and dog licence tag requirements apply to both the cafe and the playground. <span class="pnp-required">*</span></span></label>
+            <label class="pnp-check"><input type="checkbox" name="Agreement Accuracy Acknowledged" value="Acknowledged" required><span>I have read and understand this agreement and confirm the information I provided is accurate to the best of my knowledge.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Rules Acknowledged" value="Agreed" required><span>I agree to follow Paws N Play rules and reasonable staff instructions.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Requirements Apply To Cafe and Playground" value="Acknowledged" required><span>I understand the vaccination record and dog licence tag requirements apply to both the cafe and the playground.</span></label>
           </div>
           <div class="pnp-grid" style="margin-top:1rem">
-            <div class="pnp-field"><label for="pnp-signature">Owner/Handler electronic signature (type full legal name) <span class="pnp-required">*</span></label><input id="pnp-signature" name="Typed Electronic Signature" autocomplete="name" required></div>
-            <div class="pnp-field"><label for="pnp-printed">Printed name <span class="pnp-required">*</span></label><input id="pnp-printed" name="Printed Name" required></div>
-            <div class="pnp-field"><label for="pnp-date">Date <span class="pnp-required">*</span></label><input id="pnp-date" name="Signature Date" type="date" required></div>
-            <div class="pnp-field"><label for="pnp-dog-confirm">Dog's name (confirm) <span class="pnp-required">*</span></label><input id="pnp-dog-confirm" name="Dog Name at Signature" required></div>
-            <div class="pnp-field"><label for="pnp-witness">Paws N Play staff/witness (if completed onsite)</label><input id="pnp-witness" name="Paws N Play Staff or Witness"></div>
+            <div class="pnp-field"><label for="pnp-signature">Owner/Handler electronic signature (type full legal name)</label><input id="pnp-signature" name="Typed Electronic Signature" autocomplete="name" required></div>
+            <div class="pnp-field"><label for="pnp-printed">Printed name</label><input id="pnp-printed" name="Printed Name" required></div>
+            <div class="pnp-field"><label for="pnp-date">Date</label><input id="pnp-date" name="Signature Date" type="date" required></div>
+            <div class="pnp-field"><label for="pnp-dog-confirm">Dog's name (confirm)</label><input id="pnp-dog-confirm" name="Dog Name at Signature" required></div>
+            <div class="pnp-field"><label for="pnp-witness">Paws N Play staff/witness (optional, staff use)</label><input id="pnp-witness" name="Paws N Play Staff or Witness"></div>
           </div>
           <p class="pnp-small">By typing your full name, you are signing this waiver electronically.</p>
         </fieldset>

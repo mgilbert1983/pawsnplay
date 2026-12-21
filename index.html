@@ -1453,7 +1453,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .cf-field label i { font-style: normal; font-weight: 500; color: var(--purple); }
 .cf-field input, .cf-field textarea { width: 100%; box-sizing: border-box; height: auto; padding: 14px 16px; border: 2px solid #fad4fc; border-radius: 16px; background: #fdf8fe; color: var(--purple-deep); font: inherit; font-size: 1rem; line-height: 1.4; transition: border-color .15s, background-color .15s; }
 .cf-field textarea { min-height: 130px; resize: vertical; }
-.cf-field input::placeholder, .cf-field textarea::placeholder { color: #a99ff0; opacity: 1; }
+.cf-field input::placeholder, .cf-field textarea::placeholder { color: #e79ff0; opacity: 1; }
 .cf-field input:hover, .cf-field textarea:hover { border-color: #f3b8f8; }
 .cf-field input:focus, .cf-field textarea:focus { outline: none; border-color: var(--purple); background: #fff; }
 .cf-opt { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: .95rem; line-height: 1.45; color: var(--purple); cursor: pointer; }
@@ -1570,6 +1570,14 @@ body { padding-bottom: 0 !important; }
 .built-by a:hover { border-bottom-color: #fff; }
 .built-by a.sig-link { border: 0; display: inline-block; vertical-align: middle; margin: -.3em .2em; }
 .built-by .sig-link img { display: block; height: 1.7em; width: auto; max-width: none; }
+
+/* One steady rhythm between blocks inside white sections (no stacked gaps + margins) */
+.section.white, .subsection.white { gap: 28px !important; }
+.section.white > .centered-content, .subsection.white > .centered-content { margin: 0 auto !important; }
+.subsection.white .paw-header { margin: 0 0 18px; }
+.subsection.white .centered-content > p + .paw-header, .subsection.white .centered-content > .paw-header:not(:first-child) { margin-top: 36px; }
+.subsection.white .reviews-container { margin-top: 0; }
+.party-cta { margin-top: 8px; }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -2652,7 +2660,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=9" defer></script>
+<script src="paws-n-play-waiver.js?v=10" defer></script>
 <script src="pnp-rocking.js?v=1" defer></script>
 </body>
 </html>
