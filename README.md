@@ -1,3 +1,9 @@
+This website was designed and built by **MIKE**
+
+[mikegilbert.net](https://mikegilbert.net)
+
+---
+
 # Paws n' Play - Vancouver Dog Café
 
 A responsive website for Paws n' Play, featuring mobile-optimized design with parallax effects and interactive elements.
