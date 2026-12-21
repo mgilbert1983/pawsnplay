@@ -1454,6 +1454,8 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .cf-field input::placeholder, .cf-field textarea::placeholder { color: #a99ff0; opacity: 1; }
 .cf-field input:hover, .cf-field textarea:hover { border-color: #f3b8f8; }
 .cf-field input:focus, .cf-field textarea:focus { outline: none; border-color: var(--purple); background: #fff; }
+.cf-opt { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: .95rem; line-height: 1.45; color: var(--purple); cursor: pointer; }
+.cf-opt input { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; margin: 2px 0 0; accent-color: var(--purple); }
 .cf-count { align-self: flex-end; font-size: .8rem; color: var(--purple); }
 .cf-send { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0; padding: 18px 24px; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: inherit; font-weight: 800; font-size: 1.15rem; cursor: pointer; transition: background-color .2s; }
 .cf-send svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
@@ -2173,6 +2175,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           <span class="cf-count" id="cf-count" aria-hidden="true">0 / 1500</span>
         </div>
 
+        <label class="cf-opt"><input type="checkbox" name="join_list" value="Yes"><span>Also email me news and offers about this topic (optional, unsubscribe any time).</span></label>
+
         <button type="submit" class="cf-send">Send message <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <p id="contact-status" class="cf-status" role="status" aria-live="polite"></p>
       </form>
@@ -2530,6 +2534,20 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     var msg = document.getElementById('cf-message'), cnt = document.getElementById('cf-count');
     if (msg && cnt) msg.addEventListener('input', function () { cnt.textContent = msg.value.length + ' / 1500'; });
 
+    // Optional: add them to the email list for the topic they picked (best effort, never blocks the message).
+    function joinList(f) {
+      var MAP = { 'Café and lounge': ['Cafe & lounge'], 'Playground or daycare': ['Playground', 'Daycare'], 'Grooming or teeth cleaning': ['Grooming', 'Teeth cleaning'], 'Birthday party': ['Birthday parties'], 'Dog walking': ['Dog walking'], 'Shop or an order': ['Treats & cakes'] };
+      var go = function () {
+        var c = window.PNP_CONFIG, t = f.querySelector('input[name="topic"]:checked');
+        if (!c || !c.SUPABASE_URL) return;
+        fetch(c.SUPABASE_URL + '/rest/v1/rpc/add_marketing_contact', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + c.SUPABASE_ANON_KEY },
+          body: JSON.stringify({ p_email: f.email.value, p_name: f.name.value, p_phone: f.phone.value, p_interests: t ? (MAP[t.value] || []) : [], p_source: 'contact form' })
+        }).catch(function () {});
+      };
+      if (window.PNP_CONFIG) return go();
+      var el = document.createElement('script'); el.src = 'pnp-config.js'; el.onload = go; document.head.appendChild(el);
+    }
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
@@ -2553,6 +2571,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           console.error('Contact submission rejected:', response.status, data);
           throw new Error('rejected');
         }
+        if (form.querySelector('input[name="join_list"]:checked')) joinList(form);
         status.textContent = "Thank you. Your message has been sent and we'll get back to you soon.";
         form.reset(); if (cnt) cnt.textContent = '0 / 1500';
       } catch (err) {
@@ -2575,7 +2594,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=6" defer></script>
+<script src="paws-n-play-waiver.js?v=7" defer></script>
 <script src="pnp-rocking.js?v=1" defer></script>
 </body>
 </html>

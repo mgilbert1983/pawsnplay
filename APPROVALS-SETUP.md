@@ -25,3 +25,9 @@ Free. Google lets a normal Gmail account send about 100 emails a day, far more t
 - The email button opens `decide.html` with a secret link that only works once. Nothing changes until Tony presses the big button on that page.
 - Approving does the real change: a missed clock-in is added to the timesheet, a clock fix is applied (and written to the change log), an extra shift is added to the schedule, a shift change moves the shift, time off or sick shows as approved.
 - If the email is not set up yet, everything still works inside the Schedule tab.
+
+## Order and waiver alerts (order-alerts.sql)
+Run `order-alerts.sql` once in Supabase. After that, every ONLINE order (cakes are labelled "CAKE ORDER" with the pickup date) and every
+waiver that reaches the database emails pawsnplayvancouver@gmail.com (and online orders also go to Tony). The emails use the same
+Google Apps Script as the approval emails, so nothing new is deployed. The address is `notify_config.staff_email`.
+The same file creates the email-list table; staff download it from Customers & dogs > Download email lists.

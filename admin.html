@@ -495,7 +495,15 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 .app-header .hdr-link svg { width: 34px; height: 34px; transition: transform .2s; }
 .app-header .hdr-link:hover svg, .app-header .hdr-link:focus-visible svg { transform: scale(1.12); }
 @media (min-width: 961px) {
-  .tabs, .tabs-spacer { width: 85%; margin-left: auto !important; margin-right: auto !important; }
+  .tabs, .pickbox { margin: 0 0 18px; padding: 16px 18px; background: var(--pink); border-left: 6px solid var(--purple); }
+.pickbox h3 { margin: 0 0 8px; }
+.pickbox ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pickbox li { background: #fff; padding: 10px 14px; line-height: 1.45; }
+.pickbox li b { color: var(--purple); }
+.listbox { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 0 0 16px; padding: 14px 18px; background: var(--pink); border-left: 6px solid var(--purple); }
+.listbox > div { flex: 1 1 280px; display: grid; gap: 2px; }
+.listbox p { flex: 1 1 100%; margin: 0; }
+.tabs-spacer { width: 85%; margin-left: auto !important; margin-right: auto !important; }
   .tabs button { min-height: 54px !important; font-size: .68rem !important; }
   .tabs .ti { width: 25.5px; height: 25.5px; }
 }
@@ -868,6 +876,11 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-customers" class="panel">
       <h2>Customers &amp; dogs</h2>
+      <div class="listbox">
+        <div><b>Email lists</b><span class="muted">Everyone who ticked &ldquo;email me news and offers&rdquo;, sorted by what they are interested in. Opens in Excel.</span></div>
+        <button type="button" id="ml-csv" class="sm">Download email lists</button>
+        <p class="muted" id="ml-msg" role="status"></p>
+      </div>
       <input id="q" type="search" placeholder="Search name, email, phone or dog" aria-label="Search customers">
       <div id="cust-list"></div>
     </section>
@@ -984,6 +997,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         </div>
         <div id="pur-stats" class="pstats"></div>
       </div>
+      <div id="pur-pick" class="pickbox" hidden></div>
       <h3>Daily totals</h3>
       <p class="muted pur-intro" id="pur-daily"></p>
       <div class="card" id="dr-card">
@@ -2943,6 +2957,21 @@ function noteAnswers(ans) {
     try { if (D && D.profiles) renderCustomers(); } catch (e) { /* customers tab not ready */ }
   }
   var purType = "all", purRange = "all";
+  /* ---- Email lists: one CSV with a 1/0 column per interest, ready to filter in Excel ---- */
+  $("ml-csv").onclick = async function () {
+    var msg = $("ml-msg"); msg.textContent = "Getting the list\u2026";
+    var r = await sb.from("marketing_contacts").select("email,name,phone,interests,source,consent_at,unsubscribed_at").order("consent_at", { ascending: false }).limit(5000);
+    if (r.error) { msg.textContent = /marketing_contacts/.test(r.error.message || "") ? "Email lists are not switched on yet." : "Could not load the list just now."; return; }
+    var rows = (r.data || []).filter(function (c) { return !c.unsubscribed_at; });
+    if (!rows.length) { msg.textContent = "Nobody has joined the email list yet. People join by ticking the box on the waiver."; return; }
+    var kinds = []; rows.forEach(function (c) { (c.interests || []).forEach(function (i) { if (kinds.indexOf(i) < 0) kinds.push(i); }); }); kinds.sort();
+    var q = function (v) { v = String(v == null ? "" : v); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+    var cell = function (v) { v = q(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [["Email", "Name", "Phone", "Interested in", "Joined from", "Joined on"].concat(kinds).map(cell).join(",")];
+    rows.forEach(function (c) { lines.push([c.email, c.name, c.phone, (c.interests || []).join("; "), c.source, String(c.consent_at || "").slice(0, 10)].concat(kinds.map(function (k) { return (c.interests || []).indexOf(k) >= 0 ? "1" : "0"; })).map(cell).join(",")); });
+    prDownload(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv" }), "PawsNPlay_Email_Lists_" + new Date().toISOString().slice(0, 10) + ".csv");
+    msg.textContent = rows.length + " people downloaded. Filter the interest columns for 1 to build a group (for example everyone interested in grooming).";
+  };
   var CLOCK_MINI = '<svg class="wclock mini" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
   var CLOCK_SVG = '<svg class="wclock" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="wm" d="M12 12V6"/><path class="whr" d="M12 12l3.4 2"/></svg>';
   function purDaily() {
@@ -2993,8 +3022,29 @@ function noteAnswers(ans) {
   $("dr-pdf").onclick = function () { prDownload(new Blob([drPdf()], { type: "application/pdf" }), "PawsNPlay_Daily_" + drDay() + ".pdf"); };
   $("dr-csv").onclick = function () { prDownload(new Blob([drCsv()], { type: "text/csv" }), "PawsNPlay_Daily_" + drDay() + ".csv"); };
 
+  function pickPaint() {
+    var box = $("pur-pick"); if (!box) return;
+    var today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    var list = purchases.filter(function (p) { return /^\d{4}-\d{2}-\d{2}$/.test(p.pickup_date || "") && p.pickup_date >= today && !(p.refunded_cents > 0 && p.refunded_cents >= p.total_cents); })
+      .sort(function (a, b) { return a.pickup_date < b.pickup_date ? -1 : a.pickup_date > b.pickup_date ? 1 : 0; });
+    box.textContent = "";
+    if (!list.length) { box.hidden = true; return; }
+    box.hidden = false;
+    add(box, el("h3", null, "Upcoming pickups (cakes and special orders)"));
+    var ul = el("ul");
+    list.forEach(function (p) {
+      var li = el("li"), d = new Date(p.pickup_date + "T12:00:00");
+      var items = (p.items || []).map(function (i) { return i.qty + " x " + i.name + (i.variation && i.variation !== "Regular" ? " (" + i.variation + ")" : ""); }).join(", ");
+      var head = el("b", null, d.toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }) + (p.pickup_date === today ? " (TODAY)" : ""));
+      add(li, head, document.createTextNode(" \u2013 " + (p.buyer_name || p.buyer_email || "website customer") + " \u2013 " + items));
+      if (p.notes) add(li, el("br"), document.createTextNode("Notes: " + p.notes));
+      add(ul, li);
+    });
+    add(box, ul);
+  }
   function drawPurchases() {
     try { wkPaint(); } catch (e) { /* card not ready */ }
+    try { pickPaint(); } catch (e) { /* list not ready */ }
     var q = ($("pq").value || "").trim().toLowerCase(), t = $("pur-table"); t.textContent = "";
     var rows = purchases.filter(function (p) {
       if (purType === "web" && p.source === "counter") return false;

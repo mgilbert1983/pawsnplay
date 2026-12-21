@@ -207,6 +207,7 @@
             <label class="pnp-check"><input type="checkbox" data-interest="Boarding"><span>Boarding</span></label>
             <label class="pnp-check"><input type="checkbox" data-interest="Grooming"><span>Grooming</span></label>
             <label class="pnp-check"><input type="checkbox" data-interest="Teeth cleaning"><span>Teeth cleaning</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Dog walking"><span>Dog walking</span></label>
             <label class="pnp-check"><input type="checkbox" data-interest="Birthday parties"><span>Birthday parties</span></label>
             <label class="pnp-check"><input type="checkbox" data-interest="Treats &amp; cakes"><span>Treats &amp; cakes</span></label>
           </div>
