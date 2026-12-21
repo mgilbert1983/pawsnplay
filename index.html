@@ -1615,6 +1615,11 @@ body { padding-bottom: 0 !important; }
   .three-column-section .column h2 { font-size: 1.15rem !important; text-align: center !important; margin-left: 0 !important; margin-right: 0 !important; justify-content: center; }
   .visit-guide .vg-quick h3 { text-align: center !important; }
 }
+
+/* phones only: white sections use the same full width as the pink ones */
+@media (max-width: 600px) {
+  .section.white .full-width-content, .section.white .centered-content { max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
