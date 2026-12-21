@@ -52,7 +52,31 @@
     #${ROOT_ID} .pnp-check input:not([type=checkbox]) { width:1.15rem; height:1.15rem; margin-top:.18rem; flex:0 0 auto; accent-color:var(--pnp-purple) !important; }
     #${ROOT_ID} .pnp-note { margin:.8rem 0 0; padding:.85rem 1rem; background:var(--pnp-pale); border-radius:8px; line-height:1.5; }
     #${ROOT_ID} .pnp-legal { line-height:1.65; }
-    #${ROOT_ID} .pnp-actions { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:1.5rem; width:100%; }
+    #${ROOT_ID} .pnp-actions { display:grid; gap:1.1rem; margin-top:1.75rem; width:100%; padding:1.5rem 1.6rem; background:var(--pnp-pale); border-radius:24px; }
+    #${ROOT_ID} .pnp-prog-top { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin:0 0 .55rem; }
+    #${ROOT_ID} .pnp-pct { font-weight:750; font-variant-numeric:tabular-nums; }
+    #${ROOT_ID} .pnp-bar { height:12px; border-radius:999px; background:#fff; overflow:hidden; }
+    #${ROOT_ID} .pnp-bar i { display:block; height:100%; width:0; border-radius:999px; background:var(--pnp-purple); transition:width .45s cubic-bezier(.65,0,.35,1); }
+    #${ROOT_ID} .pnp-actions[data-complete="true"] .pnp-bar i { background:#78d0d8; }
+    #${ROOT_ID} .pnp-tip { display:flex; align-items:flex-start; gap:.8rem; padding:.9rem 1.1rem; background:#fff; border-radius:18px; }
+    #${ROOT_ID} .pnp-tip p { margin:0; }
+    #${ROOT_ID} .pnp-tip-ico { flex:0 0 auto; width:2.2rem; height:2.2rem; border-radius:50%; background:var(--pnp-line); display:grid; place-items:center; }
+    #${ROOT_ID} .pnp-tip-ico svg { width:1.2rem; height:1.2rem; fill:none; stroke:var(--pnp-purple); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    #${ROOT_ID} .pnp-tip a { color:var(--pnp-purple) !important; font-weight:750; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
+    #${ROOT_ID} .pnp-tip a:hover { text-decoration-color:var(--pnp-line); }
+    #${ROOT_ID} .pnp-submit-row { display:flex; align-items:center; gap:1rem 1.25rem; flex-wrap:wrap; }
+    #${ROOT_ID} .pnp-submit-row button { display:inline-flex; align-items:center; gap:.6rem; padding:.85rem 1.7rem; border-radius:999px; filter:none; }
+    #${ROOT_ID} .pnp-submit-row button svg { width:1.15rem; height:1.15rem; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s ease; }
+    #${ROOT_ID} .pnp-submit-row button:hover { filter:none; background:#5b47cf; }
+    #${ROOT_ID} .pnp-submit-row button:hover svg { transform:translateX(5px); }
+    #${ROOT_ID} .pnp-actions[data-complete="true"] #pnp-submit { animation:pnpPop .6s cubic-bezier(.34,1.56,.64,1) 1; }
+    @keyframes pnpPop { 0% { transform:scale(1); } 45% { transform:scale(1.06); } 100% { transform:scale(1); } }
+    #${ROOT_ID} .pnp-submit-row button span { color:#fff !important; }
+    #${ROOT_ID} .pnp-tip:has(p:empty) { display:none; }
+    #${ROOT_ID} .pnp-actions .pnp-status { margin:0; }
+    #${ROOT_ID} .pnp-urgent { margin:0; opacity:.9; }
+    @media (max-width:560px) { #${ROOT_ID} .pnp-actions { padding:1.2rem 1.1rem; } #${ROOT_ID} .pnp-submit-row button { width:100%; justify-content:center; } }
+    @media (prefers-reduced-motion:reduce) { #${ROOT_ID} .pnp-bar i, #${ROOT_ID} .pnp-submit-row button svg { transition:none; } #${ROOT_ID} .pnp-actions[data-complete="true"] #pnp-submit { animation:none; } }
     #${ROOT_ID} button { min-height:48px; padding:.8rem 1.3rem; border:0; border-radius:9px; background:var(--pnp-purple); color:white !important; font:inherit; font-weight:750; cursor:pointer; }
     #${ROOT_ID} button:hover { filter:brightness(.93); }
     #${ROOT_ID} button:disabled { opacity:.65; cursor:wait; }
@@ -65,7 +89,7 @@
     body.pnp-shake { animation:pnpShake .55s cubic-bezier(.36,.07,.19,.97) both; }
     @media (prefers-reduced-motion:reduce) { body.pnp-shake { animation:none; } }
     #${ROOT_ID} .pnp-how { margin:0 0 1.2rem; padding:1rem 1.15rem; background:var(--pnp-pale); border-left:6px solid var(--pnp-line); line-height:1.6; }
-    #${ROOT_ID} .pnp-progress { margin:0; font-weight:750; }
+    #${ROOT_ID} .pnp-progress { margin:0; font-weight:750; text-align:left; }
     #${ROOT_ID} .pnp-miss { background:#fff0fd; outline:3px solid #f3b8f8; outline-offset:4px; border-radius:6px; }
     #${ROOT_ID} .pnp-miss input:not([type=checkbox]) { border-color:#e68ee8; border-width:2px; }
     #${ROOT_ID} .pnp-interests { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.7rem; margin-top:.8rem; }
@@ -219,14 +243,22 @@
           <div class="pnp-checks"><label class="pnp-check"><input type="checkbox" name="Email Me News and Offers" value="Yes"><span>Yes, email me news and offers about the things I picked above.</span></label></div>
         </fieldset>
 
-        <div class="pnp-actions">
-          <p id="pnp-progress" class="pnp-progress" aria-live="polite"></p>
-          <p id="pnp-account-note" class="pnp-small"></p>
-          <button id="pnp-submit" type="submit">Submit Waiver</button>
-          <span class="pnp-small">Your submission will be sent to Paws N Play and copied to the team.</span>
+        <div class="pnp-actions" id="pnp-actions">
+          <div class="pnp-prog">
+            <div class="pnp-prog-top"><p id="pnp-progress" class="pnp-progress" aria-live="polite"></p><span id="pnp-pct" class="pnp-pct" aria-hidden="true">0%</span></div>
+            <div class="pnp-bar" role="progressbar" aria-label="Waiver progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pnp-bar"><i id="pnp-fill"></i></div>
+          </div>
+          <div class="pnp-tip">
+            <span class="pnp-tip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg></span>
+            <p id="pnp-account-note" class="pnp-small"></p>
+          </div>
+          <div class="pnp-submit-row">
+            <button id="pnp-submit" type="submit"><span>Submit Waiver</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <span class="pnp-small">Your submission is sent to Paws N Play and copied to the team.</span>
+          </div>
+          <p id="pnp-status" class="pnp-status" role="status" aria-live="polite"></p>
+          <p class="pnp-small pnp-urgent">Please do not use this form to submit urgent medical information.</p>
         </div>
-        <p id="pnp-status" class="pnp-status" role="status" aria-live="polite"></p>
-        <p class="pnp-small">Please do not use this form to submit urgent medical information.</p>
       </form>
     </section>
   `;
@@ -353,7 +385,11 @@
   }
   function updateProgress() {
     const all = requiredEls(), done = all.filter(isDone).length;
-    progress.textContent = done === all.length ? "All set. Every required item is complete, so you can press Submit Waiver." : done + " of " + all.length + " required items done.";
+    const pct = all.length ? Math.round((done / all.length) * 100) : 0, full = done === all.length;
+    progress.textContent = full ? "All set. Everything is complete, so you can press Submit Waiver." : done + " of " + all.length + " required items done.";
+    const fill = root.querySelector("#pnp-fill"), pc = root.querySelector("#pnp-pct"), bar = root.querySelector("#pnp-bar"), card = root.querySelector("#pnp-actions");
+    if (fill) fill.style.width = pct + "%"; if (pc) pc.textContent = pct + "%"; if (bar) bar.setAttribute("aria-valuenow", String(pct));
+    if (card) card.setAttribute("data-complete", full ? "true" : "false");
   }
   function syncInterests() { interestField.value = interestBoxes.filter((b) => b.checked).map((b) => b.getAttribute("data-interest")).join(", "); }
   form.addEventListener("input", (e) => {
