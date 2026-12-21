@@ -813,9 +813,9 @@ footer small {
 
 /* wiggle logo: the real logo is cut into slices that bob in a wave; confetti bursts on entry */
 #splash .wiggle { display: flex; opacity: 0; animation: splash-wig-in .6s cubic-bezier(.2,.8,.3,1.3) .15s forwards; }
-#splash .wiggle i { display: block; background-repeat: no-repeat; animation: splash-wave 1.6s ease-in-out infinite; animation-delay: var(--d); }
+#splash .wiggle i { display: block; will-change: transform; backface-visibility: hidden; background-repeat: no-repeat; animation: splash-wave 1.6s ease-in-out infinite; animation-delay: var(--d); }
 @keyframes splash-wig-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
-@keyframes splash-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+@keyframes splash-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 #splash.is-leaving .wiggle i { animation: none; }
 .splash-conf { position: fixed; width: 10px; height: 16px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: splash-conf 1.4s ease-out forwards; }
 @keyframes splash-conf { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
@@ -2347,13 +2347,13 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     var img = splash && splash.querySelector('img');
     if (!img || reducedMotion.matches) return;
     function build() {
-      var W = img.getBoundingClientRect().width || 200, H = W * img.naturalHeight / img.naturalWidth, N = 10;
+      var W = img.getBoundingClientRect().width || 200, H = W * img.naturalHeight / img.naturalWidth, N = 64;
       if (!img.naturalWidth || !W) return;
       var wrap = document.createElement('div'); wrap.className = 'wiggle'; wrap.setAttribute('aria-hidden', 'true');
       var sw = W / N;
       for (var k = 0; k < N; k++) {
         var p = document.createElement('i');
-        p.style.cssText = 'flex:none;margin-right:-0.5px;width:' + (sw + 0.5) + 'px;height:' + H + 'px;background-image:url("' + img.currentSrc + '");background-size:' + W + 'px ' + H + 'px;background-position:-' + (k * sw) + 'px 0;--d:' + (k * 0.1) + 's';
+        p.style.cssText = 'flex:none;margin-right:-0.5px;width:' + (sw + 0.5) + 'px;height:' + H + 'px;background-image:url("' + img.currentSrc + '");background-size:' + W + 'px ' + H + 'px;background-position:-' + (k * sw) + 'px 0;--d:' + (k * 0.028) + 's';
         wrap.appendChild(p);
       }
       img.style.cssText = 'position:absolute;opacity:0;pointer-events:none;animation:none';
