@@ -59,6 +59,14 @@
     #${ROOT_ID} .pnp-small { font-size:.88rem; line-height:1.5; }
     #${ROOT_ID} .pnp-required { color:var(--pnp-purple) !important; font-weight:750; }
     #${ROOT_ID} .pnp-trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+    #${ROOT_ID} .pnp-how { margin:0 0 1.2rem; padding:1rem 1.15rem; background:var(--pnp-pale); border-left:6px solid var(--pnp-line); line-height:1.6; }
+    #${ROOT_ID} .pnp-progress { margin:0; font-weight:750; }
+    #${ROOT_ID} .pnp-miss { background:#fff0fd; outline:3px solid #f3b8f8; outline-offset:4px; border-radius:6px; }
+    #${ROOT_ID} .pnp-miss input:not([type=checkbox]) { border-color:#e68ee8; border-width:2px; }
+    #${ROOT_ID} .pnp-interests { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.7rem; margin-top:.8rem; }
+    #${ROOT_ID} .pnp-status.pnp-ok { padding:1rem 1.15rem; background:var(--pnp-pale); border-left:6px solid var(--pnp-purple); }
+    #${ROOT_ID} .pnp-status.pnp-bad { padding:1rem 1.15rem; background:#fff0fd; border-left:6px solid #e68ee8; }
+    #${ROOT_ID} .pnp-status ul { margin:.5rem 0 0 1.1rem; padding:0; }
     @media (max-width:620px) { #${ROOT_ID} .pnp-grid { grid-template-columns:1fr; } #${ROOT_ID} .pnp-card { border-radius:10px; } }
   `;
 
@@ -75,9 +83,10 @@
   root.innerHTML = `
     <section class="pnp-card" aria-labelledby="pnp-title">
       <p class="pnp-intro" id="pnp-title"><strong>Dog Owner Waiver, Release &amp; Responsibility Agreement</strong><br>
-      Please complete every required field and acknowledgement. Required fields are marked <span class="pnp-required">*</span>.</p>
+      Required fields are marked <span class="pnp-required">*</span>.</p>
+      <p class="pnp-how"><strong>How this works:</strong> Fill in every field and tick every box below (they are all required), then press <strong>Submit Waiver</strong> and wait for the &ldquo;Thank you&rdquo; message to appear. Your dog&rsquo;s rabies and kennel cough records are sent separately: upload a photo or scan from your account, or bring the paper copy with you. If anything will not go through, call ${FALLBACK_PHONE} and we will sort it out.</p>
 
-      <form id="pnp-waiver-form" action="${ENDPOINT}" method="POST">
+      <form id="pnp-waiver-form" action="${ENDPOINT}" method="POST" novalidate>
         <input type="hidden" name="_cc" value="${CC_RECIPIENTS}">
         <input type="hidden" name="_subject" value="New Paws N Play Dog Owner Waiver Submission">
         <input type="hidden" name="_template" value="table">
@@ -117,12 +126,12 @@
           <legend>Vaccination Requirements — Mandatory</legend>
           <p class="pnp-legal">All dogs must have current vaccination records on file before entering or using any part of the premises. Records must identify the dog and show the vaccine type and current expiry/renewal date. Proof can be obtained from your veterinarian. Playground access is refused if records are missing, incomplete or expired.</p>
           <div class="pnp-checks">
-            <label class="pnp-check"><input type="checkbox" name="Rabies Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Rabies vaccination record. <span class="pnp-required">*</span></span></label>
-            <label class="pnp-check"><input type="checkbox" name="Bordetella Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Kennel Cough (Bordetella) vaccination record. <span class="pnp-required">*</span></span></label>
+            <label class="pnp-check"><input type="checkbox" name="Rabies Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Rabies vaccination record, or will provide it before my dog's first visit. <span class="pnp-required">*</span></span></label>
+            <label class="pnp-check"><input type="checkbox" name="Bordetella Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Kennel Cough (Bordetella) vaccination record, or will provide it before my dog's first visit. <span class="pnp-required">*</span></span></label>
             <label class="pnp-check"><input type="checkbox" name="Vaccination Records Required Before Entry" value="Acknowledged" required><span>I understand my dog cannot enter or use any part of the premises, including the cafe lounge and indoor playground, until both required vaccination records have been provided and are on file. <span class="pnp-required">*</span></span></label>
             <label class="pnp-check"><input type="checkbox" name="Update Vaccination Records" value="Acknowledged" required><span>I am responsible for providing updated vaccination records when vaccinations are renewed or expire. <span class="pnp-required">*</span></span></label>
           </div>
-          <p class="pnp-note"><strong>Important:</strong> Checking these boxes confirms that the records have been provided; it does not upload the records. Please submit the records separately using the process provided by Paws N Play.</p>
+          <p class="pnp-note"><strong>Important:</strong> Checking these boxes does not upload the records. Upload a photo or scan of each record from your Paws N Play account, or bring the paper copy with you.</p>
         </fieldset>
 
         <fieldset>
@@ -187,7 +196,25 @@
           <p class="pnp-small">By typing your full name, you are signing this waiver electronically.</p>
         </fieldset>
 
+        <fieldset>
+          <legend>Stay in the Loop (optional)</legend>
+          <p class="pnp-small">Tell us what you are interested in and we will only send you news and offers about those things. You can unsubscribe at any time.</p>
+          <input type="hidden" name="Interested In" value="">
+          <div class="pnp-interests">
+            <label class="pnp-check"><input type="checkbox" data-interest="Cafe &amp; lounge"><span>Caf&eacute; &amp; lounge</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Playground"><span>Playground</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Daycare"><span>Daycare</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Boarding"><span>Boarding</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Grooming"><span>Grooming</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Teeth cleaning"><span>Teeth cleaning</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Birthday parties"><span>Birthday parties</span></label>
+            <label class="pnp-check"><input type="checkbox" data-interest="Treats &amp; cakes"><span>Treats &amp; cakes</span></label>
+          </div>
+          <div class="pnp-checks"><label class="pnp-check"><input type="checkbox" name="Email Me News and Offers" value="Yes"><span>Yes, email me news and offers about the things I picked above.</span></label></div>
+        </fieldset>
+
         <div class="pnp-actions">
+          <p id="pnp-progress" class="pnp-progress" aria-live="polite"></p>
           <p id="pnp-account-note" class="pnp-small"></p>
           <button id="pnp-submit" type="submit">Submit Waiver</button>
           <span class="pnp-small">Your submission will be sent to Paws N Play and copied to the team.</span>
@@ -306,22 +333,130 @@
     note.appendChild(document.createTextNode(" and this waiver will also be saved to your account. No account yet? No problem: your waiver is kept on file under your email and joins your account when you sign up with the same address."));
   })();
 
+  // ---- Progress counter, "what is missing" check, and interests ----
+  const progress = root.querySelector("#pnp-progress");
+  const interestBoxes = Array.from(form.querySelectorAll("[data-interest]"));
+  const interestField = form.elements["Interested In"];
+  const requiredEls = () => Array.from(form.querySelectorAll("[required]"));
+  const isDone = (el) => (el.type === "checkbox" ? el.checked : String(el.value).trim() !== "" && el.checkValidity());
+  function labelOf(el) {
+    const f = el.closest(".pnp-field");
+    let t = f && f.querySelector("label") ? f.querySelector("label").textContent : (el.closest(".pnp-check") && el.closest(".pnp-check").querySelector("span") ? el.closest(".pnp-check").querySelector("span").textContent : el.name);
+    t = t.replace(/\*/g, "").replace(/\s+/g, " ").trim();
+    return t.length > 80 ? t.slice(0, 77) + "\u2026" : t;
+  }
+  function updateProgress() {
+    const all = requiredEls(), done = all.filter(isDone).length;
+    progress.textContent = done === all.length ? "All set. Every required item is complete, so you can press Submit Waiver." : done + " of " + all.length + " required items done.";
+  }
+  function syncInterests() { interestField.value = interestBoxes.filter((b) => b.checked).map((b) => b.getAttribute("data-interest")).join(", "); }
+  form.addEventListener("input", (e) => {
+    const box = e.target.closest && e.target.closest(".pnp-miss");
+    if (box && isDone(e.target)) box.classList.remove("pnp-miss");
+    syncInterests(); updateProgress();
+  });
+  form.addEventListener("change", (e) => {
+    const box = e.target.closest && e.target.closest(".pnp-miss");
+    if (box && isDone(e.target)) box.classList.remove("pnp-miss");
+    syncInterests(); updateProgress();
+  });
+  updateProgress();
+
+  function showBad(headline, items, focusEl) {
+    status.className = "pnp-status pnp-bad";
+    status.textContent = headline;
+    if (items && items.length) {
+      const ul = document.createElement("ul");
+      items.slice(0, 6).forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      if (items.length > 6) { const li = document.createElement("li"); li.textContent = "and " + (items.length - 6) + " more"; ul.appendChild(li); }
+      status.appendChild(ul);
+    }
+    if (focusEl) {
+      focusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      try { focusEl.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }
+
+  // Files the waiver in our own database. This is the copy staff can always see, even if the email service is down.
+  async function fileWaiver(snapshot) {
+    let savedToAccount = false;
+    try {
+      savedToAccount = await Promise.race([
+        getSupabase().then((sb) => saveToAccount(sb, snapshot)),
+        new Promise((resolve) => setTimeout(() => resolve(false), 8000))
+      ]);
+    } catch (_) { savedToAccount = false; }
+    let filedByEmail = false, accountNote = "";
+    if (!savedToAccount) {
+      try {
+        const res = await Promise.race([
+          fetch(ACCOUNTS_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "customer_waiver", answers: snapshot }) }).then((r) => r.json()),
+          new Promise((resolve) => setTimeout(() => resolve(null), 20000))
+        ]);
+        if (res && res.accounts && res.ok) {
+          filedByEmail = true;
+          accountNote = res.emailed ? " We have created your Paws N Play account from this waiver and emailed you a link to set your own password. Please check your inbox (and spam)."
+            : res.attached ? " It has been added to your Paws N Play account." : "";
+        }
+      } catch (_) { filedByEmail = false; }
+      if (!filedByEmail) {
+        try {
+          filedByEmail = await Promise.race([
+            getSupabase().then(async (sb) => {
+              if (!sb) return false;
+              const r = await sb.rpc("submit_pending_waiver", { p_answers: snapshot });
+              return !r.error;
+            }),
+            new Promise((resolve) => setTimeout(() => resolve(false), 8000))
+          ]);
+        } catch (_) { filedByEmail = false; }
+      }
+    }
+    return { savedToAccount, filedByEmail, accountNote };
+  }
+
+  async function emailWaiver() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch(ENDPOINT, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" }, signal: controller.signal });
+      let result = null;
+      try { result = await response.json(); } catch (_) { /* non-JSON reply */ }
+      if (!response.ok || !result || String(result.success) !== "true") { console.error("Waiver email rejected:", response.status, result); return false; }
+      return true;
+    } catch (err) {
+      console.error("Waiver email failed:", err);
+      return false;
+    } finally { clearTimeout(timer); }
+  }
+
+  let fastWarned = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    status.textContent = "";
-    if (!form.reportValidity()) return;
+    status.className = "pnp-status"; status.textContent = "";
+    form.querySelectorAll(".pnp-miss").forEach((n) => n.classList.remove("pnp-miss"));
+
+    // 1. Tell the visitor exactly what is still missing (the browser's own pop-up is easy to miss, especially on a phone).
+    const missing = requiredEls().filter((el) => !isDone(el));
+    if (missing.length) {
+      missing.forEach((el) => { const box = el.closest(".pnp-field, .pnp-check"); if (box) box.classList.add("pnp-miss"); });
+      showBad("Your waiver has not been sent yet. " + missing.length + (missing.length === 1 ? " item still needs" : " items still need") + " your attention (they are highlighted in pink):", missing.map(labelOf), missing[0]);
+      return;
+    }
 
     const signature = root.querySelector("#pnp-signature").value.trim();
     const printed = root.querySelector("#pnp-printed").value.trim();
     if (signature.toLocaleLowerCase() !== printed.toLocaleLowerCase()) {
-      status.textContent = "Please make sure your typed signature and printed name match.";
-      root.querySelector("#pnp-signature").focus();
+      root.querySelector("#pnp-signature").closest(".pnp-field").classList.add("pnp-miss");
+      root.querySelector("#pnp-printed").closest(".pnp-field").classList.add("pnp-miss");
+      showBad("Your typed signature and printed name need to match exactly, so please check both boxes.", [], root.querySelector("#pnp-signature"));
       return;
     }
 
-    // Bot trap: a real person needs more than a few seconds to complete this form.
-    if ((Date.now() - loadedAt) / 1000 < MIN_FILL_SECONDS) {
-      status.textContent = "Please review the form and try again.";
+    // Bot trap: a real person needs more than a few seconds. A second press always goes through.
+    if ((Date.now() - loadedAt) / 1000 < MIN_FILL_SECONDS && !fastWarned) {
+      fastWarned = true;
+      showBad("That was very quick, so please look over your answers and press Submit Waiver once more.", [], null);
       return;
     }
 
@@ -332,78 +467,35 @@
     try {
       form.elements["Submitted At"].value = new Date().toString();
       form.elements["Submitted From Page"].value = window.location.href;
+      syncInterests();
       const snapshot = Object.fromEntries(new FormData(form).entries());
 
-      // Abort after 25 seconds so the button can never sit on "Submitting" forever.
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 25000);
-      let response;
-      try {
-        response = await fetch(ENDPOINT, {
-          method: "POST",
-          body: new FormData(form),
-          headers: { "Accept": "application/json" },
-          signal: controller.signal
-        });
-      } finally {
-        clearTimeout(timer);
+      // The email to the team and the copy in our own database go at the same time. Either one is enough to count as received.
+      const [emailOk, filing] = await Promise.all([emailWaiver(), fileWaiver(snapshot)]);
+      const filed = filing.savedToAccount || filing.filedByEmail;
+      if (!emailOk && !filed) throw new Error("Neither the email nor the database copy went through.");
+
+      // Optional email list (only when the visitor ticked the box)
+      if (snapshot["Email Me News and Offers"] === "Yes") {
+        getSupabase().then((sb) => sb && sb.rpc("add_marketing_contact", {
+          p_email: snapshot["Owner Email"], p_name: snapshot["Owner / Handler Name"], p_phone: snapshot["Owner Phone"],
+          p_interests: interestBoxes.filter((b) => b.checked).map((b) => b.getAttribute("data-interest")), p_source: "waiver"
+        })).catch(() => {});
       }
 
-      let result = null;
-      try { result = await response.json(); } catch (_) { /* non-JSON reply */ }
-
-      // FormSubmit replies {"success":"true", ...}. Anything else is a failure.
-      if (!response.ok || !result || String(result.success) !== "true") {
-        console.error("Waiver submission rejected:", response.status, result);
-        throw new Error((result && result.message) || "Submission service returned an error.");
-      }
-
-      // The email has been sent. Now (best effort) also keep a copy in the customer's account.
-      let savedToAccount = false;
-      try {
-        savedToAccount = await Promise.race([
-          getSupabase().then((sb) => saveToAccount(sb, snapshot)),
-          new Promise((resolve) => setTimeout(() => resolve(false), 8000))
-        ]);
-      } catch (_) { savedToAccount = false; }
-      // Not signed in (or the account copy failed): file it by email address instead. It attaches itself
-      // to the account as soon as that email signs up and is confirmed. Best effort, never blocks the waiver.
-      let filedByEmail = false, accountNote = "";
-      if (!savedToAccount) {
-        // 1. Best: the café's booking web app creates the profile from the waiver and emails a "set your password" link.
-        try {
-          const res = await Promise.race([
-            fetch(ACCOUNTS_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "customer_waiver", answers: snapshot }) }).then((r) => r.json()),
-            new Promise((resolve) => setTimeout(() => resolve(null), 20000))
-          ]);
-          if (res && res.accounts && res.ok) {
-            filedByEmail = true;
-            accountNote = res.emailed ? " We have created your Paws N Play account from this waiver and emailed you a link to set your own password. Please check your inbox (and spam)."
-              : res.attached ? " It has been added to your Paws N Play account." : "";
-          }
-        } catch (_) { filedByEmail = false; }
-        // 2. Fallback: file it by email address in the database. It joins the account when that email signs up.
-        if (!filedByEmail) {
-          try {
-            filedByEmail = await Promise.race([
-              getSupabase().then(async (sb) => {
-                if (!sb) return false;
-                const r = await sb.rpc("submit_pending_waiver", { p_answers: snapshot });
-                return !r.error;
-              }),
-              new Promise((resolve) => setTimeout(() => resolve(false), 8000))
-            ]);
-          } catch (_) { filedByEmail = false; }
-        }
-      }
-      status.textContent = "Thank you. Your waiver has been submitted." + (savedToAccount ? " A copy has also been saved to your account." : (accountNote || (filedByEmail ? " It is on file under your email address and will join your Paws N Play account automatically when you sign up with that email." : ""))) + " If you do not receive confirmation from Paws N Play, please contact the business directly.";
+      status.className = "pnp-status pnp-ok";
+      status.textContent = "Thank you. Your waiver has been received." +
+        (filing.savedToAccount ? " A copy has also been saved to your account." : (filing.accountNote || (filing.filedByEmail ? " It is on file under your email address and will join your Paws N Play account automatically when you sign up with that email." : ""))) +
+        " Next step: send us your dog's rabies and kennel cough records (upload a photo or scan from your account, or bring the paper copy). If you have any questions, call " + FALLBACK_PHONE + ".";
+      status.scrollIntoView({ behavior: "smooth", block: "center" });
       form.reset();
       root.querySelector("#pnp-date").value = localToday;
       dogConfirm.dataset.userEdited = "";
+      syncInterests(); updateProgress();
     } catch (error) {
       console.error("Waiver submission failed:", error);
       // The form is NOT reset on failure, so nothing the visitor typed is lost.
-      status.textContent = `We could not confirm delivery, so your waiver may not have been sent. Your answers are still on this page. Please try again, or call Paws N Play at ${FALLBACK_PHONE}.`;
+      showBad("We could not confirm that your waiver was received, so please press Submit Waiver again. Your answers are still on this page. If it keeps failing, call Paws N Play at " + FALLBACK_PHONE + " and we will take it over the phone.", [], null);
     } finally {
       submit.disabled = false;
       submit.textContent = "Submit Waiver";
