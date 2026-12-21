@@ -1,5 +1,5 @@
 /*
- * Paws N Play Dog Cafe & Playground, Waiver Form Module
+ * Paws n' Play Dog Cafe & Playground, Waiver Form Module
  * Include this file from your index.html:
  *   <div id="paws-n-play-waiver"></div>
  *   <script src="paws-n-play-waiver.js" defer></script>
@@ -101,7 +101,7 @@
 
   const root = document.getElementById(ROOT_ID);
   if (!root) {
-    console.error(`Paws N Play waiver: add <div id="${ROOT_ID}"></div> before loading this script.`);
+    console.error(`Paws n' Play waiver: add <div id="${ROOT_ID}"></div> before loading this script.`);
     return;
   }
 
@@ -117,7 +117,7 @@
 
       <form id="pnp-waiver-form" action="${ENDPOINT}" method="POST" novalidate>
         <input type="hidden" name="_cc" value="${CC_RECIPIENTS}">
-        <input type="hidden" name="_subject" value="New Paws N Play Dog Owner Waiver Submission">
+        <input type="hidden" name="_subject" value="New Paws n' Play Dog Owner Waiver Submission">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="Submitted At" value="">
@@ -155,12 +155,12 @@
           <legend>Vaccination Requirements — Mandatory</legend>
           <p class="pnp-legal">All dogs must have current vaccination records on file before entering or using any part of the premises. Records must identify the dog and show the vaccine type and current expiry/renewal date. Proof can be obtained from your veterinarian. Playground access is refused if records are missing, incomplete or expired.</p>
           <div class="pnp-checks">
-            <label class="pnp-check"><input type="checkbox" name="Rabies Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Rabies vaccination record, or will provide it before my dog's first visit.</span></label>
-            <label class="pnp-check"><input type="checkbox" name="Bordetella Record Provided" value="Yes" required><span>I have provided Paws N Play with my dog's current Kennel Cough (Bordetella) vaccination record, or will provide it before my dog's first visit.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Rabies Record Provided" value="Yes" required><span>I have provided Paws n' Play with my dog's current Rabies vaccination record, or will provide it before my dog's first visit.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Bordetella Record Provided" value="Yes" required><span>I have provided Paws n' Play with my dog's current Kennel Cough (Bordetella) vaccination record, or will provide it before my dog's first visit.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Vaccination Records Required Before Entry" value="Acknowledged" required><span>I understand my dog cannot enter or use any part of the premises, including the cafe lounge and indoor playground, until both required vaccination records have been provided and are on file.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Update Vaccination Records" value="Acknowledged" required><span>I am responsible for providing updated vaccination records when vaccinations are renewed or expire.</span></label>
           </div>
-          <p class="pnp-note"><strong>Important:</strong> Checking these boxes does not upload the records. Upload a photo or scan of each record from your Paws N Play account, or bring the paper copy with you.</p>
+          <p class="pnp-note"><strong>Important:</strong> Checking these boxes does not upload the records. Upload a photo or scan of each record from your Paws n' Play account, or bring the paper copy with you.</p>
         </fieldset>
 
         <fieldset>
@@ -171,7 +171,7 @@
             <label class="pnp-check"><input type="checkbox" name="Good Health Confirmation" value="Confirmed" required><span>My dog is currently in good health and, to the best of my knowledge, does not have a contagious illness, infection, parasites, vomiting, diarrhea, coughing or another condition that could put other dogs or people at risk.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Behaviour Disclosure Agreement" value="Agreed" required><span>I will immediately inform staff of known behavioural concerns, bite history, guarding behaviour, fear, anxiety or other information that could affect safety.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Dogs In Heat Not Permitted" value="Acknowledged" required><span>I understand that dogs in heat are not permitted in the cafe lounge or indoor playground.</span></label>
-            <p class="pnp-small">Paws N Play may refuse or discontinue access if a dog's health or behaviour presents a safety concern.</p>
+            <p class="pnp-small">Paws n' Play may refuse or discontinue access if a dog's health or behaviour presents a safety concern.</p>
           </div>
           <div class="pnp-field" style="margin-top:1rem"><label for="pnp-behaviour">Additional health or behaviour information (optional)</label><textarea id="pnp-behaviour" name="Additional Health or Behaviour Information" placeholder="Please disclose anything staff should know for safety."></textarea></div>
         </fieldset>
@@ -198,13 +198,13 @@
 
         <fieldset>
           <legend>Release &amp; Liability</legend>
-          <p class="pnp-legal">To the fullest extent permitted by applicable law, I agree that Paws N Play, its owners, employees, contractors and representatives will not be responsible for injury, illness, loss or damage arising from the ordinary and inherent risks of dog interactions or use of the premises. Nothing in this waiver is intended to exclude or limit liability that cannot legally be excluded or limited under British Columbia law.</p>
+          <p class="pnp-legal">To the fullest extent permitted by applicable law, I agree that Paws n' Play, its owners, employees, contractors and representatives will not be responsible for injury, illness, loss or damage arising from the ordinary and inherent risks of dog interactions or use of the premises. Nothing in this waiver is intended to exclude or limit liability that cannot legally be excluded or limited under British Columbia law.</p>
           <label class="pnp-check"><input type="checkbox" name="Release and Liability Acknowledged" value="Acknowledged" required><span>I have read and acknowledge the release and liability statement above.</span></label>
         </fieldset>
 
         <fieldset>
           <legend>Emergency Care</legend>
-          <p class="pnp-legal">If an emergency occurs and I cannot be reached, I authorize Paws N Play staff to take reasonable steps to protect my dog's immediate health and safety, including contacting or transporting my dog to a veterinarian when reasonably necessary. I understand that I am responsible for veterinary expenses incurred on my dog's behalf, except to the extent responsibility is determined otherwise under applicable law.</p>
+          <p class="pnp-legal">If an emergency occurs and I cannot be reached, I authorize Paws n' Play staff to take reasonable steps to protect my dog's immediate health and safety, including contacting or transporting my dog to a veterinarian when reasonably necessary. I understand that I am responsible for veterinary expenses incurred on my dog's behalf, except to the extent responsibility is determined otherwise under applicable law.</p>
           <label class="pnp-check"><input type="checkbox" name="Emergency Veterinary Care Authorization" value="Authorized" required><span>I authorize the emergency-care steps described above.</span></label>
         </fieldset>
 
@@ -212,7 +212,7 @@
           <legend>Acknowledgement &amp; Signature</legend>
           <div class="pnp-checks">
             <label class="pnp-check"><input type="checkbox" name="Agreement Accuracy Acknowledged" value="Acknowledged" required><span>I have read and understand this agreement and confirm the information I provided is accurate to the best of my knowledge.</span></label>
-            <label class="pnp-check"><input type="checkbox" name="Rules Acknowledged" value="Agreed" required><span>I agree to follow Paws N Play rules and reasonable staff instructions.</span></label>
+            <label class="pnp-check"><input type="checkbox" name="Rules Acknowledged" value="Agreed" required><span>I agree to follow Paws n' Play rules and reasonable staff instructions.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Requirements Apply To Cafe and Playground" value="Acknowledged" required><span>I understand the vaccination record and dog licence tag requirements apply to both the cafe and the playground.</span></label>
           </div>
           <div class="pnp-grid" style="margin-top:1rem">
@@ -220,7 +220,7 @@
             <div class="pnp-field"><label for="pnp-printed">Printed name</label><input id="pnp-printed" name="Printed Name" required></div>
             <div class="pnp-field"><label for="pnp-date">Date</label><input id="pnp-date" name="Signature Date" type="date" required></div>
             <div class="pnp-field"><label for="pnp-dog-confirm">Dog's name (confirm)</label><input id="pnp-dog-confirm" name="Dog Name at Signature" required></div>
-            <div class="pnp-field"><label for="pnp-witness">Paws N Play staff/witness (optional, staff use)</label><input id="pnp-witness" name="Paws N Play Staff or Witness"></div>
+            <div class="pnp-field"><label for="pnp-witness">Paws n' Play staff/witness (optional, staff use)</label><input id="pnp-witness" name="Paws n' Play Staff or Witness"></div>
           </div>
           <p class="pnp-small">By typing your full name, you are signing this waiver electronically.</p>
         </fieldset>
@@ -254,7 +254,7 @@
           </div>
           <div class="pnp-submit-row">
             <button id="pnp-submit" type="submit"><span>Submit Waiver</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            <span class="pnp-small">Your submission is sent to Paws N Play and copied to the team.</span>
+            <span class="pnp-small">Your submission is sent to Paws n' Play and copied to the team.</span>
           </div>
           <p id="pnp-status" class="pnp-status" role="status" aria-live="polite"></p>
           <p class="pnp-small pnp-urgent">Please do not use this form to submit urgent medical information.</p>
@@ -280,7 +280,7 @@
   dogConfirm.addEventListener("input", () => { dogConfirm.dataset.userEdited = "true"; });
 
 
-  // ---- Optional extra: if the visitor is signed in to their Paws N Play account, ALSO keep a copy of the
+  // ---- Optional extra: if the visitor is signed in to their Paws n' Play account, ALSO keep a copy of the
   // waiver in their account. This is best-effort. It runs only AFTER the email has been sent successfully,
   // and any problem here is ignored so it can never stop the normal email waiver from working.
   const WAIVER_VERSION = "2026-11-bylaw9150";
@@ -365,7 +365,7 @@
     try { const s = sb && await sb.auth.getSession(); user = s && s.data && s.data.session && s.data.session.user; } catch (_) {}
     if (user) { note.textContent = "You are signed in as " + user.email + ". This waiver will also be saved to your account."; return; }
     if (!sb) return;
-    note.appendChild(document.createTextNode("Tip: have a Paws N Play account? "));
+    note.appendChild(document.createTextNode("Tip: have a Paws n' Play account? "));
     const a = document.createElement("a"); a.href = "account.html"; a.textContent = "Sign in first";
     note.appendChild(a);
     note.appendChild(document.createTextNode(" and this waiver will also be saved to your account. No account yet? No problem: your waiver is kept on file under your email and joins your account when you sign up with the same address."));
@@ -443,8 +443,8 @@
         ]);
         if (res && res.accounts && res.ok) {
           filedByEmail = true;
-          accountNote = res.emailed ? " We have created your Paws N Play account from this waiver and emailed you a link to set your own password. Please check your inbox (and spam)."
-            : res.attached ? " It has been added to your Paws N Play account." : "";
+          accountNote = res.emailed ? " We have created your Paws n' Play account from this waiver and emailed you a link to set your own password. Please check your inbox (and spam)."
+            : res.attached ? " It has been added to your Paws n' Play account." : "";
         }
       } catch (_) { filedByEmail = false; }
       if (!filedByEmail) {
@@ -535,7 +535,7 @@
 
       status.className = "pnp-status pnp-ok";
       status.textContent = "Thank you. Your waiver has been received." +
-        (filing.savedToAccount ? " A copy has also been saved to your account." : (filing.accountNote || (filing.filedByEmail ? " It is on file under your email address and will join your Paws N Play account automatically when you sign up with that email." : ""))) +
+        (filing.savedToAccount ? " A copy has also been saved to your account." : (filing.accountNote || (filing.filedByEmail ? " It is on file under your email address and will join your Paws n' Play account automatically when you sign up with that email." : ""))) +
         " Next step: send us your dog's rabies and kennel cough records (upload a photo or scan from your account, or bring the paper copy). If you have any questions, call " + FALLBACK_PHONE + ".";
       status.scrollIntoView({ behavior: "smooth", block: "center" });
       form.reset();
@@ -545,7 +545,7 @@
     } catch (error) {
       console.error("Waiver submission failed:", error);
       // The form is NOT reset on failure, so nothing the visitor typed is lost.
-      showBad("We could not confirm that your waiver was received, so please press Submit Waiver again. Your answers are still on this page. If it keeps failing, call Paws N Play at " + FALLBACK_PHONE + " and we will take it over the phone.", [], null);
+      showBad("We could not confirm that your waiver was received, so please press Submit Waiver again. Your answers are still on this page. If it keeps failing, call Paws n' Play at " + FALLBACK_PHONE + " and we will take it over the phone.", [], null);
     } finally {
       submit.disabled = false;
       submit.textContent = "Submit Waiver";
