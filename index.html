@@ -1654,6 +1654,49 @@ body { padding-bottom: 0 !important; }
   .jump-grid a.wide { grid-column: 1 / -1; background: var(--purple); color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .jump-btn, .jump-sheet, .jump-back { transition: none; } }
+
+/* ---------- Before You Visit: phone layout (same pieces, tidier) ---------- */
+@media (max-width: 600px) {
+  .visit-guide { padding: 36px 14px 44px; }
+  /* waiver banner: one centred stack */
+  .visit-guide .vg-waiver { flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 22px 18px; border-radius: 24px; }
+  .visit-guide .vg-wico { width: 52px; height: 52px; }
+  .visit-guide .vg-wico svg { width: 28px; height: 28px; }
+  .visit-guide .vg-waiver div { flex: none; width: 100%; }
+  .visit-guide .vg-waiver strong { font-size: 1.25rem; }
+  .visit-guide .vg-waiver span.vg-wsub { font-size: .95rem; text-align: center; }
+  .visit-guide .vg-wbtn { width: 100%; box-sizing: border-box; text-align: center; padding: 14px 20px; font-size: 1rem; }
+  /* cards: icon and tag share one row, heading centred underneath */
+  .visit-guide .vg-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 12px; padding: 20px 14px 18px; border-radius: 24px; }
+  .visit-guide .vg-ico { width: 48px; height: 48px; grid-column: 1; grid-row: 1; }
+  .visit-guide .vg-ico svg { width: 26px; height: 26px; }
+  .visit-guide .vg-tag { grid-column: 2; grid-row: 1; justify-self: start; font-size: .72rem; padding: 7px 12px; }
+  .visit-guide .vg-card h3 { grid-column: 1 / -1; margin: 4px 0 0 !important; font-size: 1.2rem !important; }
+  .visit-guide .vg-steps, .visit-guide .vg-actions { grid-column: 1 / -1; }
+  /* steps: number | text | arrow, text left aligned and readable */
+  .visit-guide .vg-step { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding: 13px 14px; text-align: left; }
+  .visit-guide .vg-step:not(a) { grid-template-columns: 30px minmax(0, 1fr); }
+  .visit-guide .vg-num { width: 28px; height: 28px; font-size: .85rem; }
+  .visit-guide .vg-step span.t { font-size: .9rem; line-height: 1.4; }
+  .visit-guide .vg-step b { font-size: .98rem; line-height: 1.3; margin-bottom: 3px; }
+  .visit-guide .vg-go { width: 18px; height: 18px; align-self: center; }
+  /* the FREE badge sits on its own line above the text instead of taking a column */
+  .visit-guide .vg-perk { display: block; }
+  .visit-guide .vg-num.vg-free { display: inline-grid; width: auto; height: 24px; margin-bottom: 8px; padding: 0 12px; }
+  .visit-guide .vg-card p { font-size: .95rem; }
+  .visit-guide .vg-actions .call-button { font-size: 1rem; padding: 15px 20px; }
+  .visit-guide .vg-tile { text-align: left; }
+  /* little animations on touch: steps slide in one after another, and press feedback */
+  .js-vg .visit-guide .vg-card .vg-step { opacity: 0; transform: translateX(-14px); }
+  .js-vg .visit-guide .vg-card.vg-in .vg-step { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+  .js-vg .visit-guide .vg-card.vg-in li:nth-child(1) .vg-step { transition-delay: .15s; }
+  .js-vg .visit-guide .vg-card.vg-in li:nth-child(2) .vg-step { transition-delay: .3s; }
+  .js-vg .visit-guide .vg-card.vg-in li:nth-child(3) .vg-step { transition-delay: .45s; }
+  .js-vg .visit-guide .vg-card.vg-in li:nth-child(4) .vg-step { transition-delay: .6s; }
+  .visit-guide a.vg-step:active { background: #f7f4ff; transform: scale(.98); transition: transform .12s ease; }
+  .visit-guide .call-button:active, .visit-guide .vg-wbtn:active { transform: scale(.97); }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) { .js-vg .visit-guide .vg-card .vg-step { opacity: 1; transform: none; } }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
