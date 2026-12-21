@@ -74,7 +74,10 @@
     #${ROOT_ID} .pnp-submit-row button span { color:#fff !important; }
     #${ROOT_ID} .pnp-tip:has(p:empty) { display:none; }
     #${ROOT_ID} .pnp-actions .pnp-status { margin:0; }
-    #${ROOT_ID} .pnp-urgent { margin:0; opacity:.9; }
+    #${ROOT_ID} .pnp-urgent { margin:0; display:flex; align-items:center; gap:.5em; text-align:left; }
+    #${ROOT_ID} .pnp-star { flex:0 0 auto; position:relative; top:-.09em; width:1.15em; height:1.15em; color:var(--pnp-purple); animation:pnpStarSpin 4s linear infinite; }
+    @keyframes pnpStarSpin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion:reduce) { #${ROOT_ID} .pnp-star { animation:none; } }
     @media (max-width:560px) { #${ROOT_ID} .pnp-actions { padding:1.2rem 1.1rem; } #${ROOT_ID} .pnp-submit-row button { width:100%; justify-content:center; } }
     @media (prefers-reduced-motion:reduce) { #${ROOT_ID} .pnp-bar i, #${ROOT_ID} .pnp-submit-row button svg { transition:none; } #${ROOT_ID} .pnp-actions[data-complete="true"] #pnp-submit { animation:none; } }
     #${ROOT_ID} button { min-height:48px; padding:.8rem 1.3rem; border:0; border-radius:9px; background:var(--pnp-purple); color:white !important; font:inherit; font-weight:750; cursor:pointer; }
@@ -257,7 +260,7 @@
             <span class="pnp-small">Your submission is sent to Paws n' Play and copied to the team.</span>
           </div>
           <p id="pnp-status" class="pnp-status" role="status" aria-live="polite"></p>
-          <p class="pnp-small pnp-urgent">Please do not use this form to submit urgent medical information.</p>
+          <p class="pnp-small pnp-urgent"><svg class="pnp-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>Please do not use this form to submit urgent medical information.</span></p>
         </div>
       </form>
     </section>
