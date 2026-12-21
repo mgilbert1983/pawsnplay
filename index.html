@@ -231,28 +231,31 @@ body { padding-bottom: 50px; }
 .account-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 10px;
+  padding: 5px 18px 5px 5px;
   border-radius: 999px;
   background-color: var(--white);
   color: var(--purple);
-  font-weight: 700;
-  font-size: 0.95rem;
   text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
-
+.account-link .al-ava { width: 36px; height: 36px; border-radius: 50%; background: var(--purple); display: grid; place-items: center; flex: none; transition: background-color 0.25s ease; }
+.account-link .al-ava svg { width: 20px; height: 20px; fill: #fff; transition: fill 0.25s ease; transform-origin: 50% 85%; }
+.account-link .al-txt { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; letter-spacing: .01em; line-height: 1; }
 .account-link:hover,
-.account-link:focus-visible {
-  background-color: var(--purple);
-  color: var(--white);
-  outline: none;
-}
+.account-link:focus-visible { background-color: var(--purple); color: var(--white); outline: none; }
+.account-link:hover .al-ava,
+.account-link:focus-visible .al-ava { background: var(--white); }
+.account-link:hover .al-ava svg,
+.account-link:focus-visible .al-ava svg { fill: var(--purple); animation: al-wave .7s ease-in-out 1; }
+.account-link:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--purple); }
+@keyframes al-wave { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .account-link:hover .al-ava svg, .account-link:focus-visible .al-ava svg { animation: none; } }
 
 @media (max-width: 600px) {
   .header-right { gap: 8px; }
-  .account-link { padding: 9px 11px; }
-  .account-link span { display: none; }
+  .account-link { padding: 4px; }
+  .account-link .al-txt { display: none; }
 }
 
 /* =========================================================
@@ -1608,7 +1611,7 @@ body { padding-bottom: 0 !important; }
 
 
   <div class="header-right">
-  <a href="account.html" class="account-link" aria-label="Sign in or open my account"><i class="fas fa-user" aria-hidden="true"></i><span>Account</span></a>
+  <a href="account.html" class="account-link" aria-label="Sign in or open my account"><span class="al-ava" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="4.2"/><path d="M3.8 21c.6-4.6 3.8-7 8.2-7s7.6 2.4 8.2 7z"/></svg></span><span class="al-txt">Account</span></a>
   <div class="menu">
     <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">
       <span></span>
@@ -2716,6 +2719,6 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
 <script src="paws-n-play-waiver.js?v=13" defer></script>
-<script src="pnp-rocking.js?v=1" defer></script>
+<script src="pnp-rocking.js?v=3" defer></script>
 </body>
 </html>

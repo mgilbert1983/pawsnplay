@@ -21,6 +21,11 @@
     if (io) io.observe(el);
   }
   [].slice.call(document.querySelectorAll("[data-rocking]")).forEach(register);
+  // Icons like these rock on their own, wherever they appear (including ones added to the page later).
+  var AUTO = ".cf-quick svg, .vg-ico svg, .strip svg, .perks svg, .kind svg, .hdr-link svg, .ico-rock";
+  function autoAll(root) { [].slice.call((root.querySelectorAll ? root : document).querySelectorAll(AUTO)).forEach(function (e) { if (!e.hasAttribute("data-rocking")) { e.setAttribute("data-rocking", "1"); register(e); } }); }
+  autoAll(document);
+  if ("MutationObserver" in window) new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) { if (n.matches && n.matches(AUTO)) { n.setAttribute("data-rocking", "1"); register(n); } autoAll(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
   window.PNPRocking = { add: register };
   var last = window.pageYOffset, running = false, t0 = 0;
   var STIFF = 90, DAMP = 6, KICK = 1.6, MAX = 16;   // spring feel: lower DAMP = more wobble
