@@ -39,7 +39,8 @@
     #${ROOT_ID} input:not([type=checkbox]):not([type=radio]), #${ROOT_ID} select, #${ROOT_ID} textarea { width:100%; min-height:44px; padding:.7rem .8rem; border:1px solid #f3b8f8; border-radius:8px; background:#fff; color:var(--pnp-purple) !important; font:inherit; text-align:left; }
     #${ROOT_ID} textarea { min-height:90px; resize:vertical; }
     #${ROOT_ID} input:focus, #${ROOT_ID} select:focus, #${ROOT_ID} textarea:focus { outline:3px solid rgba(123,104,238,.25); border-color:var(--pnp-purple); }
-    #${ROOT_ID} .pnp-checks { display:grid; width:100%; gap:.85rem; margin-top:.8rem; }
+    #${ROOT_ID} .pnp-checks { display:grid; width:100%; gap:.85rem; margin-top:1.6rem; }
+    #${ROOT_ID} .pnp-checks > .pnp-urgent { margin-top:.4rem; }
     #${ROOT_ID} .pnp-check { display:flex; align-items:flex-start; gap:.7rem; line-height:1.5; font-weight:400; width:100%; }
     #${ROOT_ID} .pnp-check input[type=checkbox], #${ROOT_ID} input[type=checkbox], #${ROOT_ID} input[type=radio] { accent-color:var(--pnp-purple) !important; }
     #${ROOT_ID} .pnp-check input[type=checkbox] { -webkit-appearance:none !important; appearance:none !important; width:1.6rem !important; height:1.6rem !important; min-height:0 !important; margin:0 !important; padding:0 !important; flex:0 0 auto; border:3px solid #f0a8f6 !important; border-radius:8px !important; background:#fff !important; cursor:pointer; position:relative; transition:background-color .15s, border-color .15s; }
@@ -174,7 +175,7 @@
             <label class="pnp-check"><input type="checkbox" name="Good Health Confirmation" value="Confirmed" required><span>My dog is currently in good health and, to the best of my knowledge, does not have a contagious illness, infection, parasites, vomiting, diarrhea, coughing or another condition that could put other dogs or people at risk.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Behaviour Disclosure Agreement" value="Agreed" required><span>I will immediately inform staff of known behavioural concerns, bite history, guarding behaviour, fear, anxiety or other information that could affect safety.</span></label>
             <label class="pnp-check"><input type="checkbox" name="Dogs In Heat Not Permitted" value="Acknowledged" required><span>I understand that dogs in heat are not permitted in the cafe lounge or indoor playground.</span></label>
-            <p class="pnp-small">Paws n' Play may refuse or discontinue access if a dog's health or behaviour presents a safety concern.</p>
+            <p class="pnp-small pnp-urgent"><svg class="pnp-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>Paws n' Play may refuse or discontinue access if a dog's health or behaviour presents a safety concern.</span></p>
           </div>
           <div class="pnp-field" style="margin-top:1rem"><label for="pnp-behaviour">Additional health or behaviour information (optional)</label><textarea id="pnp-behaviour" name="Additional Health or Behaviour Information" placeholder="Please disclose anything staff should know for safety."></textarea></div>
         </fieldset>

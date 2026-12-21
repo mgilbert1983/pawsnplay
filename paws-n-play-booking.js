@@ -48,7 +48,7 @@
   #${ROOT_ID} .row{display:flex;gap:.6rem;flex-wrap:wrap}#${ROOT_ID} .row .btn{margin-top:.6rem}
   #${ROOT_ID} .btn.alt{background:#fff;color:var(--p);border:2px solid var(--p)}
   #${ROOT_ID} [hidden]{display:none!important}
-  #${ROOT_ID} .chk{display:flex;gap:.6rem;align-items:flex-start;font-weight:600;margin-top:.8rem;cursor:pointer}
+  #${ROOT_ID} .chk{display:flex;gap:.6rem;align-items:flex-start;font-weight:600;margin-top:1.4rem;cursor:pointer}
   #${ROOT_ID} .chk input{width:auto;min-height:0;margin-top:.25rem;flex:0 0 auto}
   #${ROOT_ID} .walkbox{margin-top:1rem;padding:1rem;border:2px dashed #c9c1ff;border-radius:12px;background:#fff}
   #${ROOT_ID} .price{font-weight:700;color:var(--d)}
