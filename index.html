@@ -1158,7 +1158,7 @@ table.grooming-table.menu-info tbody tr.menu-sub td {
 .section.white .full-width-content { max-width: 1000px; margin: 0 auto; text-align: left; }
 .section.white .paw-header { justify-content: flex-start; text-align: left; margin: 10px 0 18px; }
 .section.white .centered-content { text-align: left; margin: 0 0 18px; }
-.section.white .centered-content p { max-width: none; width: 100%; margin: 0; text-align: left; }
+.section.white .centered-content p { max-width: none; width: 100%; margin: 0; text-align: justify; }
 .section.white .table-container { max-width: none; width: 100%; padding: 4px 0 14px; margin: 0 0 10px; }
 .section.white .party-tabs { max-width: none; width: 100%; margin: 0; }
 .section.white .ptablist { justify-content: flex-start; }
@@ -1177,7 +1177,7 @@ section.white #paws-n-play-waiver .pnp-card { max-width: none; width: 100%; marg
   .section.pink img,
   .section.pink .section-content { margin-left: 0; margin-right: 0; }
   .subsection.white .centered-content { text-align: left; }
-  .subsection.white .centered-content p { max-width: none; margin: 0; text-align: left; }
+  .subsection.white .centered-content p { max-width: none; margin: 0; text-align: justify; }
 }
 
 .hover-enlarge { transition: transform 0.3s ease; }
@@ -1261,7 +1261,7 @@ section.white #paws-n-play-waiver .pnp-card { max-width: none; width: 100%; marg
 
   /* White sections share the pink sections' narrow, centred column */
   .section.white .full-width-content { max-width: 304px; width: 100%; }
-  .section.white .centered-content p { text-align: justify; font-size: 0.95em; }
+  .section.white .centered-content p { text-align: justify; font-size: 0.9em; }
   .section.white > .centered-content { max-width: 304px; }
   .section.white .ptablist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .section.white .ptab { width: 100%; padding: 8px 6px; font-size: .88rem; line-height: 1.15; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; }
@@ -1317,7 +1317,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .parallax-on .three-column-section .column .col-photo img { inset: -15% 0; height: 130%; will-change: transform; }
 .three-column-section .column .col-ico { flex: none; position: relative; z-index: 1; width: 48px; height: 48px; margin: -24px 0 0 24px; border-radius: 50%; background: var(--purple); color: #fff; border: 4px solid var(--pink); display: grid; place-items: center; font-size: 1.1rem; box-sizing: content-box; }
 .three-column-section .column h2 { display: block; font-size: 1.5rem; line-height: 1.15; min-height: 2.3em; margin: 14px 24px 8px; text-align: left; text-wrap: balance; }
-.three-column-section .column p { margin: 0 24px 26px; max-width: none; width: auto; text-align: left; line-height: 1.6; }
+.three-column-section .column p { margin: 0 24px 26px; max-width: none; width: auto; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; line-height: 1.6; }
 @media (hover: hover) {
   .three-column-section .column:hover { transform: translateY(-4px); }
 }
@@ -1389,7 +1389,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .section.white .paw-header { position: relative; margin: 46px 0 20px; padding-bottom: 16px; color: var(--purple-deep); }
 .section.white .full-width-content > .paw-header:first-child { margin-top: 10px; }
 .section.white .paw-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 72px; height: 7px; border-radius: 4px; background: var(--ul, #f3b8f8); }
-.section.white .centered-content p { color: var(--purple-deep); line-height: 1.65; max-width: 74ch; }
+.section.white .centered-content p { color: var(--purple-deep); line-height: 1.65; max-width: none; width: 100%; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
 .section.white .table-container { margin: 0 0 14px; }
 .section.white table.grooming-table.menu-info { background: #fdf3fe; border-radius: 28px; padding: 6px 30px; }
 .section.white table.grooming-table.menu-info tbody tr { grid-template-columns: 220px 1fr; gap: 6px 32px; padding: 20px 0; border-bottom: 2px solid #fad4fc; align-items: start; }
@@ -1422,7 +1422,7 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 @media (max-width: 680px) {
   .section.white table.grooming-table.menu-table td.pm-price, .section.white table.grooming-table.menu-table td.pm-price.txt { white-space: normal; border-radius: 18px; font-size: 1rem; max-width: 8.5em; line-height: 1.2; }
   .section.white table.grooming-table.menu-table tbody tr, .section.white table.grooming-table.menu-table tbody tr:first-child, .section.white table.grooming-table.menu-table tbody tr:last-child { grid-template-columns: minmax(46%, 1fr) auto; }
-  .section.white .centered-content p, .section.white > .centered-content p { text-align: left; hyphens: none; }
+  .section.white .centered-content p, .section.white > .centered-content p { text-align: justify; hyphens: none; }
 }
 @media (prefers-reduced-motion: reduce) { .section.white table.grooming-table.menu-table tbody tr { transition: none; } .section.white table.grooming-table.menu-table tbody tr:hover { transform: none; } }
 
@@ -1813,7 +1813,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     </div>
 
     <div class="centered-content">
-      <p>All prices are subject to GST. <br> And that's the difference our walks make! Whether your dog thrives in a personalized solo excursion tailored to their pace or loves the fun of a safe, well-managed group adventure for socialization, we guarantee maximum mental and physical enrichment. Our goal is simple: to ensure every walk is a highlight of their day, bringing them back home happier, healthier, and delightfully tired from a truly joyful outing.</p>
+      <p>All prices are subject to GST. <br> That is the difference our walks make! Whether your dog thrives on a solo walk tailored to their pace or loves the fun of a safe, well-managed group adventure for socialization, we deliver plenty of mental and physical enrichment. Our goal is simple: to ensure every walk is a highlight of their day, bringing them back home happier, healthier, and delightfully tired from a truly joyful outing.</p>
     </div>
   </div>
 
@@ -1890,7 +1890,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     </div>
 
     <div class="centered-content">
-      <p>All prices are subject to GST. <br> And that's just the start! From our exhilarating Dog Daycare and stimulating Activity Groups to a relaxing stop at our Dog Cafe, a shopping spree in our fully stocked Dog Store, and a pampering session with our expert Grooming services, <b>Paws n' Play</b> is your dog's ultimate destination for fun, care, and everything in between! Come discover the full experience and give your best friend the best life.</p>
+      <p>All prices are subject to GST. <br> And that's just the start! From fun Dog Daycare and Activity Groups to a relaxing stop at our Dog Cafe, a shopping spree in our Dog Store, and expert Grooming, <b>Paws&nbsp;n'&nbsp;Play</b> is your dog's ultimate destination for fun, care, and everything in between! Come discover the full experience and give your best friend the best life.</p>
     </div>
   </div>
 </section>
@@ -2594,7 +2594,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=8" defer></script>
+<script src="paws-n-play-waiver.js?v=9" defer></script>
 <script src="pnp-rocking.js?v=1" defer></script>
 </body>
 </html>

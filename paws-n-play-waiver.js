@@ -28,7 +28,8 @@
     #${ROOT_ID} *, #${ROOT_ID} *::before, #${ROOT_ID} *::after { box-sizing:border-box; }
     #${ROOT_ID} .pnp-card { width:100%; max-width:900px; margin:2rem auto; padding:clamp(1rem,3vw,2rem); background:transparent; border:0; border-radius:0; box-shadow:none; }
     #${ROOT_ID} .pnp-intro { width:100%; margin:0 0 1.5rem; color:var(--pnp-purple) !important; line-height:1.65; text-align:left; }
-    #${ROOT_ID} p, #${ROOT_ID} label, #${ROOT_ID} legend, #${ROOT_ID} strong, #${ROOT_ID} span, #${ROOT_ID} .pnp-small, #${ROOT_ID} .pnp-legal, #${ROOT_ID} .pnp-note, #${ROOT_ID} .pnp-check span, #${ROOT_ID} .pnp-status { color:var(--pnp-purple) !important; text-align:left; text-justify:auto; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:anywhere; }
+    #${ROOT_ID} p, #${ROOT_ID} label, #${ROOT_ID} legend, #${ROOT_ID} strong, #${ROOT_ID} span, #${ROOT_ID} .pnp-small, #${ROOT_ID} .pnp-legal, #${ROOT_ID} .pnp-note, #${ROOT_ID} .pnp-check span, #${ROOT_ID} .pnp-status { color:var(--pnp-purple) !important; text-align:left; text-justify:auto; hyphens:none; -webkit-hyphens:none; overflow-wrap:break-word; }
+    #${ROOT_ID} p, #${ROOT_ID} .pnp-intro, #${ROOT_ID} .pnp-legal, #${ROOT_ID} .pnp-note, #${ROOT_ID} .pnp-how { text-align:justify; text-justify:inter-word; }
     #${ROOT_ID} p, #${ROOT_ID} .pnp-legal, #${ROOT_ID} .pnp-note, #${ROOT_ID} .pnp-intro { display:block; width:100%; max-width:none; }
     #${ROOT_ID} fieldset { display:block; width:100%; min-width:0; border:0; border-top:3px solid var(--pnp-line); margin:1.5rem 0 0; padding:1.25rem 0 0; }
     #${ROOT_ID} legend { max-width:100%; padding:0 .5rem 0 0; font-weight:750; font-size:1.08rem; }
