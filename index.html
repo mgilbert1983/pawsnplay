@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
 <!-- Fonts and icons -->
-<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rammetto+One&family=Montserrat:wght@600;700;800&family=League+Spartan:wght@900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
 <style>
@@ -42,7 +42,8 @@
   --pink: #fad4fc;
   --white: #ffffff;
   --sun: #ffd23f;
-  --font-display: 'League Spartan', sans-serif;
+  --font-display: 'Montserrat', 'League Spartan', sans-serif;
+  --font-head: 'Rammetto One', 'League Spartan', sans-serif;
   --font-body: 'Josefin Sans', sans-serif;
   --header-h: 100px;
 }
@@ -1587,6 +1588,21 @@ body { padding-bottom: 0 !important; }
 .cf-share select { width: 100%; min-height: 44px; padding: .6rem .8rem; border: 1px solid #f3b8f8; border-radius: 12px; background: #fff; color: var(--purple); font: inherit; }
 
 .centered-content p.waiver-intro, .section.white .centered-content p.waiver-intro { text-align: justify !important; text-align-last: left !important; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; max-width: none; width: 100%; line-height: 1.65; }
+
+/* =========================================================
+   FONTS: Rammetto One for headers, Montserrat bold for small bold text
+========================================================= */
+.section h2, .column h2, .subsection h3, .paw-header, .contact-title, .visit-guide h3, .store h2, .visit-guide .vg-title {
+  font-family: var(--font-head) !important; font-weight: 400 !important; font-synthesis: none; letter-spacing: 0 !important;
+  font-size: 1.75rem !important; line-height: 1.25 !important;
+}
+.three-column-section .column h2 { font-size: 1.3rem !important; line-height: 1.25 !important; }
+.account-link .al-txt, table.grooming-table td.pm-name, table.grooming-table td.pm-price, table.grooming-table td.mi-label { font-family: var(--font-display); font-weight: 700; }
+@media (max-width: 768px) {
+  .section h2, .column h2, .subsection h3, .paw-header, .contact-title, .visit-guide h3, .store h2, .visit-guide .vg-title { font-size: 1.3rem !important; text-align: center !important; }
+  .three-column-section .column h2 { font-size: 1.15rem !important; text-align: center !important; margin-left: 0 !important; margin-right: 0 !important; justify-content: center; }
+  .visit-guide .vg-quick h3 { text-align: center !important; }
+}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -1648,7 +1664,7 @@ body { padding-bottom: 0 !important; }
 
 <!-- HERO: named header. HEADER002 = 6-banner carousel. HEADER001 (the original Now Open! hero) is archived in pnp-header001.js. See HEADERS.md -->
 <div data-pnp-header="HEADER002" style="min-height:50vh"></div>
-<script src="pnp-headers.js?v=21"></script>
+<script src="pnp-headers.js?v=22"></script>
 <script src="pnp-header001.js?v=2"></script>
 
 <!-- BEFORE YOU VISIT: waiver rule, then two windows (café and lounge / playground and appointments) -->

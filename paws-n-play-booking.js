@@ -42,8 +42,8 @@
   #${ROOT_ID} .msg{font-weight:650;margin:.8rem 0 0;max-width:none}
   #${ROOT_ID} .trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
   #${ROOT_ID} .watch{background:var(--pink);border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:1.5rem}
-  #${ROOT_ID} .watch h3{margin:0 0 .3rem;font-family:'League Spartan',sans-serif;font-size:1.4rem;text-align:left!important}
-  #${ROOT_ID} .clock{font-family:'League Spartan',sans-serif;font-weight:900;font-size:clamp(2.6rem,9vw,4.2rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--d);margin:.4rem 0}
+  #${ROOT_ID} .watch h3{margin:0 0 .3rem;font-family:'Rammetto One',sans-serif;font-weight:400;font-size:1.15rem;text-align:left!important}
+  #${ROOT_ID} .clock{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(2.6rem,9vw,4.2rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--d);margin:.4rem 0}
   #${ROOT_ID} .clock.warn{color:#b45309}#${ROOT_ID} .clock.over{color:#b91c1c}
   #${ROOT_ID} .row{display:flex;gap:.6rem;flex-wrap:wrap}#${ROOT_ID} .row .btn{margin-top:.6rem}
   #${ROOT_ID} .btn.alt{background:#fff;color:var(--p);border:2px solid var(--p)}

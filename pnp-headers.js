@@ -102,7 +102,7 @@
 
   /* ---------- HEADER002 look ---------- */
   var CSS = [
-    ".pnp-h2{--pink:#fad4fc;--purple:#7b68ee;--deep:#7b68ee;--blue:#7b68ee;position:relative;width:100%;height:50vh;min-height:300px;overflow:hidden;background:var(--pink);font-family:'League Spartan',sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}",
+    ".pnp-h2{--pink:#fad4fc;--purple:#7b68ee;--deep:#7b68ee;--blue:#7b68ee;position:relative;width:100%;height:50vh;min-height:300px;overflow:hidden;background:var(--pink);font-family:'Montserrat',sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none}",
     ".pnp-h2 *{box-sizing:border-box}",
     ".pnp-h2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     ".pnp-h2-slide{position:absolute;inset:0;overflow:hidden;will-change:transform}",
@@ -113,7 +113,7 @@
     ".pnp-h2 .ref{--rink:#7b68ee;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,32px);padding:0 clamp(64px,8.5vw,140px);color:var(--rink);text-align:left}",
     ".pnp-h2 .ref *{text-align:left}",
     ".pnp-h2 .ref-head{flex:1 1 0;min-width:0}",
-    ".pnp-h2 .ref h2{margin:0 0 .15em;font-family:'League Spartan',sans-serif;font-weight:900;font-size:clamp(26px,min(10cqh,3.6vw),54px);line-height:1.02;color:var(--rink)}",
+    ".pnp-h2 .ref h2{margin:0 0 .15em;font-family:'Rammetto One',sans-serif;font-weight:400;font-size:clamp(20px,min(8cqh,2.9vw),42px);line-height:1.1;color:var(--rink)}",
     ".pnp-h2 .ref h2 span{display:block;white-space:nowrap}",
     ".pnp-h2 .ref h2 em{white-space:nowrap;position:relative;display:block;width:max-content;max-width:100%;margin-top:.04em;font-style:normal;transform:rotate(-2deg);transform-origin:left center;z-index:0}",
     ".pnp-h2 .ref h2 em::before{content:'';position:absolute;z-index:-1;left:-.1em;right:-.12em;bottom:.02em;height:46%;background:var(--pink);border-radius:4px}",
@@ -132,9 +132,9 @@
     ".pnp-h2 .ref .rt-body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 5px;line-height:1.1}",
     ".pnp-h2 .ref .rt-body,.pnp-h2 .ref .rt-body *{text-align:center}",
     ".pnp-h2 .ref .rt-body small{display:block;width:100%;padding-bottom:2px;border-bottom:1.5px solid rgba(91,71,207,.45);font-size:clamp(7px,2cqh,11px);font-weight:800;letter-spacing:.2em;text-transform:uppercase}",
-    ".pnp-h2 .ref .rt-body strong{font-family:'League Spartan',sans-serif;font-size:clamp(14px,4.8cqh,24px);line-height:1;margin:4px 0 3px;white-space:nowrap;text-transform:uppercase}",
+    ".pnp-h2 .ref .rt-body strong{font-family:'Montserrat',sans-serif;font-size:clamp(14px,4.8cqh,24px);line-height:1;margin:4px 0 3px;white-space:nowrap;text-transform:uppercase}",
     ".pnp-h2 .ref .rt-body span{display:block;width:100%;padding-top:2px;border-top:1.5px solid rgba(91,71,207,.45);font-size:clamp(8px,2.4cqh,13px);font-weight:700;letter-spacing:.04em}",
-    ".pnp-h2 .ref-arrow{flex:0 0 auto;z-index:2;margin:0 clamp(4px,1vw,12px);color:var(--rink);font-family:'League Spartan',sans-serif;font-size:clamp(22px,7cqh,40px);line-height:1;font-weight:900}",
+    ".pnp-h2 .ref-arrow{flex:0 0 auto;z-index:2;margin:0 clamp(4px,1vw,12px);color:var(--rink);font-family:'Montserrat',sans-serif;font-size:clamp(22px,7cqh,40px);line-height:1;font-weight:900}",
     ".pnp-h2 .ref .pnp-dog{margin-left:clamp(0px,.6vw,10px)}",
     "@media (prefers-reduced-motion:reduce){.pnp-h2 .ref-star,.pnp-h2 .ref-ticket{animation:none}}",
     /* the coffee tickets, copied from the home page referral band */

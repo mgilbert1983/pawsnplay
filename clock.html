@@ -6,7 +6,7 @@
 <title>Clock Station | Paws n' Play</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/mgilbert1983/pawsnplay/main/WEBSITE_FAVICON.jpg">
-<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rammetto+One&family=Montserrat:wght@600;700;800&family=League+Spartan:wght@700;900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root { --purple:#7b68ee; --deep:#7b68ee; --pink:#fad4fc; --good:#1f9d55; --bad:#c0392b; --ink:#7b68ee; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -14,14 +14,14 @@ html, body { margin: 0; min-height: 100%; background: #fff; color: var(--ink); f
 body { display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
 header { background: var(--pink); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 header img { height: 38px; }
-#clock { font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 2rem; color: var(--deep); }
+#clock { font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 2rem; color: var(--deep); }
 main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 24px 20px 40px; }
-h1 { font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 2.2rem; margin: 6px 0 4px; color: var(--purple); }
+h1 { font-family: "Rammetto One", sans-serif; font-weight: 400; font-synthesis: none; font-size: 1.7rem; margin: 6px 0 4px; color: var(--purple); }
 p.sub { margin: 0 0 20px; color: var(--deep); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .person { border: 3px solid var(--purple); border-radius: 20px; background: #fff; color: var(--deep); padding: 20px 14px; text-align: center; cursor: pointer; font: inherit; min-height: 112px; }
 .person:active { transform: scale(.97); }
-.person .nm { display: block; font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 1.5rem; }
+.person .nm { display: block; font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 1.5rem; }
 .person .st { display: block; margin-top: 6px; font-size: .95rem; font-weight: 700; }
 .person.in { background: #eafaf1; border-color: var(--good); }
 .person.in .st { color: var(--good); }
@@ -31,20 +31,20 @@ p.sub { margin: 0 0 20px; color: var(--deep); }
 .dots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--purple); display: block; }
 .dots i.on { background: var(--purple); }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.keys button { font: 800 1.8rem "League Spartan", sans-serif; padding: 18px 0; border-radius: 18px; border: 3px solid var(--purple); background: #fff; color: var(--deep); cursor: pointer; }
+.keys button { font: 800 1.8rem "Montserrat", sans-serif; padding: 18px 0; border-radius: 18px; border: 3px solid var(--purple); background: #fff; color: var(--deep); cursor: pointer; }
 .keys button:active { background: var(--purple); color: #fff; }
 .keys button.ghost { border-color: transparent; font-size: 1.1rem; }
 .msg { min-height: 1.6em; margin: 12px 0 0; font-weight: 700; }
 .msg.bad { color: var(--bad); }
 .back { margin-top: 18px; background: none; border: 0; color: var(--deep); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 10px; }
 .result { text-align: center; padding: 50px 10px; }
-.result .big { font-family: "League Spartan", sans-serif; font-weight: 900; font-size: 3rem; }
+.result .big { font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 3rem; }
 .result.in .big { color: var(--good); } .result.out .big { color: var(--deep); }
 .result p { font-size: 1.4rem; margin: 10px 0; }
 form.login { max-width: 380px; margin: 30px auto; }
 form.login label { display: block; margin: 12px 0 4px; font-weight: 700; }
 form.login input { width: 100%; font: inherit; padding: 12px; border: 2px solid var(--purple); border-radius: 12px; }
-button.go { margin-top: 18px; width: 100%; font: 800 1.1rem "League Spartan", sans-serif; padding: 14px; border-radius: 999px; border: 0; background: var(--purple); color: #fff; cursor: pointer; }
+button.go { margin-top: 18px; width: 100%; font: 800 1.1rem "Montserrat", sans-serif; padding: 14px; border-radius: 999px; border: 0; background: var(--purple); color: #fff; cursor: pointer; }
 footer { text-align: center; padding: 14px; font-size: .85rem; color: #7a6fb0; }
 footer button { background: none; border: 0; font: inherit; color: #7a6fb0; text-decoration: underline; cursor: pointer; }
 .hidden { display: none !important; }
