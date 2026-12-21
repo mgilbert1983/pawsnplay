@@ -1553,6 +1553,11 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .subsection.white > .centered-content:last-child, .subsection.white > .centered-content:last-child > .centered-content:last-child { margin-bottom: 0; }
 .section.white.visit-guide { padding-bottom: 72px !important; }
 .subsection.white .centered-content p { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
+
+.gst-line { display: flex !important; align-items: center; gap: .45em; margin: 0 0 .5em !important; text-align: left !important; }
+.gst-star { flex: 0 0 auto; width: 1.15em; height: 1.15em; color: var(--purple); animation: gst-spin 4s linear infinite; }
+@keyframes gst-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gst-star { animation: none; } }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -1821,7 +1826,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     </div>
 
     <div class="centered-content">
-      <p>All prices are subject to GST. <br> That is the difference our walks make! Whether your dog thrives on a solo walk tailored to their pace or loves the fun of a safe, <span class="nb">well-managed</span> group adventure for socialization, we deliver plenty of mental and physical enrichment. Our goal is simple: to ensure every walk is a highlight of their day, bringing them back home happier, healthier, and delightfully tired from a truly joyful outing.</p>
+      <p class="gst-line"><svg class="gst-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>All prices are subject to GST.</span></p>
+      <p>That is the difference our walks make! Whether your dog thrives on a solo walk tailored to their pace or loves the fun of a safe, <span class="nb">well-managed</span> group adventure for socialization, we deliver plenty of mental and physical enrichment. Our goal is simple: to ensure every walk is a highlight of their day, bringing them back home happier, healthier, and delightfully tired from a truly joyful outing.</p>
     </div>
   </div>
 
@@ -1898,7 +1904,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     </div>
 
     <div class="centered-content">
-      <p>All prices are subject to GST. <br> And that's just the start! From fun Dog Daycare and Activity Groups to a relaxing stop at our Dog Cafe, a shopping spree in our Dog Store, and expert Grooming, <b>Paws&nbsp;n'&nbsp;Play</b> is your dog's ultimate destination for fun, care, and everything in between! Come discover the full experience and give your best friend the best life.</p>
+      <p class="gst-line"><svg class="gst-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg><span>All prices are subject to GST.</span></p>
+      <p>And that's just the start! From fun Dog Daycare and Activity Groups to a relaxing stop at our Dog Cafe, a shopping spree in our Dog Store, and expert Grooming, <b>Paws&nbsp;n'&nbsp;Play</b> is your dog's ultimate destination for fun, care, and everything in between! Come discover the full experience and give your best friend the best life.</p>
     </div>
   </div>
 </section>
