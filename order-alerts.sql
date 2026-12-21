@@ -28,6 +28,10 @@ begin
       case when coalesce(new.pickup_date, '') <> '' then 'Pickup date: ' || new.pickup_date else 'Pickup: no date chosen' end,
       case when coalesce(new.notes, '') <> '' then 'Cake / order notes: ' || new.notes else 'No notes were left.' end,
       'Paid online: $' || to_char(new.total_cents / 100.0, 'FM999990.00') || ' (tax included)',
+      case when coalesce(new.pickup_date, '') ~ '^\d{4}-\d{2}-\d{2}$'
+        then 'Add to Google Calendar: https://calendar.google.com/calendar/render?action=TEMPLATE&text=' || replace(regexp_replace('PICKUP ' || coalesce(new.buyer_name, '') || ' ' || coalesce(its, ''), '[^A-Za-z0-9 ]', '', 'g'), ' ', '+')
+             || '&dates=' || to_char(new.pickup_date::date, 'YYYYMMDD') || '/' || to_char(new.pickup_date::date + 1, 'YYYYMMDD')
+        else 'No pickup date, so nothing to add to the calendar.' end,
       'It is also in the Staff Area under Purchases. The customer gets their Square receipt by email automatically.'
     ];
     perform public._pnp_mail(cfg.staff_email, subj, head, lines, null);
