@@ -1561,7 +1561,9 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .subsection.white .centered-content p { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
 
 .gst-line { display: flex !important; align-items: center; gap: .45em; margin: 0 0 .5em !important; text-align: left !important; }
-.gst-star { flex: 0 0 auto; position: relative; top: -.09em; width: 1.15em; height: 1.15em; color: var(--purple); animation: gst-spin 4s linear infinite; }
+.gst-star { flex: 0 0 auto; position: relative; top: -.09em; width: 1.15em; height: 1.15em; color: #e79ff0; animation: gst-spin 4s linear infinite; }
+/* body asterisks are pink, but on a white background they must be purple (pink disappears there) */
+.section.white .gst-star, .subsection.white .gst-star, .visit-guide .vg-title .gst-star { color: var(--purple); }
 @keyframes gst-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gst-star { animation: none; } }
 
@@ -2733,7 +2735,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=13" defer></script>
+<script src="paws-n-play-waiver.js?v=14" defer></script>
 <script src="pnp-rocking.js?v=3" defer></script>
 </body>
 </html>

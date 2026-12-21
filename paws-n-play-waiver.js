@@ -75,7 +75,7 @@
     #${ROOT_ID} .pnp-tip:has(p:empty) { display:none; }
     #${ROOT_ID} .pnp-actions .pnp-status { margin:0; }
     #${ROOT_ID} .pnp-urgent { margin:0; display:flex; align-items:center; gap:.5em; text-align:left; }
-    #${ROOT_ID} .pnp-star { flex:0 0 auto; position:relative; top:-.09em; width:1.15em; height:1.15em; color:var(--pnp-purple); animation:pnpStarSpin 4s linear infinite; }
+    #${ROOT_ID} .pnp-star { flex:0 0 auto; position:relative; top:-.09em; width:1.15em; height:1.15em; color:#e79ff0; animation:pnpStarSpin 4s linear infinite; }
     @keyframes pnpStarSpin { to { transform:rotate(360deg); } }
     @media (prefers-reduced-motion:reduce) { #${ROOT_ID} .pnp-star { animation:none; } }
     @media (max-width:560px) { #${ROOT_ID} .pnp-actions { padding:1.2rem 1.1rem; } #${ROOT_ID} .pnp-submit-row button { width:100%; justify-content:center; } }
