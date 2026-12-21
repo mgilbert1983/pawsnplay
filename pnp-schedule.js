@@ -10,7 +10,7 @@
     return [["Morning", STORE.open, hm(m)], ["Afternoon", hm(m), STORE.close], ["Full day", STORE.open, STORE.close]];
   }
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  var S = {}, root, board, dlg, staff = [], byId = {}, weekStart, data = { shifts: [], closures: [], off: [], appts: [] }, mine = [], ready = false;
+  var S = {}, root, board, calBox, dlg, staff = [], byId = {}, weekStart, data = { shifts: [], closures: [], off: [], appts: [] }, mine = [], ready = false;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
@@ -142,6 +142,27 @@
       R + ".flag.shutflag{color:var(--mute);background:#fff}",
       R + ".nothing{color:var(--mute);font-size:.88rem;padding:2px 0}",
       R + ".sch-hours{display:grid;grid-template-columns:1fr auto;gap:6px 16px;max-width:420px}",
+      R + ".cal-wrap{overflow-x:auto;border:2px solid var(--pk);border-radius:20px;background:#fff}",
+      R + ".cal-grid{min-width:760px}",
+      R + ".cal-head,#sch-root .cal-cols{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr))}",
+      R + ".cal-head{background:var(--pk);border-radius:18px 18px 0 0}",
+      R + ".cal-dh{padding:10px 4px;text-align:center;font-weight:700;color:var(--ink);font-size:.9rem}",
+      R + ".cal-dh.today{background:var(--pk3)}",
+      R + ".cal-gutter{position:relative}",
+      R + ".cal-gutter span{position:absolute;right:8px;transform:translateY(-50%);font-size:.72rem;font-weight:700;color:var(--mute);background:#fff;padding:0 2px}",
+      R + ".cal-gutter span:first-child{transform:none}",
+      R + ".cal-col{position:relative;border-left:1px solid var(--pk)}",
+      R + ".cal-col.today{background:var(--pk2)}",
+      R + ".cal-col.shut{background:var(--pk2)}",
+      R + ".cal-line{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--pk)}",
+      R + ".cal-shut{position:absolute;top:8px;left:0;right:0;text-align:center;font-style:normal;font-weight:700;color:var(--mute);font-size:.8rem}",
+      R + ".cal-b{position:absolute;box-sizing:border-box;border-radius:10px;padding:3px 6px;overflow:hidden;font-size:.74rem;line-height:1.2;color:var(--ink)}",
+      R + ".cal-b b{display:block;color:inherit;overflow:hidden;word-break:break-word}",
+      R + ".cal-b small{display:block;color:inherit;opacity:.9;overflow:hidden;word-break:break-word}",
+      R + ".cal-b.shift{background:var(--pk);box-shadow:inset 4px 0 0 var(--pk3)}",
+      R + ".cal-b.shift.me{background:var(--pk3)}",
+      R + ".cal-b.appt{background:#7b68ee;color:#fff;z-index:2}",
+      R + ".cal-b.appt b,#sch-root .cal-b.appt small{color:#fff}",
       R + ".sch-key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.82rem;margin:16px 0 24px;color:var(--mute)}",
       R + ".sch-key span{display:inline-flex;align-items:center;gap:6px}",
       R + ".sch-key i{width:14px;height:14px;border-radius:0;display:inline-block}",
@@ -264,7 +285,53 @@
       items.forEach(function (x) { add(day, x.node); });
       add(board, day);
     })(addDays(weekStart, i), i);
-    paintHours(); paintMine();
+    paintGrid(); paintHours(); paintMine();
+  }
+
+
+  /* ---------- week calendar: hours down the side, days across, shifts and appointments as blocks ---------- */
+  function paintGrid() {
+    if (!calBox) return;
+    calBox.textContent = "";
+    var today = ymdOf(new Date()), PX = 44;
+    var lo = Math.floor(toMin(STORE.open) / 60), hi = Math.ceil(toMin(STORE.close) / 60);
+    function inc(m) { var h = Math.floor(m / 60); if (h < lo) lo = h; if (Math.ceil(m / 60) > hi) hi = Math.ceil(m / 60); }
+    data.shifts.forEach(function (sh) { var y = ymdOf(new Date(sh.start_time)), r = shiftRange(sh, y); inc(r[0]); inc(Math.min(r[1], 1440)); });
+    data.appts.forEach(function (a) { inc(toMin(hmOf(new Date(a.start_time)))); inc(toMin(hmOf(new Date(a.end_time))) || 1440); });
+    lo = Math.max(0, lo); hi = Math.min(24, Math.max(hi, lo + 1));
+    var H = (hi - lo) * PX;
+    var wrap = el("div", "cal-wrap"), g = el("div", "cal-grid");
+    var head = el("div", "cal-head"); add(head, el("span", "cal-corner"));
+    var cols = el("div", "cal-cols"), gut = el("div", "cal-gutter"); gut.style.height = H + "px";
+    for (var h = lo; h < hi; h++) { var l = el("span", null, nice12(("0" + h).slice(-2) + ":00")); l.style.top = ((h - lo) * PX) + "px"; add(gut, l); }
+    add(cols, gut);
+    for (var i = 0; i < 7; i++) (function (ymd) {
+      var d = ymdOf(new Date()) === ymd, shut = STORE.closed.indexOf(dowOf(ymd)) >= 0;
+      var hd = el("div", "cal-dh" + (d ? " today" : ""), niceDay(ymd)); add(head, hd);
+      var col = el("div", "cal-col" + (d ? " today" : "") + (shut ? " shut" : "")); col.style.height = H + "px";
+      for (var q = lo; q < hi; q++) { var ln = el("i", "cal-line"); ln.style.top = ((q - lo) * PX) + "px"; add(col, ln); }
+      if (shut) add(col, el("em", "cal-shut", "Closed"));
+      function block(cls, a, b, title, sub, tip) {
+        var top = Math.max(0, (a - lo * 60)) / 60 * PX, ht = Math.max(22, (Math.min(b, hi * 60) - Math.max(a, lo * 60)) / 60 * PX - 2);
+        var n = el("div", "cal-b " + cls); n.style.top = top + "px"; n.style.height = ht + "px"; n.title = tip || title;
+        add(n, el("b", null, title)); if (sub) add(n, el("small", null, sub)); add(col, n); return n;
+      }
+      var items = [];
+      data.shifts.forEach(function (sh) { if (ymdOf(new Date(sh.start_time)) !== ymd) return; var r = shiftRange(sh, ymd); items.push({ t: "s", a: r[0], b: r[1], o: sh }); });
+      data.appts.forEach(function (ap) { if (ymdOf(new Date(ap.start_time)) !== ymd) return; var a = toMin(hmOf(new Date(ap.start_time))), b = toMin(hmOf(new Date(ap.end_time))) || 1440; if (b <= a) b = a + 60; items.push({ t: "a", a: a, b: b, o: ap }); });
+      /* side-by-side lanes for overlapping blocks */
+      items.sort(function (x, y) { return x.a - y.a || x.b - y.b; });
+      var lanes = [];
+      items.forEach(function (it) { var k = 0; while (lanes[k] && lanes[k] > it.a) k++; lanes[k] = it.b; it.lane = k; });
+      items.forEach(function (it) {
+        var nL = lanes.length, n;
+        if (it.t === "s") { var sh = it.o; n = block("shift" + (sh.user_id === S.me.id ? " me" : ""), it.a, it.b, first(sh.user_id), nice12(("0" + Math.floor(it.a / 60)).slice(-2) + ":" + ("0" + (it.a % 60)).slice(-2)) + " to " + nice12(("0" + Math.floor((it.b % 1440) / 60)).slice(-2) + ":" + ("0" + (it.b % 60)).slice(-2)), who(sh.user_id) + " " + span(new Date(sh.start_time), new Date(sh.end_time))); }
+        else { var ap = it.o; n = block("appt", it.a, it.b, nice12(hmOf(new Date(ap.start_time))) + " " + (ap.service || "Booking"), [ap.dog_name, ap.owner_name].filter(Boolean).join(" - ")); }
+        n.style.left = "calc(" + (it.lane * 100 / nL) + "% + 2px)"; n.style.width = "calc(" + (100 / nL) + "% - 4px)";
+      });
+      add(cols, col);
+    })(addDays(weekStart, i));
+    add(g, head); add(g, cols); add(wrap, g); add(calBox, wrap);
   }
 
   function shiftNode(sh) {
@@ -716,6 +783,8 @@
         btn("+ Time off / sick day", "alt", function () { openOff(null, weekStart); }), btn("+ Closed / block off time", "alt", function () { openClosure(null, weekStart); }), btn("Copy last week", "alt", openCopy));
       add(root, tools);
     }
+    var calCard = el("div", "sch-card sch-calcard"); add(calCard, el("h3", null, "Week calendar")); add(calCard, el("p", "note", "Who is working and what is booked, hour by hour. Pink blocks are staff shifts, purple blocks are appointments."));
+    calBox = el("div", "sch-cal"); calBox.id = "sch-cal"; add(calCard, calBox); add(root, calCard);
     board = el("div", "sch-board"); board.id = "sch-board"; add(root, board);
     var key = el("div", "sch-key"); [["#fad4fc", "Shift"], ["#f3b8f8", "Your shift"], ["#fff", "Time off"], ["#e9e4ff", "Sick"], ["#fdf0fe", "Closed"], ["#fff", "Booking"]].forEach(function (k) { var sp = el("span"), i = el("i"); i.style.background = k[0]; if (k[0] === "#fff") i.style.border = "1.5px solid #f3b8f8"; add(sp, i, document.createTextNode(k[1])); add(key, sp); });
     add(root, key);

@@ -493,7 +493,8 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 .app-header .hdr-link, .app-header .hdr-link:hover, .app-header .hdr-link:focus-visible { background: transparent !important; padding: 0; min-height: 44px; width: 44px; justify-content: center; border-radius: 12px; }
 .app-header .hdr-link span { display: none; }
 .app-header .hdr-link svg { width: 34px; height: 34px; transition: transform .2s; }
-.app-header .hdr-link:hover svg, .app-header .hdr-link:focus-visible svg { transform: scale(1.12); }
+.app-header .hdr-link svg { transform-origin: 50% 55%; }
+.app-header .hdr-link:hover svg, .app-header .hdr-link:focus-visible svg { transform: rotate(5deg) !important; }
 @media (min-width: 961px) {
   .tabs, .pickbox { margin: 0 0 18px; padding: 16px 18px; background: var(--pink); border-left: 6px solid var(--purple); }
 .pickbox h3 { margin: 0 0 8px; }
@@ -509,6 +510,9 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 }
 .tabs-spacer { display: none; margin-top: 8px; }
 .tabs.docked { position: fixed !important; z-index: 210; margin: 0 !important; box-sizing: border-box; background: transparent !important; }
+.tabs.docked.compact .tl { display: none !important; }
+.tabs.docked.compact button { min-height: 0 !important; padding: 4px 2px !important; }
+.tabs.docked.compact .ti { width: 28px; height: 28px; }
 .tabs.docked::before { position: absolute; top: 0; bottom: 0; height: auto; left: calc(-1 * var(--nl, 0px)); width: 100vw; margin: 0; background: var(--pink); clip-path: inset(var(--clip, 0px) 0 0 0); }
 body.staff .dogpic { box-shadow: none !important; }
 body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
@@ -674,19 +678,12 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 </head>
 <body class="staff">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <clipPath id="gcal-clip"><rect x="5" y="5" width="38" height="38" rx="5"/></clipPath>
   <symbol id="gcal-icon" viewBox="0 0 48 48">
-    <g clip-path="url(#gcal-clip)">
-      <rect x="5" y="5" width="38" height="38" fill="#fff"/>
-      <path d="M5 5h38v9H14v29H5z" fill="#4285f4"/>
-      <rect x="34" y="5" width="9" height="9" fill="#1967d2"/>
-      <rect x="34" y="14" width="9" height="20" fill="#fbbc04"/>
-      <rect x="14" y="34" width="20" height="9" fill="#34a853"/>
-      <rect x="5" y="34" width="9" height="9" fill="#188038"/>
-      <path d="M34 34h9L34 43z" fill="#ea4335"/>
-      <path d="M43 34v9h-9z" fill="#c5221f" opacity=".0"/>
-    </g>
-    <text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" fill="#4285f4">31</text>
+    <rect x="5" y="8" width="38" height="35" rx="9" fill="#fad4fc"/>
+    <path d="M5 21v-4a9 9 0 019-9h20a9 9 0 019 9v4z" fill="#7b68ee"/>
+    <rect x="14" y="3" width="5" height="11" rx="2.5" fill="#7b68ee" stroke="#fff" stroke-width="2"/>
+    <rect x="29" y="3" width="5" height="11" rx="2.5" fill="#7b68ee" stroke="#fff" stroke-width="2"/>
+    <text x="24" y="38" text-anchor="middle" font-family="'League Spartan','Josefin Sans',Arial,sans-serif" font-weight="800" font-size="17" fill="#7b68ee">31</text>
   </symbol></defs></svg>
 <header class="app-header">
   <a class="logo" href="index.html#top" aria-label="Paws n' Play, back to the website"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
@@ -1345,7 +1342,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
 <script src="pnp-config.js?v=5"></script>
 <script src="pnp-rocking.js?v=2" defer></script>
-<script src="pnp-schedule.js?v=10"></script>
+<script src="pnp-schedule.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -4084,30 +4081,33 @@ function noteAnswers(ans) {
     var sp = document.createElement("div"); sp.className = "tabs-spacer"; nav.parentNode.insertBefore(sp, nav);
     var logo = hdr.querySelector(".logo"), right = hdr.querySelector(".header-right");
     nav.querySelectorAll("button").forEach(function (b) { if (!b.title) b.title = b.textContent.replace(/\s+/g, " ").trim(); });
-    var docked = false, fullH = 0, raf = 0;
+    var docked = false, origH = 0, raf = 0;
     function undock() {
       if (!docked) return; docked = false;
-      nav.classList.remove("docked"); sp.style.display = "none";
+      nav.classList.remove("docked", "compact"); sp.style.display = "none";
       ["top", "left", "width", "height", "--nl", "--clip"].forEach(function (k) { nav.style.removeProperty(k); });
     }
     function update() {
       raf = 0;
       var app = document.getElementById("app");
-      if (!app || app.classList.contains("hidden")) { undock(); return; }
+      if (!app || app.classList.contains("hidden") || window.innerWidth < 961) { undock(); return; }
       var H = hdr.offsetHeight;
-      var src = docked ? sp : nav;
-      var slot = src.getBoundingClientRect();
-      var cl = logo.getBoundingClientRect().right + 24, cr = right.getBoundingClientRect().left - 24;
-      var ok = window.innerWidth >= 961 && slot.left >= cl && slot.right <= cr;
-      if (!ok || slot.top >= H) { undock(); return; }
+      var slot = (docked ? sp : nav).getBoundingClientRect();
+      if (slot.top >= H) { undock(); return; }
       if (!docked) {
-        fullH = nav.offsetHeight; sp.style.height = fullH + "px"; sp.style.display = "block";
+        origH = nav.offsetHeight; sp.style.height = origH + "px"; sp.style.display = "block";
         nav.classList.add("docked"); docked = true;
         slot = sp.getBoundingClientRect();
       }
-      var fTop = (H - fullH) / 2, top = Math.max(slot.top, fTop), st = nav.style;
-      st.top = top + "px"; st.left = slot.left + "px"; st.width = slot.width + "px"; st.height = fullH + "px";
-      st.setProperty("--nl", slot.left + "px"); st.setProperty("--clip", Math.max(0, H - top) + "px");
+      /* room between the logo and the right-hand buttons; if the full bar does not fit, shrink it to icons only */
+      var cl = logo.getBoundingClientRect().right + 20, cr = right.getBoundingClientRect().left - 20, avail = cr - cl;
+      var compact = slot.width > avail;
+      nav.classList.toggle("compact", compact);
+      var w = compact ? avail : slot.width, h = compact ? Math.min(origH, 58) : origH;
+      var left = Math.min(Math.max(slot.left, cl), cr - w);
+      var fTop = (H - h) / 2, top = Math.max(slot.top, fTop), st = nav.style;
+      st.top = top + "px"; st.left = left + "px"; st.width = w + "px"; st.height = h + "px";
+      st.setProperty("--nl", left + "px"); st.setProperty("--clip", Math.max(0, H - top) + "px");
     }
     function req() { if (!raf) raf = requestAnimationFrame(update); }
     window.addEventListener("scroll", req, { passive: true });
