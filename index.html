@@ -1545,6 +1545,14 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .paw-header.pp-wrap .popper { width: 1.9em; height: 1.9em; margin: -.55em 0 -.35em -.45em; filter: none; }
 .paw-header.pp-wrap .popper svg { transform: none; }
 @media (prefers-reduced-motion: reduce) { .pp-wrap .popper, .pp-wrap .popper .body, .pp-wrap .popper .burst { animation: none; } .pp-wrap .popper .c { animation: none; opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1.5); } }
+
+/* Even rhythm for every white block: small gap above, roomier gap below */
+.section.white, .subsection.white { padding-top: 24px !important; padding-bottom: 72px !important; }
+.nb { white-space: nowrap; }
+.subsection.white > .centered-content:first-child { margin-top: 0; }
+.subsection.white > .centered-content:last-child, .subsection.white > .centered-content:last-child > .centered-content:last-child { margin-bottom: 0; }
+.section.white.visit-guide { padding-bottom: 72px !important; }
+.subsection.white .centered-content p { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -1667,7 +1675,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   <img src="https://iili.io/Kkuc8j1.md.png" alt="Dog Cafe" width="275" height="275" decoding="async">
   <div class="section-content">
     <h2>Sip. Stay. Play.</h2>
-    <p>Welcome to Vancouver's newest Dog Café! At Paws n' Play, we've created a cozy, canine-friendly space where pups and their people can unwind, connect, and paws for a treat. With tail-wagging vibes, off-leash zones, and delicious drinks for humans, it's the ulti-mutt hangout. Come for the coffee, stay for the company ... because every good day starts with a wag and a woof.</p>
+    <p>Welcome to Vancouver's newest Dog Café! At Paws n' Play, we've created a cozy, <span class="nb">canine-friendly</span> space where pups and their people can unwind, connect, and paws for a treat. With <span class="nb">tail-wagging</span> vibes, <span class="nb">off-leash</span> zones, and delicious drinks for humans, it's the <span class="nb">ulti-mutt</span> hangout. Come for the coffee, stay for the company ... because every good day starts with a wag and a woof.</p>
     <p><b>No booking needed for the café.</b> Just drop in with your dog. Please <a href="#waiver" style="color:inherit;font-weight:700;text-decoration:underline">complete your waiver</a> before you come.</p>
     <p><b>No dog with you? You're still welcome.</b> Buy dog treats and you can come into the play space to pet and feed the dogs here, whether they belong to our team or to their owners.</p>
   </div>
@@ -1684,25 +1692,25 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     <div class="col-photo"><img class="cp-bg" src="col-bg-1.webp" alt="" loading="lazy" decoding="async"><img class="cp-fg" src="col-shiba-fg.webp" alt="A smiling Shiba Inu" loading="lazy" decoding="async"></div>
     <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
     <h2>Pawsitive Social Spaces</h2>
-    <p>At Paws n' Play, we've built a dog-friendly café where tails wag and conversations flow. Our open, social layout encourages pups and their people to mingle, relax, and make new friends in a cheerful, welcoming space.</p>
+    <p>At Paws n' Play, we've built a <span class="nb">dog-friendly</span> café where tails wag and conversations flow. Our open, social layout encourages pups and their people to mingle, relax, and make new friends in a cheerful, welcoming space.</p>
   </div>
 
   <div class="column">
     <div class="col-photo"><img class="cp-bg" src="col-bg-2.webp" alt="" loading="lazy" decoding="async"><img class="cp-fg" src="col-dal-fg.webp" alt="A happy Dalmatian" loading="lazy" decoding="async"></div>
     <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-shield-dog"></i></span>
     <h2>Safe &amp; Sound</h2>
-    <p>Your dog's safety and comfort come first. Our trained, dog-loving team maintains a clean, secure environment with supervised play areas designed for all sizes and temperaments.</p>
+    <p>Your dog's safety and comfort come first. Our trained, <span class="nb">dog-loving</span> team maintains a clean, secure environment with supervised play areas designed for all sizes and temperaments.</p>
   </div>
 
   <div class="column">
     <div class="col-photo"><img class="cp-bg" src="col-bg-3.webp" alt="" loading="lazy" decoding="async"><img class="cp-fg" src="col-coffee-fg.webp" alt="A steaming latte in a pink cup" loading="lazy" decoding="async"></div>
     <span class="col-ico" aria-hidden="true"><i class="fa-solid fa-mug-hot"></i></span>
     <h2>Crafted Comforts</h2>
-    <p>While your dog enjoys the good life, you can too. Our café serves artisanal, in-house coffee, hand-crafted desserts, and local treats made with care and quality ingredients.</p>
+    <p>While your dog enjoys the good life, you can too. Our café serves artisanal, <span class="nb">in-house</span> coffee, <span class="nb">hand-crafted</span> desserts, and local treats made with care and quality ingredients.</p>
   </div>
 
   <div class="centered-content">
-    <p>And that's the heart of our mission! By combining the relaxation of our cafe with the excitement of our activity groups, we've created a unique space right here in Vancouver. It's not just a venue; it's a dedicated community hub designed to enhance the bond between you and your best friend, ensuring every visit is filled with connection, joy, and tail-wagging fun. Come be a part of the movement!</p>
+    <p>And that's the heart of our mission! By combining the relaxation of our cafe with the excitement of our activity groups, we've created a unique space right here in Vancouver. It's not just a venue; it's a dedicated community hub designed to enhance the bond between you and your best friend, ensuring every visit is filled with connection, joy, and <span class="nb">tail-wagging</span> fun. Come be a part of the movement!</p>
   </div>
 
   <div class="centered-content">
@@ -1718,7 +1726,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   <img src="https://iili.io/KkchYaR.md.png" alt="Paws n' Play shop" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>Shop with us</h2>
-    <p>At Paws n' Play, we believe every pup deserves the very best gear for their adventures. We meticulously curate our selection of toys, accessories, and doggy apparel using only safe, high-quality, and ethically-sourced materials. You won't find anything made with harsh, cheap components—only items full of tail-wagging fun and style.</p>
+    <p>At Paws n' Play, we believe every pup deserves the very best gear for their adventures. We meticulously curate our selection of toys, accessories, and doggy apparel using only safe, <span class="nb">high-quality</span>, and <span class="nb">ethically-sourced</span> materials. You won't find anything made with harsh, cheap components—only items full of <span class="nb">tail-wagging</span> fun and style.</p>
   </div>
 </section>
 
@@ -1741,7 +1749,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
 <div class="subsection white">
   <div class="centered-content">
-    <p>Whether you're picking up a durable toy for playtime, a stylish new collar for walks, or a cozy hoodie for chilly days, we treat every item choice with the same love and care you treat your dog. It's not just about what they play with or wear—it's about enhancing their well-being, expressing their personality, and making every day something to bark about.</p>
+    <p>Whether you're picking up a durable toy for playtime, a stylish new collar for walks, or a cozy hoodie for chilly days, we treat every item choice with the same love and care you treat your dog. It's not just about what they play with or wear—&#8203;it's about enhancing their <span class="nb">well-being</span>, expressing their personality, and making every day something to bark about.</p>
     <div class="centered-content">
       <div class="button-row">
         <a href="shop.html" class="call-button" id="shopPageBtn" style="display:none">Browse the Shop</a>
@@ -1756,7 +1764,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   <img src="https://iili.io/KkAZ1pa.md.png" alt="Dog Walking" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>Dog Walking</h2>
-    <p>Our <b>Paws n' Play</b> walking service offers both economical Group Walks and dedicated Solo Walks seven days a week, ensuring your dog gets the leash life they deserve. Our experienced, well-trained staff tailor every safe adventure to your pup's needs in the busy city, giving you peace of mind while they have a pawsitively great time!</p>
+    <p>Our <b>Paws n' Play</b> walking service offers both economical Group Walks and dedicated Solo Walks seven days a week, ensuring your dog gets the leash life they deserve. Our experienced, <span class="nb">well-trained</span> staff tailor every safe adventure to your pup's needs in the busy city, giving you peace of mind while they have a pawsitively great time!</p>
   </div>
 </section>
 
@@ -1813,7 +1821,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     </div>
 
     <div class="centered-content">
-      <p>All prices are subject to GST. <br> That is the difference our walks make! Whether your dog thrives on a solo walk tailored to their pace or loves the fun of a safe, well-managed group adventure for socialization, we deliver plenty of mental and physical enrichment. Our goal is simple: to ensure every walk is a highlight of their day, bringing them back home happier, healthier, and delightfully tired from a truly joyful outing.</p>
+      <p>All prices are subject to GST. <br> That is the difference our walks make! Whether your dog thrives on a solo walk tailored to their pace or loves the fun of a safe, <span class="nb">well-managed</span> group adventure for socialization, we deliver plenty of mental and physical enrichment. Our goal is simple: to ensure every walk is a highlight of their day, bringing them back home happier, healthier, and delightfully tired from a truly joyful outing.</p>
     </div>
   </div>
 
@@ -1830,7 +1838,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   <img class="dog-illustration" src="BLUE_DOG.png" alt="Illustration of a blue cartoon dog" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>Grooming &amp; Spa</h2>
-    <p>At Paws n' Play, we believe every pup deserves a gentle, stress-free clean. Our dog washing service uses only safe, ethical products — free from harsh chemicals and full of tail-wagging goodness. Whether it's a quick rinse or a full spa day, we treat every dog with the same love and care you do. It's not just about staying clean — it's about feeling great, building trust, and making bath time something to bark about.</p>
+    <p>At Paws n' Play, we believe every pup deserves a gentle, <span class="nb">stress-free</span> clean. Our dog washing service uses only safe, ethical products — free from harsh chemicals and full of <span class="nb">tail-wagging</span> goodness. Whether it's a quick rinse or a full spa day, we treat every dog with the same love and care you do. It's not just about staying clean — it's about feeling great, building trust, and making bath time something to bark about.</p>
   </div>
 </section>
 
@@ -1845,7 +1853,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     </div>
 
     <div class="centered-content">
-      <p>From deep-cleansing hydrotherapy and breed-specific cuts to de-shedding treatments, nail trims, and paw conditioning, our expert groomers prioritize your dog's comfort, hygiene, and skin health. <strong>Grooming and teeth cleaning are booked by phone only: please call <a href="tel:+17787377529">778-737-PLAY</a> for availability.</strong> We confirm the time with the groomer and call you back.</p>
+      <p>From <span class="nb">deep-cleansing</span> hydrotherapy and <span class="nb">breed-specific</span> cuts to <span class="nb">de-shedding</span> treatments, nail trims, and paw conditioning, our expert groomers prioritize your dog's comfort, hygiene, and skin health. <strong>Grooming and teeth cleaning are booked by phone only: please call <a href="tel:+17787377529">778-737-PLAY</a> for availability.</strong> We confirm the time with the groomer and call you back.</p>
     </div>
 
     <div class="table-container">
@@ -1908,7 +1916,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   <img src="https://iili.io/KkcO9cb.md.png" alt="Birthday Parties" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>Birthday Parties</h2>
-    <p>At Paws n' Play, we believe every pup deserves a fun, stress-free birthday celebration. Our custom party packages use only safe, ethical decorations and dog-friendly treats—free from harsh additives and full of tail-wagging goodness. Whether it's a small gathering or a full Bark-day Bash, we treat every event with the same love and care you do. It's not just about booking a space—it's about creating great memories, celebrating your bond, and making their birthday something to bark about!</p>
+    <p>At Paws n' Play, we believe every pup deserves a fun, <span class="nb">stress-free</span> birthday celebration. Our custom party packages use only safe, ethical decorations and <span class="nb">dog-friendly</span> treats—free from harsh additives and full of <span class="nb">tail-wagging</span> goodness. Whether it's a small gathering or a full <span class="nb">Bark-day</span> Bash, we treat every event with the same love and care you do. It's not just about booking a space—it's about creating great memories, celebrating your bond, and making their birthday something to bark about!</p>
   </div>
 </section>
 
@@ -1944,7 +1952,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="pp-g-orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbb15c"/><stop offset=".55" stop-color="#f6993a"/><stop offset="1" stop-color="#c9731c"/></linearGradient><radialGradient id="pp-r-orange" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fbb15c"/><stop offset=".5" stop-color="#f6993a"/><stop offset="1" stop-color="#c9731c"/></radialGradient><linearGradient id="pp-g-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f27bc0"/><stop offset=".55" stop-color="#d94c9b"/><stop offset="1" stop-color="#ae2e6e"/></linearGradient><radialGradient id="pp-r-pink" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#f27bc0"/><stop offset=".5" stop-color="#d94c9b"/><stop offset="1" stop-color="#ae2e6e"/></radialGradient><linearGradient id="pp-g-salmon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4a1a8"/><stop offset=".55" stop-color="#d6717a"/><stop offset="1" stop-color="#b4485a"/></linearGradient><radialGradient id="pp-r-salmon" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#f4a1a8"/><stop offset=".5" stop-color="#d6717a"/><stop offset="1" stop-color="#b4485a"/></radialGradient><linearGradient id="pp-g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0705c"/><stop offset=".55" stop-color="#d9422f"/><stop offset="1" stop-color="#a82b2b"/></linearGradient><radialGradient id="pp-r-red" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#f0705c"/><stop offset=".5" stop-color="#d9422f"/><stop offset="1" stop-color="#a82b2b"/></radialGradient><linearGradient id="pp-g-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6cc0fa"/><stop offset=".55" stop-color="#3a82e6"/><stop offset="1" stop-color="#2b5fb0"/></linearGradient><radialGradient id="pp-r-blue" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#6cc0fa"/><stop offset=".5" stop-color="#3a82e6"/><stop offset="1" stop-color="#2b5fb0"/></radialGradient><linearGradient id="pp-g-navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f86e0"/><stop offset=".55" stop-color="#3a5fc4"/><stop offset="1" stop-color="#26408f"/></linearGradient><radialGradient id="pp-r-navy" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#5f86e0"/><stop offset=".5" stop-color="#3a5fc4"/><stop offset="1" stop-color="#26408f"/></radialGradient><linearGradient id="pp-g-yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe88a"/><stop offset=".55" stop-color="#f3d65a"/><stop offset="1" stop-color="#cba639"/></linearGradient><radialGradient id="pp-r-yellow" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fbe88a"/><stop offset=".5" stop-color="#f3d65a"/><stop offset="1" stop-color="#cba639"/></radialGradient><linearGradient id="pp-g-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b277f5"/><stop offset=".55" stop-color="#8e4ad5"/><stop offset="1" stop-color="#6f2a93"/></linearGradient><radialGradient id="pp-r-purple" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#b277f5"/><stop offset=".5" stop-color="#8e4ad5"/><stop offset="1" stop-color="#6f2a93"/></radialGradient><linearGradient id="pp-cone" gradientUnits="userSpaceOnUse" x1="-28" y1="0" x2="28" y2="0"><stop offset="0" stop-color="#ddab39"/><stop offset=".2" stop-color="#f3d65a"/><stop offset=".45" stop-color="#e7c859"/><stop offset=".72" stop-color="#ddab39"/><stop offset="1" stop-color="#b78722"/></linearGradient><linearGradient id="pp-stripe" gradientUnits="userSpaceOnUse" x1="-28" y1="0" x2="28" y2="0"><stop offset="0" stop-color="#8e4ad5"/><stop offset=".2" stop-color="#a862f0"/><stop offset=".48" stop-color="#8e4ad5"/><stop offset=".75" stop-color="#8e3db4"/><stop offset="1" stop-color="#62227f"/></linearGradient><linearGradient id="pp-tipshade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-66"><stop offset="0" stop-color="#3a1850" stop-opacity=".45"/><stop offset=".5" stop-color="#3a1850" stop-opacity=".08"/><stop offset="1" stop-color="#3a1850" stop-opacity="0"/></linearGradient><linearGradient id="pp-inside" gradientUnits="userSpaceOnUse" x1="0" y1="-76" x2="0" y2="-57"><stop offset="0" stop-color="#6e1648"/><stop offset=".6" stop-color="#ae2e6e"/><stop offset="1" stop-color="#d66fac"/></linearGradient><linearGradient id="pp-rim" gradientUnits="userSpaceOnUse" x1="-28" y1="0" x2="28" y2="0"><stop offset="0" stop-color="#f3d65a"/><stop offset=".4" stop-color="#fbe88a"/><stop offset="1" stop-color="#c99a2e"/></linearGradient><radialGradient id="pp-glow"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".35" stop-color="#f6d65a" stop-opacity=".85"/><stop offset=".7" stop-color="#f69736" stop-opacity=".35"/><stop offset="1" stop-color="#f69736" stop-opacity="0"/></radialGradient><clipPath id="pp-clip"><path d="M0 0 L-28 -66 A28 9 0 0 0 28 -66 Z"/></clipPath></defs></svg>
 
     <div class="centered-content">
-      <p>Time to paw-ty! Forget basic celebrations—we specialize in crafting custom dog-themed birthday parties right here in our dedicated venue, making your pup's special day unforgettable! From personalized decorations and delicious dog-friendly cakes to organized party games and a secure space for their best friends, we handle every detail. Let us turn their birthday into a memorable, joy-filled event tailored perfectly to their personality and pack!</p>
+      <p>Time to <span class="nb">paw-ty</span>! Forget basic celebrations—we specialize in crafting custom <span class="nb">dog-themed</span> birthday parties right here in our dedicated venue, making your pup's special day unforgettable! From personalized decorations and delicious <span class="nb">dog-friendly</span> cakes to organized party games and a secure space for their best friends, we handle every detail. Let us turn their birthday into a memorable, <span class="nb">joy-filled</span> event tailored perfectly to their personality and pack!</p>
     </div>
 
     <div class="party-tabs" id="partyTabs">
@@ -2004,7 +2012,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   <img src="https://iili.io/KkcjLgf.md.png" alt="In Good Paws" width="275" height="275" loading="lazy" decoding="async">
   <div class="section-content">
     <h2>In Good Paws</h2>
-    <p>At Paws n' Play, you and your pup will be greeted by a small, knowledgeable team. Our staff members are trained in dog behavior and certified in Pet First Aid, ensuring safety and comfort during your visit. With attentive care and expertise, we're here to make your time in the café calm, happy, and stress-free.</p>
+    <p>At Paws n' Play, you and your pup will be greeted by a small, knowledgeable team. Our staff members are trained in dog behavior and certified in Pet First Aid, ensuring safety and comfort during your visit. With attentive care and expertise, we're here to make your time in the café calm, happy, and <span class="nb">stress-free</span>.</p>
   </div>
 </section>
 
@@ -2030,7 +2038,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
       Our dedicated team
     </div>
 
-    <p>For Christiana and Tony, Paws n' Play is the realization of a deep, lifelong passion for dogs and exceptional care. Driven by this dedication, we've poured our hearts into creating a warm, inviting space where safety and joy come first. From ensuring every corner is pup-approved to personally training our team in compassionate handling, our goal is to guarantee that every visit feels like home. We invite you to experience the difference that genuine, owner-driven love for canines makes!</p>
+    <p>For Christiana and Tony, Paws n' Play is the realization of a deep, lifelong passion for dogs and exceptional care. Driven by this dedication, we've poured our hearts into creating a warm, inviting space where safety and joy come first. From ensuring every corner is <span class="nb">pup-approved</span> to personally training our team in compassionate handling, our goal is to guarantee that every visit feels like home. We invite you to experience the difference that genuine, <span class="nb">owner-driven</span> love for canines makes!</p>
 
     <div class="paw-header">
       What Our Customers Are Saying
@@ -2051,7 +2059,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
       <div class="review-card">
         <div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-        <p>"I've been to a lot of dog cafés, but none as warm and well-run as this one. Christiana greeted us by name on our second visit — that personal touch is everything."</p>
+        <p>"I've been to a lot of dog cafés, but none as warm and <span class="nb">well-run</span> as this one. Christiana greeted us by name on our second visit — that personal touch is everything."</p>
         <p class="review-author">— Chloe Fernández</p>
       </div>
 
@@ -2069,12 +2077,12 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
       <div class="review-card">
         <div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-        <p>"Paws n' Play is the most professional and reliable pet care service we have ever used. Their consistency is outstanding—they handle everything seamlessly, and I never have a moment's worry while I'm away. It's not just a walk; it's trusted, high-quality care. The peace of mind they provide is priceless. Thank you, Paws n' Play, for your exceptional service!"</p>
+        <p>"Paws n' Play is the most professional and reliable pet care service we have ever used. Their consistency is outstanding—they handle everything seamlessly, and I never have a moment's worry while I'm away. It's not just a walk; it's trusted, <span class="nb">high-quality</span> care. The peace of mind they provide is priceless. Thank you, Paws n' Play, for your exceptional service!"</p>
         <p class="review-author">— Kurt Stone</p>
       </div>
 
       <div class="centered-content">
-        <p>At Paws n' Play, we are your dog's complete lifestyle destination! From the community fun of our Dog Cafe and the curated selection in our Pet Store to enriching play in our Activity Center, expert Grooming services, and stimulating Dog Walking adventures, we offer integrated care under one roof. We look forward to seeing you and your furry one soon—it's going to be paw-some!</p>
+        <p>At Paws n' Play, we are your dog's complete lifestyle destination! From the community fun of our Dog Cafe and the curated selection in our Pet Store to enriching play in our Activity Center, expert Grooming services, and stimulating Dog Walking adventures, we offer integrated care under one roof. We look forward to seeing you and your furry one soon—it's going to be <span class="nb">paw-some</span>!</p>
       </div>
     </div>
   </div>
