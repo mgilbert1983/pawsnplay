@@ -2702,8 +2702,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
       var n = Math.max(1, Math.min(5, Number(r.stars) || 5));
       return '<div class="review-card"><div class="review-stars" role="img" aria-label="' + n + ' out of 5 stars">' + '\u2605'.repeat(n) + '</div><p>\u201c' + esc(r.body) + '\u201d</p><p class="review-author">\u2014 ' + esc(r.author) + '</p></div>';
     });
-    var keep = cards.slice(rows.length > 6 ? 6 : rows.length); // sample cards left over fill the remaining slots (total of six)
-    keep = keep.slice(0, Math.max(0, 6 - html.length));
+    var keep = rows.length >= 4 ? [] : cards.slice(rows.length).slice(0, Math.max(0, 6 - html.length)); // with four or more real comments, the samples go entirely
     cards.forEach(function (c) { c.remove(); });
     var tmp = document.createElement('div'); tmp.innerHTML = html.join('');
     var anchor = box.firstChild;

@@ -889,7 +889,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <form id="rv-form" hidden>
           <input id="rv-name" placeholder="Name shown, for example Maya T." maxlength="60" aria-label="Name shown">
           <textarea id="rv-text" rows="3" maxlength="700" placeholder="The comment, as the customer wrote it" aria-label="Comment"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rv-stars" aria-label="Stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option></select><button type="submit" class="sm">Publish on the website</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rv-stars" aria-label="Stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option></select><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="rv-google" checked> Google review</label><button type="submit" class="sm">Publish on the website</button></div>
         </form>
         <div id="rv-list" style="flex:1 1 100%"></div>
         <p class="muted" id="rv-msg" role="status"></p>
@@ -3003,7 +3003,7 @@ function noteAnswers(ans) {
     ev.preventDefault();
     var name = $("rv-name").value.trim(), text = $("rv-text").value.trim();
     if (!name || text.length < 15) { $("rv-msg").textContent = "Add a name and the comment (at least a sentence)."; return; }
-    var r = await sb.from("site_reviews").insert({ author: name, body: text, stars: Number($("rv-stars").value) || 5, source: "staff", status: "approved" });
+    var r = await sb.from("site_reviews").insert({ author: name + ($("rv-google").checked ? " \u00b7 Google" : ""), body: text, stars: Number($("rv-stars").value) || 5, source: "staff", status: "approved" });
     if (r.error) { $("rv-msg").textContent = "That did not save. Please try again."; return; }
     $("rv-name").value = ""; $("rv-text").value = ""; $("rv-form").hidden = true; $("rv-msg").textContent = "Published. It now shows on the home page."; rvLoad();
   };
