@@ -1620,6 +1620,12 @@ body { padding-bottom: 0 !important; }
 @media (max-width: 600px) {
   .section.white .full-width-content, .section.white .centered-content { max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
 }
+
+/* phones only: every animated underline runs the full width of its header */
+@media (max-width: 600px) {
+  .section.white .paw-header::after { width: 100%; }
+  .section.white .paw-header.ul-wait::after { width: 7px; }
+}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
