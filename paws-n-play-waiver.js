@@ -59,6 +59,9 @@
     #${ROOT_ID} .pnp-small { font-size:.88rem; line-height:1.5; }
     #${ROOT_ID} .pnp-required { color:var(--pnp-purple) !important; font-weight:750; }
     #${ROOT_ID} .pnp-trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+    @keyframes pnpShake { 0%,100% { transform:translateX(0); } 12% { transform:translateX(-14px); } 28% { transform:translateX(12px); } 44% { transform:translateX(-9px); } 60% { transform:translateX(7px); } 76% { transform:translateX(-4px); } 90% { transform:translateX(2px); } }
+    body.pnp-shake { animation:pnpShake .55s cubic-bezier(.36,.07,.19,.97) both; }
+    @media (prefers-reduced-motion:reduce) { body.pnp-shake { animation:none; } }
     #${ROOT_ID} .pnp-how { margin:0 0 1.2rem; padding:1rem 1.15rem; background:var(--pnp-pale); border-left:6px solid var(--pnp-line); line-height:1.6; }
     #${ROOT_ID} .pnp-progress { margin:0; font-weight:750; }
     #${ROOT_ID} .pnp-miss { background:#fff0fd; outline:3px solid #f3b8f8; outline-offset:4px; border-radius:6px; }
@@ -363,6 +366,12 @@
   });
   updateProgress();
 
+  function shakePage() {
+    const b = document.body;
+    b.classList.remove("pnp-shake"); void b.offsetWidth; b.classList.add("pnp-shake");
+    setTimeout(() => b.classList.remove("pnp-shake"), 700);
+    try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (_) {}
+  }
   function showBad(headline, items, focusEl) {
     status.className = "pnp-status pnp-bad";
     status.textContent = headline;
@@ -441,6 +450,7 @@
     const missing = requiredEls().filter((el) => !isDone(el));
     if (missing.length) {
       missing.forEach((el) => { const box = el.closest(".pnp-field, .pnp-check"); if (box) box.classList.add("pnp-miss"); });
+      shakePage();
       showBad("Your waiver has not been sent yet. " + missing.length + (missing.length === 1 ? " item still needs" : " items still need") + " your attention (they are highlighted in pink):", missing.map(labelOf), missing[0]);
       return;
     }
@@ -450,6 +460,7 @@
     if (signature.toLocaleLowerCase() !== printed.toLocaleLowerCase()) {
       root.querySelector("#pnp-signature").closest(".pnp-field").classList.add("pnp-miss");
       root.querySelector("#pnp-printed").closest(".pnp-field").classList.add("pnp-miss");
+      shakePage();
       showBad("Your typed signature and printed name need to match exactly, so please check both boxes.", [], root.querySelector("#pnp-signature"));
       return;
     }
