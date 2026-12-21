@@ -28,7 +28,7 @@
   var SLIDES = [
     { title: "Waiver first, play second", sub: "Upload yours before you visit", img: "banners/banner-waiver.jpg", overlay: "banners/waiver-overlay.png?v=2", link: "#waiver", sticker: "", pos: "right", copyWidth: "36%", copyWidthM: "34%", ink: "dark", size: 1, turn: 0, bg: "pink", frame: false },
     { layout: "referral", title: "", sub: "", img: "", link: "", sticker: "", pos: "right", size: 1, turn: 0, bg: "sky", frame: false },
-    { title: "Someone order a Doggy bag?", sub: "", img: "banners/uber-eats-banner.jpg", overlay: "banners/uber-eats-overlay.png", link: "", sticker: "", pos: "right", copyLeft: "38%", copyWidth: "29%", copyLeftM: "36%", copyWidthM: "36%", size: 1, turn: 0, bg: "deep", frame: false },
+    { title: "Someone order a Doggy bag?", sub: "", img: "banners/uber-eats-banner.jpg", overlay: "banners/uber-eats-overlay.png", link: "https://www.ubereats.com/ca/store/paws-n-play-cafe/Hl8URjguWICRoobuS9EDXg", sticker: "", pos: "right", copyLeft: "38%", copyWidth: "29%", copyLeftM: "36%", copyWidthM: "36%", size: 1, turn: 0, bg: "deep", frame: false },
     { title: "No booking needed", sub: "Walk in to the caf\u00e9 any time. Waiver first, please.", img: "banners/banner-play.jpg", overlay: "banners/walkin-overlay.png?v=3", link: "#cafe", sticker: "", pos: "right", copyLeft: "47%", copyWidth: "25%", copyLeftM: "47%", copyWidthM: "30%", ink: "dark", size: 1, turn: 0, bg: "purple", frame: false },
     { title: "No dog? No problem.", sub: "Buy dog treats, then pet and feed the pups in the play space.", img: "banners/banner-nodog.jpg", overlay: "banners/dropin-overlay.png", link: "#cafe", sticker: "", pos: "right", copyLeft: "49%", copyWidth: "26%", copyLeftM: "47%", copyWidthM: "32%", ink: "dark", size: 1, turn: 0, bg: "light", frame: false }
   ];
@@ -234,7 +234,7 @@
         if (s.sub) { var u = el("p", "pnp-h2-sub"); u.textContent = s.sub; cp.appendChild(u); }
         sl.appendChild(cp);
       }
-      if (s.link) { var a = el("a", "pnp-h2-link"); a.href = s.link; a.setAttribute("aria-label", s.title || "Open banner " + (i + 1)); sl.appendChild(a); }
+      if (s.link) { var a = el("a", "pnp-h2-link"); a.href = s.link; if (/^https?:/i.test(s.link)) { a.target = "_blank"; a.rel = "noopener"; } a.setAttribute("aria-label", (s.title || "Open banner " + (i + 1)) + (/^https?:/i.test(s.link) ? " (opens Uber Eats in a new tab)" : "")); sl.appendChild(a); }
       sl._fly = null;
       if (s.layout === "referral") {
         var rf = el("div", "ref", REF_HTML);

@@ -1557,12 +1557,12 @@ table.grooming-table.menu-table td.pm-price.txt { font-size: 1.2rem; }
 .subsection.white .centered-content p { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
 
 .gst-line { display: flex !important; align-items: center; gap: .45em; margin: 0 0 .5em !important; text-align: left !important; }
-.gst-star { flex: 0 0 auto; width: 1.15em; height: 1.15em; color: var(--purple); animation: gst-spin 4s linear infinite; }
+.gst-star { flex: 0 0 auto; position: relative; top: -.09em; width: 1.15em; height: 1.15em; color: var(--purple); animation: gst-spin 4s linear infinite; }
 @keyframes gst-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gst-star { animation: none; } }
 
 .visit-guide .vg-title { display: flex; align-items: center; justify-content: center; gap: .35em; }
-.visit-guide .vg-title .gst-star { width: .8em; height: .8em; }
+.visit-guide .vg-title .gst-star { width: .8em; height: .8em; top: -.1em; }
 body { padding-bottom: 0 !important; }
 .built-by { background: var(--purple); color: #fff; text-align: center; padding: 34px 20px calc(34px + 50px); position: relative; z-index: 3; }
 .built-by p { margin: 0 auto; max-width: 66ch; font-size: 1rem; line-height: 1.75; color: #fff; text-align: center; }
@@ -1631,7 +1631,7 @@ body { padding-bottom: 0 !important; }
 
 <!-- HERO: named header. HEADER002 = 6-banner carousel. HEADER001 (the original Now Open! hero) is archived in pnp-header001.js. See HEADERS.md -->
 <div data-pnp-header="HEADER002" style="min-height:50vh"></div>
-<script src="pnp-headers.js?v=20"></script>
+<script src="pnp-headers.js?v=21"></script>
 <script src="pnp-header001.js?v=2"></script>
 
 <!-- BEFORE YOU VISIT: waiver rule, then two windows (café and lounge / playground and appointments) -->
