@@ -1698,6 +1698,10 @@ body { padding-bottom: 0 !important; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) { .js-vg .visit-guide .vg-card .vg-step { opacity: 1; transform: none; } }
 .cookie-note .gst-star{width:1em;height:1em;display:inline-block;vertical-align:-.15em;margin-right:.2em;top:0}
+.pnp-wave span[aria-hidden]{display:inline-block;animation:pnp-wave 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*-0.11s);will-change:transform}
+
+@keyframes pnp-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-.1em)}}
+@media (prefers-reduced-motion: reduce){.pnp-wave span[aria-hidden]{animation:none}}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -2897,5 +2901,20 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 <script src="pnp-dogs.js?v=5" defer></script>
 <script src="paws-n-play-waiver.js?v=17" defer></script>
 <script src="pnp-rocking.js?v=3" defer></script>
+<script>
+/* Subtle wave on headings inside the pink sections */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [].forEach.call(document.querySelectorAll('.section.pink h2'),function(h){
+    if(h.children.length) return;
+    var t=h.textContent, out='', n=0;
+    for(var i=0;i<t.length;i++){ var c=t[i];
+      if(c===' '){ out+=' '; continue; }
+      out+='<span style="--i:'+(n++)+'" aria-hidden="true">'+c.replace('&','&amp;')+'</span>'; }
+    h.setAttribute('aria-label',t); h.classList.add('pnp-wave');
+    h.innerHTML=out.replace(/(<span[^>]*>[^<]*<\/span>)+/g,function(w){return '<span class="sp" style="white-space:nowrap">'+w+'</span>';});
+  });
+})();
+</script>
 </body>
 </html>
