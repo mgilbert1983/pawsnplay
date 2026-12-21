@@ -780,12 +780,12 @@ footer small {
   align-items: center;
   gap: 22px;
   z-index: 9999;
-  transition: transform 0.7s ease-in-out;
+  transition: transform 0.8s cubic-bezier(.7,0,.3,1);
   cursor: pointer;
   overflow: hidden;
 }
 
-#splash.is-leaving { transform: translateY(-100%); }
+#splash.is-leaving { transform: translateY(-105%); transition-delay: .25s; }
 
 #splash img {
   width: 200px;
@@ -810,6 +810,16 @@ footer small {
   animation: splash-text-fade 0.65s ease 1.45s forwards;
   user-select: none;
 }
+
+/* wiggle logo: the real logo is cut into slices that bob in a wave; confetti bursts on entry */
+#splash .wiggle { display: flex; opacity: 0; animation: splash-wig-in .6s cubic-bezier(.2,.8,.3,1.3) .15s forwards; }
+#splash .wiggle i { display: block; background-repeat: no-repeat; animation: splash-wave 1.6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes splash-wig-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes splash-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+#splash.is-leaving .wiggle i { animation: none; }
+.splash-conf { position: fixed; width: 10px; height: 16px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: splash-conf 1.4s ease-out forwards; }
+@keyframes splash-conf { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+@media (prefers-reduced-motion: reduce) { #splash .wiggle, #splash .wiggle i { animation: none; opacity: 1; } .splash-conf { display: none; } }
 
 @keyframes splash-logo-bounce {
   0%   { opacity: 0; transform: translateY(-24px) scale(0.4); }
@@ -2331,15 +2341,50 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     } catch (e) { /* ignore malformed hashes */ }
   }
 
+
+  /* wiggle logo + confetti */
+  (function () {
+    var img = splash && splash.querySelector('img');
+    if (!img || reducedMotion.matches) return;
+    function build() {
+      var W = img.getBoundingClientRect().width || 200, H = W * img.naturalHeight / img.naturalWidth, N = 10;
+      if (!img.naturalWidth || !W) return;
+      var wrap = document.createElement('div'); wrap.className = 'wiggle'; wrap.setAttribute('aria-hidden', 'true');
+      var sw = W / N;
+      for (var k = 0; k < N; k++) {
+        var p = document.createElement('i');
+        p.style.cssText = 'flex:none;margin-right:-0.5px;width:' + (sw + 0.5) + 'px;height:' + H + 'px;background-image:url("' + img.currentSrc + '");background-size:' + W + 'px ' + H + 'px;background-position:-' + (k * sw) + 'px 0;--d:' + (k * 0.1) + 's';
+        wrap.appendChild(p);
+      }
+      img.style.cssText = 'position:absolute;opacity:0;pointer-events:none;animation:none';
+      img.parentNode.insertBefore(wrap, img);
+    }
+    if (img.complete) build(); else img.addEventListener('load', build);
+  })();
+  function confetti() {
+    if (reducedMotion.matches) return;
+    var cols = ['#7b68ee', '#fad4fc', '#ffffff', '#e79ff0'];
+    for (var i = 0; i < 40; i++) {
+      var c = document.createElement('div'); c.className = 'splash-conf';
+      c.style.left = '50%'; c.style.top = '52%'; c.style.background = cols[i % 4];
+      c.style.setProperty('--dx', (Math.random() * 90 - 45) + 'vw');
+      c.style.setProperty('--dy', (Math.random() * -60 - 10) + 'vh');
+      c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      document.body.appendChild(c);
+      setTimeout(function (el) { el.remove(); }.bind(null, c), 1600);
+    }
+  }
+
   function enter() {
     if (!splash || splash.classList.contains('is-leaving')) return;
+    confetti();
     try { sessionStorage.setItem(SEEN, '1'); } catch (e) {}
     content.hidden = false;
     splash.classList.add('is-leaving');
     var done = false;
     function remove() { if (!done) { done = true; splash.remove(); } }
     splash.addEventListener('transitionend', remove);
-    setTimeout(remove, reducedMotion.matches ? 0 : 900);
+    setTimeout(remove, reducedMotion.matches ? 0 : 1200);
     if (main) main.focus({ preventScroll: true });
   }
 
