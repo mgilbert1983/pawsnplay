@@ -667,6 +667,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #dep-band button:not(.link) { border: 0 !important; border-radius: 999px; background: var(--purple) !important; color: #fff !important; font-weight: 700; padding: 11px 24px; transform: none !important; }
 #dep-band button:not(.link):hover:not(:disabled) { background: #5b47cf !important; }
 #dep-band .note { background: #fff; border: 0; color: var(--deep); }
+#rv-form { flex: 1 1 100%; display: grid; gap: 8px; }
+#rv-form[hidden] { display: none; }
 </style>
 
 </head>
@@ -880,6 +882,17 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <div><b>Email lists</b><span class="muted">Everyone who ticked &ldquo;email me news and offers&rdquo;, sorted by what they are interested in. Opens in Excel.</span></div>
         <button type="button" id="ml-csv" class="sm">Download email lists</button>
         <p class="muted" id="ml-msg" role="status"></p>
+      </div>
+      <div class="listbox" id="rv-box">
+        <div><b>Customer comments</b><span class="muted">New comments from the &ldquo;Leave a comment&rdquo; topic wait here. Approve one and it appears on the home page, replacing a sample comment (newest six show).</span></div>
+        <button type="button" id="rv-new" class="sm">Add a comment</button>
+        <form id="rv-form" hidden>
+          <input id="rv-name" placeholder="Name shown, for example Maya T." maxlength="60" aria-label="Name shown">
+          <textarea id="rv-text" rows="3" maxlength="700" placeholder="The comment, as the customer wrote it" aria-label="Comment"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rv-stars" aria-label="Stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option></select><button type="submit" class="sm">Publish on the website</button></div>
+        </form>
+        <div id="rv-list" style="flex:1 1 100%"></div>
+        <p class="muted" id="rv-msg" role="status"></p>
       </div>
       <input id="q" type="search" placeholder="Search name, email, phone or dog" aria-label="Search customers">
       <div id="cust-list"></div>
@@ -1754,7 +1767,7 @@ function noteAnswers(ans) {
     fitTabs();
     if (role === "admin") { $("sch-help-admin").classList.remove("hidden"); $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); $("to-band").className = "band pink"; }
     await load();
-    loadPurchases();
+    loadPurchases(); rvLoad();
     loadClock(); loadGym(); loadDocs();
     if (window.PNPSchedule) PNPSchedule.init({ sb: sb, me: me, role: role, TZ: TZ });
     if (role === "admin") $("doc-admin").classList.remove("hidden");
@@ -2957,6 +2970,43 @@ function noteAnswers(ans) {
     try { if (D && D.profiles) renderCustomers(); } catch (e) { /* customers tab not ready */ }
   }
   var purType = "all", purRange = "all";
+  /* ---- Customer comments: approve what customers send, or add one by hand ---- */
+  var rvRows = [];
+  async function rvLoad() {
+    var list = $("rv-list"); if (!list) return;
+    var r = await sb.from("site_reviews").select("id,created_at,author,body,stars,source,status").order("created_at", { ascending: false }).limit(200);
+    if (r.error) { $("rv-msg").textContent = /site_reviews/.test(r.error.message || "") ? "Customer comments are not switched on yet." : "Could not load comments just now."; return; }
+    rvRows = r.data || []; rvDraw();
+  }
+  function rvDraw() {
+    var list = $("rv-list"), e = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var order = { pending: 0, approved: 1, hidden: 2 };
+    var rows = rvRows.slice().sort(function (a, b) { return order[a.status] - order[b.status]; });
+    var shown = rvRows.filter(function (x) { return x.status === "approved"; }).slice(0, 6).map(function (x) { return x.id; });
+    list.innerHTML = rows.length ? rows.map(function (x) {
+      var tag = x.status === "pending" ? "NEW, waiting" : x.status === "approved" ? (shown.indexOf(x.id) >= 0 ? "on the website" : "approved (older, not shown)") : "hidden";
+      return '<div style="background:#fff;padding:10px 14px;margin:0 0 8px;display:grid;gap:6px"><div><b>' + e(x.author) + '</b> &middot; ' + "\u2605".repeat(x.stars) + ' &middot; <span class="muted">' + tag + ' &middot; ' + String(x.created_at).slice(0, 10) + '</span></div><div>' + e(x.body) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        (x.status !== "approved" ? '<button type="button" class="sm" data-rv="approved" data-id="' + x.id + '">Show on website</button>' : '') +
+        (x.status !== "hidden" ? '<button type="button" class="sm" data-rv="hidden" data-id="' + x.id + '">Hide</button>' : '') +
+        '<button type="button" class="sm" data-rv="delete" data-id="' + x.id + '">Delete</button></div></div>';
+    }).join("") : '<p class="muted">No comments yet.</p>';
+  }
+  $("rv-list").onclick = async function (ev) {
+    var b = ev.target.closest("button[data-rv]"); if (!b) return;
+    var id = b.getAttribute("data-id"), act = b.getAttribute("data-rv"), r;
+    if (act === "delete") { if (!confirm("Delete this comment for good?")) return; r = await sb.from("site_reviews").delete().eq("id", id); }
+    else r = await sb.from("site_reviews").update({ status: act }).eq("id", id);
+    $("rv-msg").textContent = r.error ? "That did not save. Please try again." : "Saved."; rvLoad();
+  };
+  $("rv-new").onclick = function () { var f = $("rv-form"); f.hidden = !f.hidden; };
+  $("rv-form").onsubmit = async function (ev) {
+    ev.preventDefault();
+    var name = $("rv-name").value.trim(), text = $("rv-text").value.trim();
+    if (!name || text.length < 15) { $("rv-msg").textContent = "Add a name and the comment (at least a sentence)."; return; }
+    var r = await sb.from("site_reviews").insert({ author: name, body: text, stars: Number($("rv-stars").value) || 5, source: "staff", status: "approved" });
+    if (r.error) { $("rv-msg").textContent = "That did not save. Please try again."; return; }
+    $("rv-name").value = ""; $("rv-text").value = ""; $("rv-form").hidden = true; $("rv-msg").textContent = "Published. It now shows on the home page."; rvLoad();
+  };
   /* ---- Email lists: one CSV with a 1/0 column per interest, ready to filter in Excel ---- */
   $("ml-csv").onclick = async function () {
     var msg = $("ml-msg"); msg.textContent = "Getting the list\u2026";

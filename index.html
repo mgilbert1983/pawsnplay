@@ -1578,6 +1578,10 @@ body { padding-bottom: 0 !important; }
 .subsection.white .centered-content > p + .paw-header, .subsection.white .centered-content > .paw-header:not(:first-child) { margin-top: 36px; }
 .subsection.white .reviews-container { margin-top: 0; }
 .party-cta { margin-top: 8px; }
+
+.cf-share { display: grid; gap: 12px; margin: 0 0 14px; }
+.cf-share[hidden] { display: none; }
+.cf-share select { width: 100%; min-height: 44px; padding: .6rem .8rem; border: 1px solid #f3b8f8; border-radius: 12px; background: #fff; color: var(--purple); font: inherit; }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -2185,6 +2189,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
             <label class="cf-chip"><input type="radio" name="topic" value="Birthday party"><span>Birthday party</span></label>
             <label class="cf-chip"><input type="radio" name="topic" value="Dog walking"><span>Dog walking</span></label>
             <label class="cf-chip"><input type="radio" name="topic" value="Shop or an order"><span>Shop &amp; orders</span></label>
+            <label class="cf-chip"><input type="radio" name="topic" value="Customer comment"><span>Leave a comment</span></label>
           </div>
         </fieldset>
 
@@ -2208,6 +2213,11 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           <label for="cf-message">Your message</label>
           <textarea id="cf-message" name="message" maxlength="1500" rows="5" placeholder="Tell us what you need. If it is about a booking, add the day you have in mind." required></textarea>
           <span class="cf-count" id="cf-count" aria-hidden="true">0 / 1500</span>
+        </div>
+
+        <div class="cf-share" id="cf-share" hidden>
+          <div class="cf-field"><label for="cf-rating">Your rating</label><select id="cf-rating" name="rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div>
+          <label class="cf-opt"><input type="checkbox" name="share_comment" value="Yes" checked><span>You may show my comment on the website with my first name and last initial only.</span></label>
         </div>
 
         <label class="cf-opt"><input type="checkbox" name="join_list" value="Yes"><span>Also email me news and offers about this topic (optional, unsubscribe any time).</span></label>
@@ -2591,6 +2601,20 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     var button = form.querySelector('button[type="submit"]');
     var msg = document.getElementById('cf-message'), cnt = document.getElementById('cf-count');
     if (msg && cnt) msg.addEventListener('input', function () { cnt.textContent = msg.value.length + ' / 1500'; });
+    var shareBox = document.getElementById('cf-share');
+    [].forEach.call(form.querySelectorAll('input[name="topic"]'), function (r) { r.addEventListener('change', function () { if (shareBox) shareBox.hidden = form.querySelector('input[name="topic"]:checked').value !== 'Customer comment'; }); });
+    function sendComment(f) {
+      var go = function () {
+        var c = window.PNP_CONFIG; if (!c || !c.SUPABASE_URL) return;
+        var parts = String(f.name.value || '').trim().split(/\s+/).filter(Boolean), nm = parts.length ? parts[0] + (parts.length > 1 ? ' ' + parts[parts.length - 1].charAt(0).toUpperCase() + '.' : '') : '';
+        fetch(c.SUPABASE_URL + '/rest/v1/rpc/submit_review', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + c.SUPABASE_ANON_KEY },
+          body: JSON.stringify({ p_name: nm, p_body: f.message.value, p_email: f.email.value, p_stars: Number(f.rating.value) || 5 })
+        }).catch(function () {});
+      };
+      if (window.PNP_CONFIG) return go();
+      var el = document.createElement('script'); el.src = 'pnp-config.js'; el.onload = go; document.head.appendChild(el);
+    }
 
     // Optional: add them to the email list for the topic they picked (best effort, never blocks the message).
     function joinList(f) {
@@ -2630,6 +2654,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           throw new Error('rejected');
         }
         if (form.querySelector('input[name="join_list"]:checked')) joinList(form);
+        if (form.querySelector('input[name="topic"]:checked').value === 'Customer comment' && form.querySelector('input[name="share_comment"]:checked')) sendComment(form);
         status.textContent = "Thank you. Your message has been sent and we'll get back to you soon.";
         form.reset(); if (cnt) cnt.textContent = '0 / 1500';
       } catch (err) {
@@ -2657,6 +2682,34 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     }, { threshold: 0.8 });
     [].forEach.call(heads, function (h) { h.classList.add('ul-wait'); io.observe(h); });
   }
+})();
+</script>
+<script>
+/* Real customer comments (approved by staff) replace the sample comments, newest first, up to six. */
+(function () {
+  var box = document.querySelector('.reviews-container'); if (!box) return;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function paint(rows) {
+    if (!rows || !rows.length) return;
+    var cards = [].slice.call(box.querySelectorAll(':scope > .review-card'));
+    var firstCard = cards[0]; if (!firstCard) return;
+    var html = rows.slice(0, 6).map(function (r) {
+      var n = Math.max(1, Math.min(5, Number(r.stars) || 5));
+      return '<div class="review-card"><div class="review-stars" role="img" aria-label="' + n + ' out of 5 stars">' + '\u2605'.repeat(n) + '</div><p>\u201c' + esc(r.body) + '\u201d</p><p class="review-author">\u2014 ' + esc(r.author) + '</p></div>';
+    });
+    var keep = cards.slice(rows.length > 6 ? 6 : rows.length); // sample cards left over fill the remaining slots (total of six)
+    keep = keep.slice(0, Math.max(0, 6 - html.length));
+    cards.forEach(function (c) { c.remove(); });
+    var tmp = document.createElement('div'); tmp.innerHTML = html.join('');
+    var anchor = box.firstChild;
+    [].slice.call(tmp.children).concat(keep).forEach(function (c) { box.insertBefore(c, anchor); });
+  }
+  function go() {
+    var c = window.PNP_CONFIG; if (!c || !c.SUPABASE_URL) return;
+    fetch(c.SUPABASE_URL + '/rest/v1/rpc/public_reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + c.SUPABASE_ANON_KEY }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(paint).catch(function () {});
+  }
+  if (window.PNP_CONFIG) go(); else { var el = document.createElement('script'); el.src = 'pnp-config.js'; el.onload = go; document.head.appendChild(el); }
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
