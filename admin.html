@@ -558,6 +558,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #q { margin-bottom: 18px; }
 #cust-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 14px; align-items: stretch; }
 #cust-list .custcard { margin: 0; }
+.badge.b-top { background: #7b68ee !important; color: #fff !important; }
 .cc-head .badge { flex: none; margin-top: 2px; }
 .cc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .cc-name { display: block; color: var(--deep); }
@@ -2173,6 +2174,17 @@ function noteAnswers(ans) {
     });
     return out;
   }
+  /* top customer: visits on 3 or more separate days (purchases paid with their email, plus bookings on file). Shown to admins only. */
+  function visitDays(email) {
+    var em = String(email || "").trim().toLowerCase(), days = {};
+    if (!em) return 0;
+    (typeof purchases !== "undefined" ? purchases : []).forEach(function (x) {
+      if (String(x.buyer_email || "").trim().toLowerCase() !== em || ((x.total_cents || 0) > 0 && (x.refunded_cents || 0) >= x.total_cents)) return;
+      days[new Date(x.paid_at).toLocaleDateString("en-CA", { timeZone: TZ })] = 1;
+    });
+    ((D && D.appts) || []).forEach(function (a) { if (String(a.customer_email || "").trim().toLowerCase() === em) days[new Date(a.start_time).toLocaleDateString("en-CA", { timeZone: TZ })] = 1; });
+    return Object.keys(days).length;
+  }
   function renderCustomers() {
     var q = ($("q").value || "").trim().toLowerCase(), list = $("cust-list"); list.innerHTML = "";
     var people = D.profiles.filter(function (p) { return p.role === "customer"; });
@@ -2187,6 +2199,7 @@ function noteAnswers(ans) {
       add(info, el("strong", "cc-name", p.full_name || "(no name yet)"), el("div", "muted", [p.email, p.phone].filter(Boolean).join(" • ")));
       if (p.emergency_name || p.emergency_phone) add(info, el("div", "muted", "Emergency: " + [p.emergency_name, p.emergency_phone].filter(Boolean).join(" ")));
       var tags = el("div", "cc-tags"), today = ymdIn(new Date(), TZ);
+      if (role === "admin") { var vd = visitDays(p.email); if (vd >= 3) { var tb = badge("\u2605 Top customer", "top"); tb.title = "Has bought or booked on " + vd + " separate days"; add(tags, tb); } }
       add(tags, w ? badge("Waiver on file " + fmtDay(w.signed_at), "ok") : badge("No waiver on file", "bad"));
       depositsFor(p.email).forEach(function (b) { add(tags, b); });
       add(head, info, tags); add(c, head);
