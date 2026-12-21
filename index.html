@@ -139,7 +139,7 @@ footer[id] { scroll-margin-top: var(--header-h); }
 .legal-bar.show { transform: translateY(0); visibility: visible; transition: transform 0.3s ease; }
 .legal-text { margin: 0; font-size: 0.9rem; line-height: 1.2; color: var(--purple-deep); }
 body { padding-bottom: 50px; }
-.cookie-note { font-size: .8rem !important; line-height: 1.4; opacity: .85; max-width: 480px; margin: 12px auto 0 !important; text-align: center !important; }
+.cookie-note { font-size: .8rem !important; line-height: 1.5; opacity: .85; max-width: 480px; margin: 22px auto 0 !important; padding-top: 16px; border-top: 1px solid var(--purple); text-align: center !important; }
 @media (prefers-reduced-motion: reduce) { .legal-bar, .legal-bar.show { transition: none; } }
 
 .social-container {
@@ -1697,6 +1697,7 @@ body { padding-bottom: 0 !important; }
   .visit-guide .call-button:active, .visit-guide .vg-wbtn:active { transform: scale(.97); }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) { .js-vg .visit-guide .vg-card .vg-step { opacity: 1; transform: none; } }
+.cookie-note .gst-star{width:1em;height:1em;display:inline-block;vertical-align:-.15em;margin-right:.2em;top:0}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -1793,7 +1794,7 @@ body { padding-bottom: 0 !important; }
           <li><div class="vg-step"><span class="vg-num">2</span><span class="t"><b>No booking needed</b>No appointment. No vaccine records.</span></div></li>
           <li><div class="vg-step vg-perk"><span class="vg-num vg-free">FREE</span><span class="t"><b>Buy anything in the café, get 30 minutes FREE in the playground</b>Your free time ends at the end of the same day. You can buy more time any time.</span></div></li>
         </ol>
-        <div class="vg-actions"><a href="#waiver" class="call-button">Complete the Waiver</a></div>
+        <div class="vg-actions"><a href="#waiver" class="call-button">Complete the waiver</a></div>
       </div>
       <div class="vg-card call">
         <div class="vg-ico"><svg data-rocking data-rocking-origin="50% 60%" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div>
@@ -1872,8 +1873,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
   <div class="centered-content">
     <div class="button-row">
-      <a href="tel:+17787377529" class="call-button">Call Us Now</a>
-      <a href="#waiver" class="call-button">Complete Online Waiver</a>
+      <a href="tel:+17787377529" class="call-button">Call us now</a>
+      <a href="#waiver" class="call-button">Complete online waiver</a>
     </div>
   </div>
 </section>
@@ -1909,8 +1910,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     <p>Whether you're picking up a durable toy for playtime, a stylish new collar for walks, or a cozy hoodie for chilly days, we treat every item choice with the same love and care you treat your dog. It's not just about what they play with or wear—&#8203;it's about enhancing their <span class="nb">well-being</span>, expressing their personality, and making every day something to bark about.</p>
     <div class="centered-content">
       <div class="button-row">
-        <a href="shop.html" class="call-button" id="shopPageBtn" style="display:none">Browse the Shop</a>
-        <a href="tel:+17787377529" class="call-button">Call Us Now</a>
+        <a href="shop.html" class="call-button" id="shopPageBtn" style="display:none">Browse the shop</a>
+        <a href="tel:+17787377529" class="call-button">Call us now</a>
       </div>
     </div>
   </div>
@@ -1985,8 +1986,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
   <div class="centered-content">
     <div class="button-row">
-      <a href="tel:+17787377529" class="call-button">Call to Book a Walk</a>
-      <a href="#waiver" class="call-button">Complete Online Waiver</a>
+      <a href="tel:+17787377529" class="call-button">Call to book a walk</a>
+      <a href="#waiver" class="call-button">Complete online waiver</a>
     </div>
   </div>
 </section>
@@ -2064,9 +2065,9 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
 <div class="centered-content">
   <div class="button-row">
-    <a href="tel:+17787377529" class="call-button" id="bookGroomBtn">Call to Book Grooming or Teeth Cleaning</a>
-    <a href="#" class="call-button" id="payDepositBtn" style="display:none">Pay Grooming Deposit</a>
-    <a href="#waiver" class="call-button">Complete Online Waiver</a>
+    <a href="tel:+17787377529" class="call-button" id="bookGroomBtn">Call to book grooming or teeth cleaning</a>
+    <a href="#" class="call-button" id="payDepositBtn" style="display:none">Pay grooming deposit</a>
+    <a href="#waiver" class="call-button">Complete online waiver</a>
   </div>
 </div>
 
@@ -2148,9 +2149,9 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
           </tbody></table></div>
         </div>
         <div role="tabpanel" id="ppanel-how" aria-labelledby="ptab-how" class="ppanel" hidden>
-          <ol class="party-steps"><li><strong>Give us a call.</strong> Tap <em>Call for a Party Quote</em> below. Tell us your preferred date, how many dogs and people, and any ideas or allergies.</li><li><strong>We get in touch.</strong> Every party is different, so our team will contact you within one business day to chat about your pup, the cake and treats, and the setup.</li><li><strong>You get a custom quote.</strong> We send you a plan and price made just for your party. Nothing is booked until you say yes.</li><li><strong>Confirm and get ready.</strong> Once you accept, we email you a secure $100 deposit link, and your date is locked in when it is paid. The deposit is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows. Every dog coming needs a signed waiver and vaccine records on file before the day.</li></ol>
+          <ol class="party-steps"><li><strong>Give us a call.</strong> Tap <em>Call for a party quote</em> below. Tell us your preferred date, how many dogs and people, and any ideas or allergies.</li><li><strong>We get in touch.</strong> Every party is different, so our team will contact you within one business day to chat about your pup, the cake and treats, and the setup.</li><li><strong>You get a custom quote.</strong> We send you a plan and price made just for your party. Nothing is booked until you say yes.</li><li><strong>Confirm and get ready.</strong> Once you accept, we email you a secure $100 deposit link, and your date is locked in when it is paid. The deposit is refunded if you cancel at least 24 hours ahead, and kept for later cancellations and no-shows. Every dog coming needs a signed waiver and vaccine records on file before the day.</li></ol>
         </div>
-      <div class="party-cta"><a href="tel:+17787377529" class="call-button">Call for a Party Quote</a></div>
+      <div class="party-cta"><a href="tel:+17787377529" class="call-button">Call for a party quote</a></div>
     </div>
   </div>
 
@@ -2161,8 +2162,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
 <div class="centered-content">
   <div class="button-row">
-    <a href="tel:+17787377529" class="call-button">Call Us Now</a>
-    <a href="#waiver" class="call-button">Complete Online Waiver</a>
+    <a href="tel:+17787377529" class="call-button">Call us now</a>
+    <a href="#waiver" class="call-button">Complete online waiver</a>
   </div>
 </div>
 
@@ -2248,8 +2249,8 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 
   <div class="centered-content">
     <div class="button-row">
-      <a href="tel:+17787377529" class="call-button">Call Us Now</a>
-      <a href="#waiver" class="call-button">Complete Online Waiver</a>
+      <a href="tel:+17787377529" class="call-button">Call us now</a>
+      <a href="#waiver" class="call-button">Complete online waiver</a>
     </div>
   </div>
 </div>
@@ -2354,15 +2355,15 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
         <p id="contact-status" class="cf-status" role="status" aria-live="polite"></p>
       </form>
       <div class="google-links">
-        <a class="call-button" href="https://share.google/qRUAxjb4nKSfmQLNv" target="_blank" rel="noopener">Find Us on Google</a>
-        <a class="call-button" href="https://g.page/r/CTQPDFA_c6s9EBM/review" target="_blank" rel="noopener">Leave Us a Review</a>
+        <a class="call-button" href="https://share.google/qRUAxjb4nKSfmQLNv" target="_blank" rel="noopener">Find us on Google</a>
+        <a class="call-button" href="https://g.page/r/CTQPDFA_c6s9EBM/review" target="_blank" rel="noopener">Leave us a review</a>
       </div>
     </section>
 
     <img src="https://iili.io/KUgdDrB.md.png" alt="Paws n' Play" width="200" loading="lazy" decoding="async" class="hover-enlarge">
 
     <p>261 Keefer Street, Vancouver BC V6A 1X6<br>Open Tuesday to Sunday, 9 AM - 5 PM</p>
-    <p class="cookie-note">This site uses cookies for anonymous visitor statistics (Google Analytics). By continuing to use the site, you accept this.</p>
+    <p class="cookie-note"><svg class="gst-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/></g></svg> This site uses cookies for anonymous visitor statistics (Google Analytics).<br>By continuing to use the site, you accept this.</p>
   </div>
 </footer>
 
@@ -2382,7 +2383,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
   try{fetch(once).catch(function(){});}catch(e){}
   function play(){ img.src=once+'?p='+Date.now(); }
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); play(); } },{threshold:0.9});
+    var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); play(); } },{threshold:0.25,rootMargin:'0px 0px 15% 0px'});
     io.observe(img);
   } else play();
 })();
@@ -2856,7 +2857,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 (function () {
   var logo = ['#e09058', '#f0d868', '#e068b8', '#7850e8', '#78d0d8', '#7850e8', '#e068b8', '#f0d860', '#e09058'];
   var heads = document.querySelectorAll('.section.white .paw-header');
-  [].forEach.call(heads, function (h, i) { h.style.setProperty('--ul', logo[i % logo.length]); });
+  [].forEach.call(heads, function (h, i) { h.style.setProperty('--ul', /grooming/i.test(h.textContent) ? '#e79ff0' : logo[i % logo.length]); });
   /* Each underline starts as a dot and drags out to full length, once, when its heading scrolls into view */
   if ('IntersectionObserver' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     var io = new IntersectionObserver(function (es) {
@@ -2894,7 +2895,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=16" defer></script>
+<script src="paws-n-play-waiver.js?v=17" defer></script>
 <script src="pnp-rocking.js?v=3" defer></script>
 </body>
 </html>

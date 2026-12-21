@@ -134,7 +134,7 @@
     <section class="pnp-card" aria-labelledby="pnp-title">
       <p class="pnp-intro" id="pnp-title"><strong>Dog Owner Waiver, Release &amp; Responsibility Agreement</strong><br>
       Everything is required unless it says optional.</p>
-      <p class="pnp-how"><strong>How this works:</strong> Fill in every field and tick every box below (they are all required), then press <strong>Submit Waiver</strong> and wait for the &ldquo;Thank you&rdquo; message to appear. Your dog&rsquo;s rabies and kennel cough records are sent separately: upload a photo or scan from your account, or bring the paper copy with you. If anything will not go through, call ${FALLBACK_PHONE} and we will sort it out.</p>
+      <p class="pnp-how"><strong>How this works:</strong> Fill in every field and tick every box below (they are all required), then press <strong>Submit waiver</strong> and wait for the &ldquo;Thank you&rdquo; message to appear. Your dog&rsquo;s rabies and kennel cough records are sent separately: upload a photo or scan from your account, or bring the paper copy with you. If anything will not go through, call ${FALLBACK_PHONE} and we will sort it out.</p>
 
       <form id="pnp-waiver-form" action="${ENDPOINT}" method="POST" novalidate>
         <input type="hidden" name="_cc" value="${CC_RECIPIENTS}">
@@ -274,7 +274,7 @@
             <p id="pnp-account-note" class="pnp-small"></p>
           </div>
           <div class="pnp-submit-row">
-            <button id="pnp-submit" type="submit"><span>Submit Waiver</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button id="pnp-submit" type="submit"><span>Submit waiver</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <span class="pnp-small">Your submission is sent to Paws n' Play and copied to the team.</span>
           </div>
           <p id="pnp-status" class="pnp-status" role="status" aria-live="polite"></p>
@@ -407,7 +407,7 @@
   function updateProgress() {
     const all = requiredEls(), done = all.filter(isDone).length;
     const pct = all.length ? Math.round((done / all.length) * 100) : 0, full = done === all.length;
-    progress.textContent = full ? "All set. Everything is complete, so you can press Submit Waiver." : done + " of " + all.length + " required items done.";
+    progress.textContent = full ? "All set. Everything is complete, so you can press Submit waiver." : done + " of " + all.length + " required items done.";
     const fill = root.querySelector("#pnp-fill"), pc = root.querySelector("#pnp-pct"), bar = root.querySelector("#pnp-bar"), card = root.querySelector("#pnp-actions");
     if (fill) fill.style.width = pct + "%"; if (pc) pc.textContent = pct + "%"; if (bar) bar.setAttribute("aria-valuenow", String(pct));
     if (card) card.setAttribute("data-complete", full ? "true" : "false");
@@ -564,7 +564,7 @@
     // Bot trap: a real person needs more than a few seconds. A second press always goes through.
     if ((Date.now() - loadedAt) / 1000 < MIN_FILL_SECONDS && !fastWarned) {
       fastWarned = true;
-      showBad("That was very quick, so please look over your answers and press Submit Waiver once more.", [], null);
+      showBad("That was very quick, so please look over your answers and press Submit waiver once more.", [], null);
       return;
     }
 
@@ -603,10 +603,10 @@
     } catch (error) {
       console.error("Waiver submission failed:", error);
       // The form is NOT reset on failure, so nothing the visitor typed is lost.
-      showBad("We could not confirm that your waiver was received, so please press Submit Waiver again. Your answers are still on this page. If it keeps failing, call Paws n' Play at " + FALLBACK_PHONE + " and we will take it over the phone.", [], null);
+      showBad("We could not confirm that your waiver was received, so please press Submit waiver again. Your answers are still on this page. If it keeps failing, call Paws n' Play at " + FALLBACK_PHONE + " and we will take it over the phone.", [], null);
     } finally {
       submit.disabled = false;
-      submit.textContent = "Submit Waiver";
+      submit.textContent = "Submit waiver";
     }
   });
 })();
