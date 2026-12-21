@@ -3038,6 +3038,12 @@ function noteAnswers(ans) {
       var head = el("b", null, d.toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }) + (p.pickup_date === today ? " (TODAY)" : ""));
       add(li, head, document.createTextNode(" \u2013 " + (p.buyer_name || p.buyer_email || "website customer") + " \u2013 " + items));
       if (p.notes) add(li, el("br"), document.createTextNode("Notes: " + p.notes));
+      var d2 = new Date(p.pickup_date + "T12:00:00"); d2.setDate(d2.getDate() + 1);
+      var ymd = function (x) { return x.getFullYear() + ("0" + (x.getMonth() + 1)).slice(-2) + ("0" + x.getDate()).slice(-2); };
+      var gc = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("PICKUP: " + (p.buyer_name || "website customer") + " - " + items) +
+        "&dates=" + ymd(d) + "/" + ymd(d2) + "&details=" + encodeURIComponent((p.notes ? "Notes: " + p.notes + "\n" : "") + (p.buyer_email ? "Email: " + p.buyer_email + "\n" : "") + "Paid online. Order " + (p.square_order_id || ""));
+      var a = el("a", "sm", "Add to Google Calendar"); a.href = gc; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;margin-top:6px;font-weight:700";
+      add(li, el("br"), a);
       add(ul, li);
     });
     add(box, ul);
