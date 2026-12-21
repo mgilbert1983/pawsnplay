@@ -65,6 +65,23 @@
     #${ROOT_ID} .pnp-tip-ico svg { width:1.2rem; height:1.2rem; fill:none; stroke:var(--pnp-purple); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
     #${ROOT_ID} .pnp-tip a { color:var(--pnp-purple) !important; font-weight:750; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
     #${ROOT_ID} .pnp-tip a:hover { text-decoration-color:var(--pnp-line); }
+    /* phones: each section of the waiver is a collapsible step */
+    #${ROOT_ID} .pnp-acc-n, #${ROOT_ID} .pnp-acc-next { display:none; }
+    @media (max-width:600px) {
+      #${ROOT_ID} fieldset.pnp-acc { border:0; border-radius:20px; background:#fdf1fe; padding:0; margin:.8rem 0 0; overflow:hidden; }
+      #${ROOT_ID} fieldset.pnp-acc > legend { float:left; width:100%; max-width:100%; box-sizing:border-box; display:flex; align-items:center; gap:.7rem; padding:14px 16px; margin:0; cursor:pointer; font-size:1rem; line-height:1.25; user-select:none; -webkit-tap-highlight-color:transparent; }
+      #${ROOT_ID} fieldset.pnp-acc > legend::after { content:''; margin-left:auto; flex:0 0 auto; width:.55rem; height:.55rem; border:solid var(--pnp-purple); border-width:0 .2rem .2rem 0; transform:rotate(45deg) translate(-2px,-2px); transition:transform .25s ease; }
+      #${ROOT_ID} fieldset.pnp-acc[data-open] > legend::after { transform:rotate(225deg) translate(-2px,-2px); }
+      #${ROOT_ID} .pnp-acc-n { display:grid; place-items:center; flex:0 0 auto; width:1.9rem; height:1.9rem; border-radius:50%; background:var(--pnp-purple); color:#fff !important; font-style:normal; font-weight:800; font-size:.9rem; }
+      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n { background:#fad4fc; color:var(--pnp-purple) !important; }
+      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n::before { content:"\\2713"; }
+      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n > span { display:none; }
+      #${ROOT_ID} .pnp-acc-body { clear:both; padding:2px 16px 18px; }
+      #${ROOT_ID} fieldset.pnp-acc:not([data-open]) .pnp-acc-body { display:none; }
+      #${ROOT_ID} .pnp-grid { grid-template-columns:minmax(0,1fr); }
+      #${ROOT_ID} .pnp-acc-next { display:flex; align-items:center; justify-content:center; width:100%; margin-top:1.2rem; padding:.8rem 1rem; border:0; border-radius:999px; background:var(--pnp-purple); color:#fff !important; font:700 .95rem Montserrat,sans-serif; cursor:pointer; }
+      #${ROOT_ID} p, #${ROOT_ID} .pnp-intro, #${ROOT_ID} .pnp-legal, #${ROOT_ID} .pnp-note, #${ROOT_ID} .pnp-how { text-align:left; }
+    }
     #${ROOT_ID} .pnp-submit-row { display:flex; align-items:center; gap:1rem 1.25rem; flex-wrap:wrap; }
     #${ROOT_ID} .pnp-submit-row button { display:inline-flex; align-items:center; gap:.6rem; padding:.85rem 1.7rem; border-radius:999px; filter:none; }
     #${ROOT_ID} .pnp-submit-row button svg { width:1.15rem; height:1.15rem; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s ease; }
@@ -414,6 +431,42 @@
     setTimeout(() => b.classList.remove("pnp-shake"), 700);
     try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (_) {}
   }
+
+  // ----- phones: collapsible steps (always built; the styling only applies on narrow screens) -----
+  const accSets = Array.from(form.querySelectorAll("fieldset"));
+  function setAcc(fs, open) {
+    if (!fs) return;
+    if (open) fs.setAttribute("data-open", "1"); else fs.removeAttribute("data-open");
+    const lg = fs.querySelector(":scope > legend"); if (lg) lg.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function openFor(el) { setAcc(el && el.closest ? el.closest("fieldset.pnp-acc") : null, true); }
+  function updateAcc() {
+    accSets.forEach((fs) => {
+      const reqs = Array.from(fs.querySelectorAll("[required]"));
+      if (reqs.length && reqs.every(isDone)) fs.setAttribute("data-done", "1"); else fs.removeAttribute("data-done");
+    });
+  }
+  accSets.forEach((fs, i) => {
+    const lg = fs.querySelector(":scope > legend"); if (!lg) return;
+    const body = document.createElement("div"); body.className = "pnp-acc-body";
+    while (lg.nextSibling) body.appendChild(lg.nextSibling);
+    fs.appendChild(body); fs.classList.add("pnp-acc");
+    const n = document.createElement("em"); n.className = "pnp-acc-n"; n.innerHTML = "<span>" + (i + 1) + "</span>"; lg.insertBefore(n, lg.firstChild);
+    lg.setAttribute("role", "button"); lg.tabIndex = 0;
+    const toggle = () => { setAcc(fs, !fs.hasAttribute("data-open")); };
+    lg.addEventListener("click", toggle);
+    lg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    const nextFs = accSets[i + 1];
+    if (nextFs) {
+      const nl = nextFs.querySelector(":scope > legend"), label = nl ? nl.textContent.replace(/^\s*\d+\s*/, "").replace(/\u2713/g, "").trim() : "next step";
+      const nb = document.createElement("button"); nb.type = "button"; nb.className = "pnp-acc-next"; nb.textContent = "Next: " + label;
+      nb.addEventListener("click", () => { setAcc(fs, false); setAcc(nextFs, true); nextFs.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      body.appendChild(nb);
+    }
+    setAcc(fs, i === 0);
+  });
+  form.addEventListener("input", updateAcc); form.addEventListener("change", updateAcc); updateAcc();
+
   function showBad(headline, items, focusEl) {
     status.className = "pnp-status pnp-bad";
     status.textContent = headline;
@@ -424,6 +477,7 @@
       status.appendChild(ul);
     }
     if (focusEl) {
+      openFor(focusEl);
       focusEl.scrollIntoView({ behavior: "smooth", block: "center" });
       try { focusEl.focus({ preventScroll: true }); } catch (_) {}
     }
@@ -491,7 +545,7 @@
     // 1. Tell the visitor exactly what is still missing (the browser's own pop-up is easy to miss, especially on a phone).
     const missing = requiredEls().filter((el) => !isDone(el));
     if (missing.length) {
-      missing.forEach((el) => { const box = el.closest(".pnp-field, .pnp-check"); if (box) box.classList.add("pnp-miss"); });
+      missing.forEach((el) => { const box = el.closest(".pnp-field, .pnp-check"); if (box) box.classList.add("pnp-miss"); openFor(el); });
       shakePage();
       showBad("Your waiver has not been sent yet. " + missing.length + (missing.length === 1 ? " item still needs" : " items still need") + " your attention (they are highlighted in pink):", missing.map(labelOf), missing[0]);
       return;

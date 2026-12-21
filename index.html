@@ -283,6 +283,7 @@ body { padding-bottom: 50px; }
   white-space: nowrap;
   display: inline-block;
   font-size: .8rem;
+  padding: 0 2.5rem;
 }
 
 .ticker-email {
@@ -1627,6 +1628,32 @@ body { padding-bottom: 0 !important; }
   .section.white .paw-header::after { width: 100%; }
   .section.white .paw-header.ul-wait::after { width: 7px; }
 }
+
+/* ---------- phones only ---------- */
+@media (max-width: 600px) {
+  .section.pink p, .section.pink .centered-content p, .section.white .centered-content > p, .subsection.white .centered-content p, .full-width-content > .centered-content > p, .contact-description {
+    text-align: center !important; text-justify: auto !important; hyphens: none !important; -webkit-hyphens: none !important;
+  }
+  .gst-line { justify-content: center; }
+  .parallax-banner, .parallax-section { height: 110px !important; }
+  #guidelines, #cafe, #shop, #walking, #grooming, #birthdays, #team, #waiver, #contact { scroll-margin-top: 84px; }
+}
+/* jump-to button + sheet (phones only) */
+.jump-btn, .jump-sheet, .jump-back { display: none; }
+@media (max-width: 600px) {
+  .jump-btn { position: fixed; right: 14px; bottom: 74px; z-index: 900; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: 700 .9rem var(--font-display); cursor: pointer; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
+  .jump-btn.show { opacity: 1; transform: none; pointer-events: auto; }
+  .jump-btn svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .jump-back { display: block; position: fixed; inset: 0; z-index: 9100; background: rgba(123,104,238,.35); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+  .jump-sheet { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9101; background: #fff; border-radius: 26px 26px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform .35s cubic-bezier(.2,.8,.3,1); }
+  .jump-open .jump-back { opacity: 1; pointer-events: auto; }
+  .jump-open .jump-sheet { transform: none; }
+  .jump-sheet h3 { margin: 0 0 14px; text-align: center; font-family: var(--font-head); font-weight: 400; font-size: 1.15rem; color: var(--purple); }
+  .jump-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .jump-grid a { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 10px; border-radius: 16px; background: #fad4fc; color: var(--purple); font: 700 .95rem var(--font-display); text-decoration: none; text-align: center; }
+  .jump-grid a.wide { grid-column: 1 / -1; background: var(--purple); color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) { .jump-btn, .jump-sheet, .jump-back { transition: none; } }
 </style>
 <link rel="stylesheet" href="mobile_css.css">
 <noscript><style>#splash { display: none; } #mainContent[hidden] { display: block; }
@@ -1636,6 +1663,19 @@ body { padding-bottom: 0 !important; }
 <body>
 
 <!-- SPLASH -->
+
+<button type="button" class="jump-btn" id="jumpBtn" aria-haspopup="dialog" aria-controls="jumpSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Jump to</button>
+<div class="jump-back" id="jumpBack"></div>
+<nav class="jump-sheet" id="jumpSheet" aria-label="Jump to a section" role="dialog">
+  <h3>Jump to</h3>
+  <div class="jump-grid">
+    <a href="#guidelines">Before You Visit</a><a href="#cafe">Café</a>
+    <a href="#shop">Shop</a><a href="#walking">Dog Walking</a>
+    <a href="#grooming">Grooming</a><a href="#birthdays">Birthdays</a>
+    <a href="#team">Our Team</a><a href="#contact">Contact</a>
+    <a class="wide" href="#waiver">Dog Owner Waiver</a>
+  </div>
+</nav>
 <div id="splash" role="button" tabindex="0" aria-label="Click to enter Paws n' Play">
   <img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play logo" fetchpriority="high">
   <p class="splash-enter">Click to Enter</p>
@@ -2418,6 +2458,26 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     content.hidden = false;
   }
 
+
+  /* ---------- Jump-to button (phones) ---------- */
+  (function () {
+    var btn = document.getElementById('jumpBtn'), sheet = document.getElementById('jumpSheet'), back = document.getElementById('jumpBack');
+    if (!btn || !sheet) return;
+    function setOpen(o) { document.body.classList.toggle('jump-open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    btn.addEventListener('click', function () { setOpen(true); });
+    back.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    sheet.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a'); if (!a) return;
+      var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+      e.preventDefault(); setOpen(false);
+      setTimeout(function () { t.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' }); }, 120);
+    });
+    var tick = false;
+    function onScroll() { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; btn.classList.toggle('show', window.scrollY > 700 && !(splash && document.body.contains(splash))); }); }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  })();
+
   /* ---------- Header menu ---------- */
   var toggle = document.getElementById('menuToggle');
   var panel = document.getElementById('menuPanel');
@@ -2792,7 +2852,7 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
 })();
 </script>
 <script src="pnp-dogs.js?v=5" defer></script>
-<script src="paws-n-play-waiver.js?v=15" defer></script>
+<script src="paws-n-play-waiver.js?v=16" defer></script>
 <script src="pnp-rocking.js?v=3" defer></script>
 </body>
 </html>
