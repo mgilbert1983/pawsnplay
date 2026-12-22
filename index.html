@@ -2520,9 +2520,15 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
       e.preventDefault(); setOpen(false);
       setTimeout(function () { t.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' }); }, 120);
     });
-    var tick = false;
-    function onScroll() { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; btn.classList.toggle('show', window.scrollY > 700 && !(splash && document.body.contains(splash))); }); }
-    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    var tick = false, idle = null;
+    function onScroll() { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false;
+      var atEnd = window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 260;
+      var on = window.scrollY > 700 && !atEnd && !(splash && document.body.contains(splash));
+      btn.classList.toggle('show', on);
+      clearTimeout(idle);
+      if (on) idle = setTimeout(function () { if (!document.body.classList.contains('jump-open')) btn.classList.remove('show'); }, 2200);
+    }); }
+    window.addEventListener('scroll', onScroll, { passive: true });
   })();
 
   /* ---------- Header menu ---------- */
