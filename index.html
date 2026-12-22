@@ -1700,7 +1700,7 @@ body { padding-bottom: 0 !important; }
 .cookie-note .gst-star{width:1em;height:1em;display:inline-block;vertical-align:-.15em;margin-right:.2em;top:0}
 .pnp-wave span[aria-hidden]{display:inline-block;animation:pnp-wave 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*-0.11s);will-change:transform}
 
-@keyframes pnp-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--amp,.16em)*-1))}}
+@keyframes pnp-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(.07em*-1))}}
 @media (prefers-reduced-motion: reduce){.pnp-wave span[aria-hidden]{animation:none}}
 </style>
 <link rel="stylesheet" href="mobile_css.css">
@@ -2914,12 +2914,25 @@ els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(functi
     h.setAttribute('aria-label',t); h.classList.add('pnp-wave');
     h.innerHTML=out.replace(/(<span[^>]*>[^<]*<\/span>)+/g,function(w){return '<span class="sp" style="white-space:nowrap">'+w+'</span>';});
   });
-  /* Scrolling kicks the wave harder, then it settles back */
-  var kick=0,last=window.pageYOffset,run=false;
-  function tick(){ kick*=0.94; if(kick<0.01){kick=0;document.documentElement.style.removeProperty('--amp');run=false;return;}
-    document.documentElement.style.setProperty('--amp',(0.16+0.1*kick).toFixed(3)+'em'); requestAnimationFrame(tick); }
-  window.addEventListener('scroll',function(){ var y=window.pageYOffset,v=Math.abs(y-last); last=y;
-    kick=Math.min(1,Math.max(kick,v/30)); if(!run){run=true;requestAnimationFrame(tick);} },{passive:true});
+  /* Scrolling gives each letter one cute hop that overshoots and snaps back to shape */
+  var letters=[].slice.call(document.querySelectorAll('.pnp-wave span[aria-hidden]')),busy=false,last=window.pageYOffset;
+  function hop(){
+    var vh=window.innerHeight;
+    letters.forEach(function(l){
+      var r=l.getBoundingClientRect(); if(r.bottom<0||r.top>vh||!l.animate) return;
+      l.animate([
+        {transform:'translateY(0) scale(1,1)',offset:0},
+        {transform:'translateY(-.28em) scale(.94,1.08)',offset:.35,easing:'ease-in'},
+        {transform:'translateY(0) scale(1.08,.9)',offset:.62},
+        {transform:'translateY(-.07em) scale(.99,1.02)',offset:.8},
+        {transform:'translateY(0) scale(1,1)',offset:1}
+      ],{duration:650,delay:(+l.style.getPropertyValue('--i')||0)*28,easing:'ease-out'});
+    });
+  }
+  window.addEventListener('scroll',function(){
+    var y=window.pageYOffset,v=Math.abs(y-last); last=y;
+    if(busy||v<4) return; busy=true; hop(); setTimeout(function(){busy=false;},1400);
+  },{passive:true});
 })();
 </script>
 </body>
