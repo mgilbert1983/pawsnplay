@@ -189,6 +189,20 @@ button.sm { padding: 3px 12px; min-height: 0; font-size: .78rem; line-height: 1.
 .tds-row input, .tds-row select { flex: 1 1 150px; min-width: 0; margin: 0; background: #fff !important; color: var(--deep); border: 0 !important; border-radius: 999px; padding: 12px 18px; } .tds-row select { flex: 0 0 auto; width: auto; min-width: 7.5rem; }
 #gym-now #gn-go { flex: 0 0 auto; margin: 0; background: #fbd5fc !important; color: var(--deep) !important; border: 0 !important; border-radius: 999px; font-weight: 800; padding: 12px 26px; min-height: 0; } #gym-now #gn-go:hover { background: #fff !important; color: var(--purple) !important; }
 .tdhelp { margin: 16px 4px 0; color: var(--deep); line-height: 1.55; font-size: .95rem; }
+/* Today page: online orders card */
+#td-orders { border: 2px solid var(--pink, #fad4fc); border-radius: 22px; padding: 16px 18px; margin: 0 0 18px; background: #fff; }
+#td-orders .tdo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#td-orders h3 { margin: 0; }
+#td-orders .tdo-row { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: start; padding: 12px 0; border-top: 1px solid #f3b8f8; }
+#td-orders .tdo-row:first-child { border-top: 0; }
+#td-orders .tdo-when { font-weight: 700; white-space: nowrap; min-width: 6.2rem; }
+#td-orders .tdo-what { min-width: 0; overflow-wrap: anywhere; }
+#td-orders .tdo-total { font-weight: 800; white-space: nowrap; }
+#td-orders .tdo-tag { display: inline-block; background: var(--purple, #7b68ee); color: #fff; border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-weight: 800; margin-right: 8px; vertical-align: 1px; }
+#td-orders .tdo-cake { display: inline-block; background: var(--pink, #fad4fc); border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-weight: 800; margin-right: 8px; vertical-align: 1px; }
+#td-orders .tdo-note { margin-top: 4px; font-size: .95rem; }
+.tabs .tabbadge { display: inline-block; min-width: 1.35em; padding: 0 .4em; margin-left: .35em; border-radius: 999px; background: var(--purple, #7b68ee); color: #fff; font-size: .72rem; font-weight: 800; line-height: 1.5; text-align: center; vertical-align: 2px; }
+@media (max-width: 640px) { #td-orders .tdo-row { grid-template-columns: 1fr auto; } #td-orders .tdo-when { grid-column: 1 / -1; } }
 #p-today h2, #p-today h3 { display: flex; align-items: center; gap: 12px; font-size: 1.45rem; }
 #p-today h2:not(#td-h)::before, #p-today h3::before { content: ""; flex: 0 0 auto; width: 7px; height: 1.15em; border-radius: 9px; background: var(--purple); }
 #p-today #td-h { font-size: clamp(1.9rem, 4.5vw, 2.6rem); font-weight: 800; margin-bottom: 0; } #td-date { margin: 2px 0 0; font-size: 1.05rem; }
@@ -766,6 +780,11 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <p class="muted" id="td-date"></p>
       <span class="tdpet r" data-pnp-dog="orange"></span>
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
+      <section class="card hidden" id="td-orders" aria-live="polite">
+        <div class="tdo-head"><h3 id="tdo-h">Online orders</h3><button type="button" class="alt sm" id="tdo-seen">Mark all as seen</button></div>
+        <p class="muted" id="tdo-sub"></p>
+        <div id="tdo-list"></div>
+      </section>
       <div class="band pink" id="td-band">
         <div class="tdhero" id="td-hero">
           <div class="tdh-top">
@@ -3102,6 +3121,44 @@ function noteAnswers(ans) {
   $("dr-pdf").onclick = function () { prDownload(new Blob([drPdf()], { type: "application/pdf" }), "PawsNPlay_Daily_" + drDay() + ".pdf"); };
   $("dr-csv").onclick = function () { prDownload(new Blob([drCsv()], { type: "text/csv" }), "PawsNPlay_Daily_" + drDay() + ".csv"); };
 
+  /* ---- Today page: every online order from the last 3 days, with a NEW tag until staff mark them seen ---- */
+  var SEEN_KEY = "pnpOrdersSeen";
+  function ordersSeenAt() { try { return Number(localStorage.getItem(SEEN_KEY) || 0); } catch (e) { return 0; } }
+  function tdOrdersPaint() {
+    var box = $("td-orders"); if (!box) return;
+    var since = Date.now() - 3 * 86400000, seen = ordersSeenAt();
+    var list = purchases.filter(function (p) { return p.source !== "counter" && new Date(p.paid_at).getTime() >= since; })
+      .sort(function (a, b) { return new Date(b.paid_at) - new Date(a.paid_at); });
+    var fresh = list.filter(function (p) { return new Date(p.paid_at).getTime() > seen; }).length;
+    var tb = document.querySelector('.tabs button[data-tab="purchases"] .tl'), old = tb && tb.parentNode.querySelector(".tabbadge");
+    if (old) old.remove();
+    if (tb && fresh) { var b = el("span", "tabbadge", String(fresh)); b.setAttribute("aria-label", fresh + " new online orders"); tb.parentNode.appendChild(b); }
+    box.classList.toggle("hidden", !list.length);
+    if (!list.length) return;
+    $("tdo-h").textContent = "Online orders" + (fresh ? " (" + fresh + " new)" : "");
+    $("tdo-sub").textContent = "Paid on the website in the last 3 days, newest first. Every one listed here is already paid, and the customer gets their Square receipt by email.";
+    $("tdo-seen").hidden = !fresh;
+    var host = $("tdo-list"); host.textContent = "";
+    list.slice(0, 12).forEach(function (p) {
+      var d = new Date(p.paid_at), row = el("div", "tdo-row");
+      var when = el("div", "tdo-when");
+      if (d.getTime() > seen) when.appendChild(el("span", "tdo-tag", "NEW"));
+      when.appendChild(document.createTextNode(d.toLocaleString("en-CA", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: TZ })));
+      var items = (p.items || []).map(function (i) { return i.qty + " x " + i.name + (i.variation && i.variation !== "Regular" ? " (" + i.variation + ")" : ""); }).join(", ") || "see Purchases";
+      var cake = /cake/i.test(items) || /^\d{4}-\d{2}-\d{2}$/.test(p.pickup_date || "");
+      var what = el("div", "tdo-what");
+      if (cake) what.appendChild(el("span", "tdo-cake", "CAKE"));
+      if (/delivery/i.test(items) || /^DELIVERY/.test(p.notes || "")) what.appendChild(el("span", "tdo-tag", "DELIVERY"));
+      what.appendChild(el("b", null, p.buyer_name || p.buyer_email || "website customer"));
+      what.appendChild(document.createTextNode(" \u2013 " + items));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(p.pickup_date || "")) what.appendChild(el("div", "tdo-note", (/^DELIVERY/.test(p.notes || "") ? "Cake day: " : "Pickup: ") + new Date(p.pickup_date + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" })));
+      if (p.notes) what.appendChild(el("div", "tdo-note", "Notes: " + p.notes));
+      add(row, when, what, el("div", "tdo-total", purMoney.format((p.total_cents || 0) / 100)));
+      host.appendChild(row);
+    });
+  }
+  $("tdo-seen").onclick = function () { try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) { /* storage blocked */ } tdOrdersPaint(); };
+
   function pickPaint() {
     var box = $("pur-pick"); if (!box) return;
     var today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
@@ -3131,6 +3188,7 @@ function noteAnswers(ans) {
   function drawPurchases() {
     try { wkPaint(); } catch (e) { /* card not ready */ }
     try { pickPaint(); } catch (e) { /* list not ready */ }
+    try { tdOrdersPaint(); } catch (e) { /* card not ready */ }
     var q = ($("pq").value || "").trim().toLowerCase(), t = $("pur-table"); t.textContent = "";
     var rows = purchases.filter(function (p) {
       if (purType === "web" && p.source === "counter") return false;
@@ -4084,6 +4142,7 @@ function noteAnswers(ans) {
   $("refresh").onclick = function () { load(); loadPurchases(); loadClock(); };
   $("signout").onclick = async function () { await sb.auth.signOut(); location.href = "account.html"; };
   setInterval(function () { if (!document.hidden && me) { load(); loadPurchases(); loadClock(); } }, 120000);
+  setInterval(function () { if (!document.hidden && me) loadPurchases(); }, 45000);   // new online orders appear within about 45 seconds
   start();
 })();
 </script>

@@ -224,7 +224,7 @@ button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--
 </div>
 
 <main class="shop-wrap" id="main">
-  <p class="thanks hidden" id="thanks" role="status">Thank you! Your payment is being processed and Square will email your receipt. We'll have your order ready for pickup.</p>
+  <p class="thanks hidden" id="thanks" role="status">Thank you! Your order is placed and paid. Square is emailing your receipt (check your junk folder if it does not arrive in a few minutes). We'll be in touch if we need anything about your order.</p>
   <p class="note preview-note hidden" id="preview">Preview only: these are sample items, nothing here can be bought.</p>
   <div class="statebox hidden" id="state" role="status"></div>
 
@@ -247,20 +247,37 @@ button.addbtn.done, button.addbtn.done:hover:not(:disabled) { background: var(--
 <button type="button" class="cart-fab hidden" id="cartFab" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Cart <span class="count" id="cartCount">0</span></button>
 <div class="shade hidden" id="shade"></div>
 <aside class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <div class="drawer-head"><h2 id="drawerTitle">Your cart</h2><button type="button" class="alt sm" id="cartClose" style="margin:0">Close</button></div>
+  <div class="drawer-head"><h2 id="drawerTitle">Your cart</h2><button type="button" class="alt sm" id="cartClose" style="margin:0">Keep shopping</button></div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-foot">
-    <p class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></p>
+    <p class="subtotal"><span id="subLabel">Subtotal</span><span id="subtotal">$0.00</span></p>
+    <div id="deliBox" class="hidden" style="margin:0 0 10px">
+      <p style="margin:0 0 6px;font-weight:700">How do you want it?</p>
+      <label class="small" style="display:block;margin:0 0 4px"><input type="radio" name="how" id="howPick" value="pickup" checked> Pick up at 261 Keefer Street (free)</label>
+      <label class="small" style="display:block;margin:0 0 6px"><input type="radio" name="how" id="howDeli" value="delivery"> Delivery to your door (small fee)</label>
+      <div id="deliFields" class="hidden">
+        <label class="small" for="dCity">Where are we delivering?</label>
+        <select id="dCity" style="width:100%;margin:2px 0 8px"></select>
+        <label class="small" for="dAddr">Street address (and buzzer or unit number)</label>
+        <input type="text" id="dAddr" maxlength="120" autocomplete="street-address" style="width:100%;margin:2px 0 8px">
+        <label class="small" for="dPhone">Phone number, in case the driver needs you</label>
+        <input type="tel" id="dPhone" maxlength="20" autocomplete="tel" style="width:100%;margin:2px 0 8px">
+        <label class="small" for="dDate">Day you want it delivered (at least 2 days ahead)</label>
+        <input type="date" id="dDate" style="width:100%;margin:2px 0 8px">
+        <p class="small" id="dFee" style="margin:0 0 8px;font-weight:700"></p>
+      </div>
+    </div>
     <div id="cakeBox" class="hidden" style="margin:0 0 10px">
       <p style="margin:0 0 6px;font-weight:700">Cake details</p>
-      <label class="small" for="pickup">Pickup date (at least 2 days ahead)</label>
+      <label class="small" for="pickup">Pickup date at 261 Keefer Street (at least 2 days ahead)</label>
       <input type="date" id="pickup" style="width:100%;margin:2px 0 8px">
       <label class="small" for="cakeNotes">Name on the cake, flavour and any allergies</label>
       <textarea id="cakeNotes" maxlength="250" rows="3" style="width:100%;margin:2px 0 4px" placeholder="For example: Happy Birthday Luna. No peanut butter."></textarea>
     </div>
     <p class="muted small" style="margin:0">Taxes are shown at checkout.</p>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <button type="button" id="checkout">Checkout securely</button>
+    <button type="button" id="checkout">Checkout and pay</button>
+    <p class="muted small" style="margin:8px 0 0">You pay on Square's secure page. When it finishes you come straight back here with your confirmation, and Square emails your receipt. No link is sent to you.</p>
     <p class="cart-msg" id="cartMsg" role="status" aria-live="polite"></p>
   </div>
 </aside>
@@ -314,6 +331,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     var l = cart.filter(function (x) { return x.id === v.id; })[0];
     if (l) l.qty = Math.min(20, l.qty + n); else cart.push({ id: v.id, qty: n, name: item.name, vname: v.name, cents: v.cents, image: item.image, cat: item.category });
     saveCart(); drawCart(); bump();
+    openCart(); $("cartMsg").textContent = "Added to your cart. Ready to pay? Press Checkout and pay, or keep shopping.";   // like Amazon: straight to the cart and checkout
   }
   function bump() { var f = $("cartFab"); f.animate && f.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 260 }); }
   function hasCake() { return cart.some(function (l) { return /(^|\s)cake/i.test(l.name) || /birthday cakes/i.test(l.cat || ""); }); }
@@ -324,6 +342,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
     $("cartCount").textContent = n; $("cartFab").classList.toggle("hidden", state.mode !== "auto");
     $("subtotal").textContent = fmt(total());
     $("cakeBox").classList.toggle("hidden", !hasCake());
+    try { deliSetup(); } catch (e) { /* delivery not ready */ }
     var body = $("cartBody"); body.textContent = "";
     if (!cart.length) {
       var ce = el("div", "cart-empty"); if (window.PNPDogs) ce.appendChild(window.PNPDogs.make("purple", { size: 96 }));
@@ -344,30 +363,73 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
       right.append(el("div", "lp", fmt(l.cents * l.qty)), rm); row.append(t, mid, right); body.appendChild(row);
     });
   }
+  /* ---------- delivery ----------
+     Delivery fees are ordinary items in Square named "Delivery - Vancouver", "Delivery - Nearby" and "Delivery - Farther out".
+     The shop hides them from the grid and adds the right one to the order. If they are not in Square, delivery is not offered. */
+  var DELI_AREAS = [
+    ["Vancouver", "Delivery - Vancouver"],
+    ["Burnaby", "Delivery - Nearby"], ["Richmond", "Delivery - Nearby"], ["North Vancouver", "Delivery - Nearby"], ["West Vancouver", "Delivery - Nearby"], ["New Westminster", "Delivery - Nearby"],
+    ["Delta", "Delivery - Farther out"], ["Surrey", "Delivery - Farther out"], ["Coquitlam", "Delivery - Farther out"], ["Port Coquitlam", "Delivery - Farther out"], ["Port Moody", "Delivery - Farther out"], ["White Rock", "Delivery - Farther out"]
+  ];
+  function isFeeItem(i) { return /^delivery\s*-/i.test(i.name || ""); }
+  function feeFor(city) {
+    var a = DELI_AREAS.filter(function (x) { return x[0] === city; })[0]; if (!a) return null;
+    var it = (state.allItems || []).filter(function (i) { return i.name.toLowerCase() === a[1].toLowerCase(); })[0];
+    return it && it.variations && it.variations[0] ? { id: it.variations[0].id, cents: it.variations[0].cents, label: a[1] } : null;
+  }
+  function deliOn() { return $("howDeli").checked; }
+  function deliSetup() {
+    var sel = $("dCity"); sel.textContent = "";
+    DELI_AREAS.forEach(function (x) { if (feeFor(x[0])) { var o = el("option", null, x[0] + " (" + fmt(feeFor(x[0]).cents) + ")"); o.value = x[0]; sel.appendChild(o); } });
+    $("deliBox").classList.toggle("hidden", !sel.options.length || !cart.length || state.mode !== "auto");
+    if (!sel.options.length) $("howPick").checked = true;
+    deliShow();
+  }
+  function deliShow() {
+    var on = deliOn(); $("deliFields").classList.toggle("hidden", !on);
+    var f = on ? feeFor($("dCity").value) : null;
+    $("dFee").textContent = f ? "Delivery fee: " + fmt(f.cents) + ". Added to your total at checkout." : "";
+    $("dDate").min = minPickup();
+    $("cakeBox").classList.toggle("hidden", !hasCake());
+    $("pickup").parentNode.querySelector('label[for="pickup"]').textContent = on ? "Cake date (at least 2 days ahead)" : "Pickup date at 261 Keefer Street (at least 2 days ahead)";
+    $("pickup").classList.toggle("hidden", on); $("pickup").parentNode.querySelector('label[for="pickup"]').classList.toggle("hidden", on);
+    var f2 = f ? f.cents : 0; $("subtotal").textContent = fmt(total() + f2);
+    $("subLabel").textContent = f ? "Subtotal + delivery" : "Subtotal";
+  }
   var lastFocus = null;
   function openCart() { $("pickup").min = minPickup(); lastFocus = document.activeElement; $("shade").classList.remove("hidden"); $("drawer").classList.remove("hidden"); $("cartMsg").textContent = ""; $("cartClose").focus(); }
   function closeCart() { $("shade").classList.add("hidden"); $("drawer").classList.add("hidden"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $("cartFab").onclick = openCart; $("cartClose").onclick = closeCart; $("shade").onclick = closeCart;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("drawer").classList.contains("hidden")) closeCart(); });
 
+  $("howPick").onchange = $("howDeli").onchange = $("dCity").onchange = deliShow;
   $("checkout").onclick = async function () {
     var btn = this, msg = $("cartMsg"); msg.textContent = "";
     if (DEMO) { msg.textContent = "This is a preview, so checkout is switched off."; return; }
     if (!cart.length) return;
-    var pickup = "", notes = "";
+    var pickup = "", notes = "", extra = [], deli = deliOn() && !$("deliBox").classList.contains("hidden");
     if (hasCake()) {
-      pickup = $("pickup").value; notes = $("cakeNotes").value.trim();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(pickup) || pickup < minPickup()) { msg.textContent = "Please choose a pickup date at least 2 days from today for your cake."; return; }
+      pickup = deli ? $("dDate").value : $("pickup").value; notes = $("cakeNotes").value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(pickup) || pickup < minPickup()) { msg.textContent = deli ? "Please choose a delivery day at least 2 days from today for your cake." : "Please choose a pickup date at least 2 days from today for your cake."; return; }
       if (!notes) { msg.textContent = "Please tell us what the cake should say, the flavour, and any allergies."; return; }
+    }
+    if (deli) {
+      var city = $("dCity").value, addr = $("dAddr").value.trim(), ph = $("dPhone").value.trim(), dd = $("dDate").value, fee = feeFor(city);
+      if (!fee) { msg.textContent = "Please choose where we are delivering."; return; }
+      if (addr.length < 6) { msg.textContent = "Please type your street address so we can find you."; return; }
+      if (ph.replace(/\D/g, "").length < 10) { msg.textContent = "Please type a phone number we can call, with the area code."; return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || dd < minPickup()) { msg.textContent = "Please choose a delivery day at least 2 days from today."; return; }
+      notes = ("DELIVERY " + dd + " to " + addr + ", " + city + ". Phone " + ph + (notes ? ". " + notes : "")).slice(0, 480);
+      extra = [{ id: fee.id, qty: 1 }];
     }
     btn.disabled = true; btn.textContent = "Taking you to secure checkout…";
     try {
-      var res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "checkout", hp: $("hp").value, pickup: pickup, notes: notes, lines: cart.map(function (l) { return { id: l.id, qty: l.qty }; }) }) });
+      var res = await fetch(SHOP_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "checkout", hp: $("hp").value, pickup: pickup, notes: notes, lines: cart.map(function (l) { return { id: l.id, qty: l.qty }; }).concat(extra) }) });
       var j = await res.json();
       if (!j.ok || !/^https:\/\//i.test(j.url || "")) throw new Error(j.error || "Could not start checkout.");
       window.location.href = j.url;
     } catch (e) {
-      btn.disabled = false; btn.textContent = "Checkout securely";
+      btn.disabled = false; btn.textContent = "Checkout and pay";
       msg.textContent = (e && e.message && !/fetch|network|json/i.test(e.message)) ? e.message : "Could not reach checkout. Please try again, or call 778-737-PLAY.";
     }
   };
@@ -498,7 +560,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
   }
   $("q").addEventListener("input", function () { state.q = this.value; state.focus = ""; render(); });
 
-  function show(items, mode) { state.items = items; state.mode = mode;
+  function show(items, mode) { state.allItems = items; items = items.filter(function (i) { return !isFeeItem(i); }); state.items = items; state.mode = mode;
     var want = qs.get("item") || "";
     var found = want && items.filter(function (i) { return i.id === want; })[0];
     chips(); render(); drawCart(); if (found) detailView(found); setState(items.length ? "" : "Our shop is being stocked. Please check back soon, or call us at 778-737-PLAY.", "orange");
@@ -506,7 +568,7 @@ var MANUAL_ITEMS = [];      // optional, used only when SHOP_API is empty. Each:
 
   async function start() {
     money = new Intl.NumberFormat("en-CA", { style: "currency", currency: state.currency });
-    if (qs.get("thanks")) { $("thanks").classList.remove("hidden"); cart = []; saveCart(); }
+    if (qs.get("thanks")) { $("thanks").classList.remove("hidden"); cart = []; saveCart(); try { $("thanks").scrollIntoView({ block: "start" }); } catch (e) { /* old browser */ } }
     else loadCart();
     if (MORE_ITEMS_URL && /^https:\/\//i.test(MORE_ITEMS_URL)) { var m = $("more"); m.href = MORE_ITEMS_URL; m.classList.remove("hidden"); }
     if (DEMO) { $("preview").classList.remove("hidden"); show(SAMPLE, "auto"); return; }
