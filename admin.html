@@ -367,6 +367,13 @@ button.clk { display: inline-flex; align-items: center; gap: 8px; } .appt-timer 
 #wl-card { background: #fff !important; border-radius: 28px; padding: 22px 26px; }
 #treq-list .card { background: #fff !important; border-radius: 22px; }
 #p-today .note { border-radius: 16px; margin: 0 0 14px; }
+/* Today greeting: text on the left, dog on the right, in normal flow so nothing can overlap it */
+.tdgreet { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 14px; }
+.tdgreet .tdg-txt { min-width: 0; flex: 1 1 auto; }
+.tdgreet h2 { margin-bottom: 2px !important; }
+.tdgreet .tdg-txt p { margin: 4px 0 0 !important; }
+.tdgreet .tdpet, .tdgreet .pnp-dog.tdpet { position: relative !important; top: auto !important; right: auto !important; margin: 0 !important; flex: 0 0 auto; }
+@media (max-width: 700px) { .tdgreet .tdpet { --d: 84px !important; } }
 .band:has(> .tdpet) { position: relative; min-height: 190px; display: flow-root; }
 .tdpet, .pnp-dog.tdpet { position: absolute; top: 50%; margin-top: calc(var(--d, 142px) / -2); pointer-events: none; }
 .tdpet.r { right: calc((100% - min(1044px, 100% - 24px)) / 2 + 28px); }
@@ -526,7 +533,7 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 .tabs button[aria-selected="true"], .tabs button:hover { box-shadow: none !important; }
 .app-header .hdr-link, .app-header .hdr-link:hover, .app-header .hdr-link:focus-visible { background: transparent !important; padding: 0; min-height: 44px; width: 44px; justify-content: center; border-radius: 12px; }
 .app-header .hdr-link span { display: none; }
-.app-header .hdr-link svg { width: 34px; height: 34px; transition: transform .2s; }
+.app-header .hdr-link svg { width: 40px; height: 40px; transition: transform .2s; }
 .app-header .hdr-link svg { transform-origin: 50% 55%; }
 .app-header .hdr-link:hover svg, .app-header .hdr-link:focus-visible svg { transform: rotate(5deg) !important; }
 @media (min-width: 961px) {
@@ -714,11 +721,11 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 <body class="staff">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="gcal-icon" viewBox="0 0 48 48">
-    <rect x="5" y="8" width="38" height="35" rx="9" fill="#fad4fc"/>
+    <rect x="5" y="8" width="38" height="35" rx="9" fill="#fff" stroke="#7b68ee" stroke-width="2.5"/>
     <path d="M5 21v-4a9 9 0 019-9h20a9 9 0 019 9v4z" fill="#7b68ee"/>
     <rect x="14" y="3" width="5" height="11" rx="2.5" fill="#7b68ee" stroke="#fff" stroke-width="2"/>
     <rect x="29" y="3" width="5" height="11" rx="2.5" fill="#7b68ee" stroke="#fff" stroke-width="2"/>
-    <text x="24" y="38" text-anchor="middle" font-family="'League Spartan','Josefin Sans',Arial,sans-serif" font-weight="800" font-size="17" fill="#7b68ee">31</text>
+    <text x="24" y="38" text-anchor="middle" font-family="'League Spartan','Josefin Sans',Arial,sans-serif" font-weight="800" font-size="19" fill="#7b68ee">31</text>
   </symbol></defs></svg>
 <header class="app-header">
   <a class="logo" href="index.html#top" aria-label="Paws n' Play, back to the website"><img src="https://iili.io/KkTOXcP.md.png" alt="Paws n' Play"></a>
@@ -776,9 +783,11 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
     </nav>
 
     <section id="p-today" class="panel on">
-      <h2 id="td-h">Good day</h2>
-      <p class="muted" id="td-date"></p>
-      <span class="tdpet r" data-pnp-dog="orange"></span>
+      <div class="tdgreet">
+        <div class="tdg-txt"><h2 id="td-h">Good day</h2>
+        <p class="muted" id="td-date"></p></div>
+        <span class="tdpet r" data-pnp-dog="orange"></span>
+      </div>
       <div class="paynudge hidden" id="pay-nudge"><span id="pay-nudge-t"></span><button type="button" id="pay-nudge-go">Open payroll</button></div>
       <section class="card hidden" id="td-orders" aria-live="polite">
         <div class="tdo-head"><h3 id="tdo-h">Online orders</h3><button type="button" class="alt sm" id="tdo-seen">Mark all as seen</button></div>
