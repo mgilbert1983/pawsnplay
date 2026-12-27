@@ -72,10 +72,14 @@
       #${ROOT_ID} fieldset.pnp-acc > legend { float:left; width:100%; max-width:100%; box-sizing:border-box; display:flex; align-items:center; gap:.7rem; padding:14px 16px; margin:0; cursor:pointer; font-size:1rem; line-height:1.25; user-select:none; -webkit-tap-highlight-color:transparent; }
       #${ROOT_ID} fieldset.pnp-acc > legend::after { content:''; margin-left:auto; flex:0 0 auto; width:.55rem; height:.55rem; border:solid var(--pnp-purple); border-width:0 .2rem .2rem 0; transform:rotate(45deg) translate(-2px,-2px); transition:transform .25s ease; }
       #${ROOT_ID} fieldset.pnp-acc[data-open] > legend::after { transform:rotate(225deg) translate(-2px,-2px); }
-      #${ROOT_ID} .pnp-acc-n { display:grid; place-items:center; flex:0 0 auto; width:1.9rem; height:1.9rem; border-radius:50%; background:var(--pnp-purple); color:#fff !important; font-style:normal; font-weight:800; font-size:.9rem; }
-      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n { background:#fad4fc; color:var(--pnp-purple) !important; }
-      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n::before { content:"\\2713"; }
-      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n > span { display:none; }
+      #${ROOT_ID} .pnp-acc-n { display:grid; place-items:center; flex:0 0 auto; width:1.9rem; height:1.9rem; background:none; }
+      #${ROOT_ID} .pnp-acc-n svg { width:1.7rem; height:1.7rem; fill:none; stroke:var(--pnp-purple); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+      #${ROOT_ID} .pnp-acc-n .pnp-ck { display:none; }
+      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n .pnp-miss-ico { display:none; }
+      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n .pnp-ck { display:block; }
+      #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n .pnp-ck path { stroke-width:3.2; stroke-dasharray:24; stroke-dashoffset:0; animation:pnpCkDraw .5s cubic-bezier(.65,0,.35,1) 1; }
+      @keyframes pnpCkDraw { 0% { stroke-dashoffset:24; } 100% { stroke-dashoffset:0; } }
+      @media (prefers-reduced-motion:reduce) { #${ROOT_ID} fieldset.pnp-acc[data-done] .pnp-acc-n .pnp-ck path { animation:none; } }
       #${ROOT_ID} .pnp-acc-body { clear:both; padding:2px 16px 18px; }
       #${ROOT_ID} fieldset.pnp-acc:not([data-open]) .pnp-acc-body { display:none; }
       #${ROOT_ID} .pnp-grid { grid-template-columns:minmax(0,1fr); }
@@ -451,7 +455,7 @@
     const body = document.createElement("div"); body.className = "pnp-acc-body";
     while (lg.nextSibling) body.appendChild(lg.nextSibling);
     fs.appendChild(body); fs.classList.add("pnp-acc");
-    const n = document.createElement("em"); n.className = "pnp-acc-n"; n.innerHTML = "<span>" + (i + 1) + "</span>"; lg.insertBefore(n, lg.firstChild);
+    const n = document.createElement("em"); n.className = "pnp-acc-n"; n.setAttribute("aria-hidden", "true"); n.innerHTML = '<svg class="pnp-miss-ico" viewBox="0 0 24 24"><path d="M12 4.5v9"/><path d="M12 19.2v.1"/></svg><svg class="pnp-ck" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 6.8"/></svg>'; lg.insertBefore(n, lg.firstChild);
     lg.setAttribute("role", "button"); lg.tabIndex = 0;
     const toggle = () => { setAcc(fs, !fs.hasAttribute("data-open")); };
     lg.addEventListener("click", toggle);
