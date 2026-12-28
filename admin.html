@@ -1119,7 +1119,19 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <h2>Accounts</h2>
       <div id="staff-list-view">
         <div class="pbar"><input id="staff-q" type="search" placeholder="Search name, email or phone" aria-label="Search accounts">
-          <div class="pfilters"><button type="button" id="sf-team" class="sm">Team</button><button type="button" id="sf-customer" class="alt sm">Customers</button><button type="button" id="sf-all" class="alt sm">Both</button></div></div>
+          <div class="pfilters"><button type="button" id="sf-team" class="sm">Team</button><button type="button" id="sf-customer" class="alt sm">Customers</button><button type="button" id="sf-all" class="alt sm">Both</button></div>
+          <button type="button" class="act sm" id="cust-add-btn" style="margin:0" aria-expanded="false" aria-controls="cust-add">+ Add customer</button></div>
+        <form id="cust-add" class="card hidden" novalidate>
+          <h3 style="margin-top:0">Add a customer</h3>
+          <p class="muted">For someone who has not signed up on the website, such as a walk-in. They get an email with a <strong>Set my password</strong> link, and their dogs and waiver can be added when they sign in.</p>
+          <div class="form-grid">
+            <div><label for="c-name">Full name</label><input id="c-name" type="text" maxlength="120" autocomplete="off"></div>
+            <div><label for="c-email">Email address</label><input id="c-email" type="email" maxlength="200" autocomplete="off"></div>
+            <div><label for="c-phone">Phone (optional)</label><input id="c-phone" type="tel" maxlength="40" autocomplete="off"></div>
+          </div>
+          <button class="act" type="submit" id="c-go">Add customer</button> <button class="alt" type="button" id="c-cancel">Cancel</button>
+          <p class="msg" id="c-msg" role="status"></p>
+        </form>
         <div id="role-list" class="pgrid"></div>
       </div>
       <div id="staff-profile" class="hidden"></div>
@@ -1348,6 +1360,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       <h3>Common questions</h3>
       <div class="card">
+        <p><strong>How do I add a customer by hand?</strong> Open the <em>Accounts</em> tab, press <em>+ Add customer</em>, enter their name and email (phone is optional) and press <em>Add customer</em>. They get an email with a link to set their own password.</p>
         <p><strong>How do I add a team member?</strong> Open the <em>Accounts</em> tab (admins only), fill in <em>Add a team member</em>, and press <em>Add person</em>. Give them the temporary password shown on screen. They must also click the confirmation link emailed to them once.</p>
         <p><strong>Someone on the team forgot their password.</strong> In <em>Accounts</em>, press <em>Send password reset</em> next to their name.</p>
         <p><strong>Someone has left the team.</strong> In <em>Accounts</em>, change their role to <em>customer</em> and press <em>Save</em>. They lose staff access straight away.</p>
@@ -3000,6 +3013,49 @@ function noteAnswers(ans) {
     } finally { go.disabled = false; }
   });
   newTempPassword();
+
+  /* ---- add a customer by hand (admins) ---- */
+  function showCustForm(on) {
+    $("cust-add").classList.toggle("hidden", !on); $("cust-add-btn").setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) { $("c-msg").textContent = ""; $("c-name").focus(); }
+  }
+  $("cust-add-btn").onclick = function () { showCustForm($("cust-add").classList.contains("hidden")); };
+  $("c-cancel").onclick = function () { showCustForm(false); };
+  $("cust-add").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var msg = $("c-msg"), go = $("c-go"); msg.style.color = "var(--bad)"; msg.textContent = "";
+    if (role !== "admin") { msg.textContent = "Only admins can add customers."; return; }
+    var name = $("c-name").value.trim(), email = $("c-email").value.trim().toLowerCase(), phone = $("c-phone").value.trim();
+    if (!name) { msg.textContent = "Please enter their full name."; return; }
+    if (!validEmail(email)) { msg.textContent = "Please enter a valid email address."; return; }
+    go.disabled = true; msg.style.color = "var(--ok)"; msg.textContent = "Adding\u2026";
+    var note = "";
+    try {
+      var done = false, inv = await acctCall({ action: "invite_staff", name: name, email: email, role: "customer" });
+      if (inv && inv.ok) { done = true; note = "An email is on its way to " + email + " with a link to set their password."; }
+      if (!done) {
+        // Fallback: create the account, then email a set-password link.
+        var tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pnp-add-person" } });
+        var su = await tmp.auth.signUp({ email: email, password: genPassword(), options: { emailRedirectTo: accountUrl(), data: { full_name: name } } });
+        if (su.error) throw su.error;
+        var existed = !!(su.data && su.data.user && Array.isArray(su.data.user.identities) && su.data.user.identities.length === 0);
+        if (existed) note = "That email already has an account, so nothing was changed except the details below.";
+        else { var rr = await sb.auth.resetPasswordForEmail(email, { redirectTo: accountUrl() }); note = rr.error ? "The account was created. Press Send password reset on their card so they can sign in." : "Two emails are on their way: one to confirm the address and one to set a password."; }
+      }
+      var prof = null;
+      for (var i = 0; i < 6 && !prof; i++) {
+        var q = await sb.from("profiles").select("id,full_name,phone").eq("email", email).maybeSingle();
+        if (q.data) prof = q.data; else await sleep(600);
+      }
+      if (prof && phone) await sb.from("profiles").update({ phone: phone }).eq("id", prof.id);
+      msg.style.color = "var(--ok)"; msg.textContent = name + " has been added. " + note;
+      $("c-name").value = ""; $("c-email").value = ""; $("c-phone").value = "";
+      roleFilter = "customer"; $("staff-q").value = email; await load();
+    } catch (err) {
+      msg.style.color = "var(--bad)";
+      msg.textContent = /rate|too many|seconds/i.test((err && err.message) || "") ? "Too many sign-up emails were sent just now. Please wait a few minutes and try again." : "Could not add that customer. Please check the email address and try again.";
+    } finally { go.disabled = false; }
+  });
 
   $("backup").onclick = function () {
     var rows = [["Owner name", "Owner email", "Owner phone", "Emergency contact", "Emergency phone", "Dog", "Breed", "Licence tag", "Vet", "Vet phone", "Waiver signed"]];
