@@ -551,9 +551,9 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 }
 .tabs-spacer { display: none; margin-top: 8px; }
 .tabs.docked { position: fixed !important; z-index: 210; margin: 0 !important; box-sizing: border-box; background: transparent !important; }
-.tabs.docked.compact .tl { display: none !important; }
-.tabs.docked.compact button { min-height: 0 !important; padding: 4px 2px !important; }
-.tabs.docked.compact .ti { width: 28px; height: 28px; }
+.tabs.docked .tl { display: block; max-height: calc(2.6em * var(--tlk, 1)); overflow: hidden; opacity: var(--tlo, 1); }
+.tabs.docked button { min-height: 0 !important; padding: var(--bpy, 8px) var(--bpx, 4px) !important; }
+.tabs.docked .ti { width: var(--ico, 30px); height: var(--ico, 30px); }
 .tabs.docked::before { position: absolute; top: 0; bottom: 0; height: auto; left: calc(-1 * var(--nl, 0px)); width: 100vw; margin: 0; background: var(--pink); clip-path: inset(var(--clip, 0px) 0 0 0); }
 body.staff .dogpic { box-shadow: none !important; }
 body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
@@ -4364,7 +4364,7 @@ function noteAnswers(ans) {
     function undock() {
       if (!docked) return; docked = false;
       nav.classList.remove("docked", "compact"); sp.style.display = "none";
-      ["top", "left", "width", "height", "--nl", "--clip"].forEach(function (k) { nav.style.removeProperty(k); });
+      ["top", "left", "width", "height", "padding-top", "padding-bottom", "--nl", "--clip", "--tlo", "--tlk", "--ico", "--bpy", "--bpx"].forEach(function (k) { nav.style.removeProperty(k); });
     }
     function update() {
       raf = 0;
@@ -4372,9 +4372,12 @@ function noteAnswers(ans) {
       if (!app || app.classList.contains("hidden") || window.innerWidth < 961) { undock(); return; }
       var H = hdr.offsetHeight;
       var slot = (docked ? sp : nav).getBoundingClientRect();
-      if (slot.top >= H) { undock(); return; }
+      var LEAD = 150;   /* start gliding before the bar reaches the header */
+      if (slot.top >= H + LEAD) { undock(); return; }
       if (!docked) {
-        origH = nav.offsetHeight; sp.style.height = origH + "px"; sp.style.display = "block";
+        origH = nav.offsetHeight; var nr = nav.getBoundingClientRect(), ncs = getComputedStyle(nav);
+        sp.style.height = origH + "px"; sp.style.display = "block";
+        sp.style.setProperty("width", nr.width + "px", "important"); sp.style.setProperty("margin-left", ncs.marginLeft, "important"); sp.style.setProperty("margin-right", ncs.marginRight, "important");   /* same box as the bar, so docking never jumps sideways */
         nav.classList.add("docked"); docked = true;
         slot = sp.getBoundingClientRect();
       }
@@ -4382,10 +4385,20 @@ function noteAnswers(ans) {
       var cl = logo.getBoundingClientRect().right + 20, cr = right.getBoundingClientRect().left - 20, avail = cr - cl;
       var compact = slot.width > avail;
       nav.classList.toggle("compact", compact);
-      var w = compact ? avail : slot.width, h = compact ? Math.min(origH, 58) : origH;
-      var left = Math.min(Math.max(slot.left, cl), cr - w);
-      var fTop = (H - h) / 2, top = Math.max(slot.top, fTop), st = nav.style;
+      /* glide, do not snap: size, spacing and label fade follow how far the bar has travelled, eased out */
+      var lerp = function (x, y, t) { return x + (y - x) * t; };
+      var th = compact ? Math.min(origH, 58) : origH, fT = (H - th) / 2;
+      var t = compact ? Math.min(1, Math.max(0, (H + LEAD - slot.top) / Math.max(1, H + LEAD - fT))) : 0;
+      var e = 1 - Math.pow(1 - t, 3);
+      var tw = compact ? avail : slot.width;
+      var w = lerp(slot.width, tw, e), h = lerp(origH, th, e);
+      var leftT = Math.min(Math.max(slot.left, cl), cr - tw);
+      var left = lerp(slot.left, leftT, e);
+      var top = Math.max(slot.top, (H - h) / 2), st = nav.style;
       st.top = top + "px"; st.left = left + "px"; st.width = w + "px"; st.height = h + "px";
+      st.setProperty("padding-top", lerp(14, 4, e) + "px", "important"); st.setProperty("padding-bottom", lerp(14, 4, e) + "px", "important");
+      st.setProperty("--tlo", String(Math.max(0, 1 - e * 2.2))); st.setProperty("--tlk", String(1 - e));
+      st.setProperty("--ico", lerp(30, 28, e) + "px"); st.setProperty("--bpy", lerp(8, 4, e) + "px"); st.setProperty("--bpx", lerp(4, 2, e) + "px");
       st.setProperty("--nl", left + "px"); st.setProperty("--clip", Math.max(0, H - top) + "px");
     }
     function req() { if (!raf) raf = requestAnimationFrame(update); }
