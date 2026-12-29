@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rammetto+One&family=Montserrat:wght@600;700;800&family=League+Spartan:wght@700;800;900&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pnp-app.css?v=7">
+<link rel="stylesheet" href="pnp-app.css?v=8">
 <style id="hero-style">
 /* Home-page style banner (also in pnp-app.css; repeated here so it always shows) */
 :root{--blue:#7b68ee}
@@ -501,7 +501,7 @@ function joinNames(names) {
     if (r.error) { add(box, el("p", "muted", "Your purchases are not available just now.")); return; }
     if (!r.data.length) { add(box, el("p", "muted", "No shop purchases yet. Orders you pay for on our website with this account's email will show up here.")); return; }
     r.data.forEach(function (p) {
-      var row = el("div"); row.style.cssText = "padding:10px 0;border-bottom:1px solid var(--line)";
+      var row = el("div"); row.style.cssText = "padding:10px 0;border-bottom:2px solid var(--line)";
       var top = el("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:12px;font-weight:700";
       add(top, el("span", null, new Date(p.paid_at).toLocaleDateString("en-CA", { timeZone: TZ, month: "long", day: "numeric", year: "numeric" })), el("span", null, purMoney.format((p.total_cents || 0) / 100)));
       add(row, top);
