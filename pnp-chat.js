@@ -92,6 +92,19 @@
     "#pnpc .lc .st{display:none;left:32px;bottom:-1px;width:13px;height:13px;border:2px solid #fff;background:#3fb97a;animation:none}",
     "#pnpc.on .lc .st{display:block;animation:pnpring 2.4s ease-out infinite}",
     "@media(max-width:640px){#pnpc .lc .st{left:auto;right:-1px;bottom:-1px}}",
+    /* v4: plain solid purple, chat-bubble icon, no rings */
+    "#pnpc .lc{border:0;box-shadow:none;background:var(--p);color:#fff;height:56px;padding:0 24px 0 18px;gap:12px;font-family:'Josefin Sans',system-ui,sans-serif}",
+    "#pnpc .lc .ic{flex:none;width:28px;height:28px;display:block}#pnpc .lc .ic svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}",
+    "#pnpc .lc .lb{margin-left:0;font-family:'Josefin Sans',system-ui,sans-serif}",
+    "#pnpc .lc .l1{font-size:1.05rem;font-weight:700;letter-spacing:.01em;line-height:1.1}",
+    "#pnpc .lc .l2{font-size:.84rem;font-weight:600;margin-top:2px}",
+    "#pnpc.min .lc:not(:hover):not(:focus-visible){width:56px;padding:0;justify-content:center;gap:0}",
+    "#pnpc .lc .st{display:none;left:auto;right:1px;top:1px;bottom:auto;width:14px;height:14px;border:2px solid #fff;background:#3fb97a;animation:none}",
+    "#pnpc.on .lc .st{display:block;animation:none}",
+    "#pnpc .lc .bd{background:#fff;color:var(--p);border:2px solid var(--p);top:-8px;left:-8px}",
+    "#pnpc .hd{padding:16px 12px 16px 20px}",
+    "#pnpc .hd b{font-family:'Josefin Sans',system-ui,sans-serif;font-weight:700;font-size:1.25rem}",
+    "@media(max-width:640px){#pnpc .lc{width:58px;height:58px;padding:0;justify-content:center;gap:0}#pnpc .lc .st{right:2px;top:2px;left:auto;bottom:auto}}",
     "@media(prefers-reduced-motion:reduce){#pnpc *{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}"
   ].join("\n");
 
@@ -129,6 +142,7 @@
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     on: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     off: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    chat: '<svg viewBox="0 0 24 24"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5V17.5h-2A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8 10.5h8M8 13.5h5"/></svg>',
     send: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>'
   };
 
@@ -138,9 +152,9 @@
     var av = '<span class="av"><img src="' + esc(cfg.avatar) + '" alt=""/></span>';
     root.innerHTML =
       '<div class="tz" role="status"><button class="go" type="button"></button><button class="x" type="button" aria-label="Dismiss">&times;</button></div>' +
-      '<button class="lc" type="button" aria-label="Chat with reception" aria-expanded="false">' + av + '<span class="st"></span><span class="bd" aria-hidden="true">0</span><span class="lb"><span class="l1">Chat with reception</span><span class="l2">online</span></span></button>' +
+      '<button class="lc" type="button" aria-label="Chat with reception" aria-expanded="false"><span class="ic">' + I.chat + '</span><span class="st"></span><span class="bd" aria-hidden="true">0</span><span class="lb"><span class="l1">Chat with reception</span><span class="l2">online</span></span></button>' +
       '<section class="pn" role="dialog" aria-modal="false" aria-label="Chat with Paws n\' Play reception">' +
-      '<header class="hd">' + av + '<div class="tt"><b>Reception</b><small><i></i><span class="stx"></span></small></div>' +
+      '<header class="hd"><div class="tt"><b>Reception</b><small><i></i><span class="stx"></span></small></div>' +
       '<button class="ib snd" type="button" aria-label="Sound"></button><button class="ib cl" type="button" aria-label="Close chat">' + I.x + '</button></header>' +
       '<div class="bdy" aria-live="polite"></div><div class="ch"></div>' +
       '<div class="ct"><label for="pnpc-ct">Where can we reach you?</label><input id="pnpc-ct" type="text" autocomplete="email" inputmode="email" placeholder="Email or phone number"/></div>' +
