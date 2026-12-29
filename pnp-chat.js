@@ -105,6 +105,13 @@
     "#pnpc .hd{padding:16px 12px 16px 20px}",
     "#pnpc .hd b{font-family:'Josefin Sans',system-ui,sans-serif;font-weight:700;font-size:1.25rem}",
     "@media(max-width:640px){#pnpc .lc{width:58px;height:58px;padding:0;justify-content:center;gap:0}#pnpc .lc .st{right:2px;top:2px;left:auto;bottom:auto}}",
+    /* v5: pink so it never melts into the purple page bands */
+    "#pnpc .lc{background:var(--pk);color:var(--p);border:2px solid var(--ln);height:56px}",
+    "@media(hover:hover){#pnpc .lc:hover{background:#f6c6fa}}#pnpc .lc:active{background:#f6c6fa}",
+    "#pnpc .lc .ic svg{stroke:var(--p)}#pnpc .lc .l2{color:var(--p)}",
+    "#pnpc .lc .st{border-color:var(--pk)}",
+    "#pnpc .lc .bd{background:var(--p);color:#fff;border:2px solid #fff}",
+    "#pnpc.min .lc:not(:hover):not(:focus-visible){width:56px}",
     "@media(prefers-reduced-motion:reduce){#pnpc *{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}"
   ].join("\n");
 
@@ -290,7 +297,7 @@
     init: function (o) {
       if (document.getElementById("pnpc")) return;
       cfg = Object.assign({ avatar: "pet-yellow.png", chips: [], teaser: "Hi! Questions about daycare, grooming or the shop?", teaserDelay: 9000, offset: {} }, o);
-      restore(); state.baseTitle = document.title; build(); setTimeout(function () { el.root.classList.add("min"); }, 6000); addEventListener("scroll", function () { if (scrollY > 120) el.root.classList.add("min"); }, { passive: true }); chips(); wire(); render(); refresh().then(function () { loop(); teaser(); });
+      restore(); state.baseTitle = document.title; build(); setTimeout(function () { el.root.classList.add("min"); }, 3000); addEventListener("scroll", function () { if (scrollY > 120) el.root.classList.add("min"); }, { passive: true }); chips(); wire(); render(); refresh().then(function () { loop(); teaser(); });
     },
     open: function () { open(); }, bark: function () { unlock(); bark(false); }
   };
