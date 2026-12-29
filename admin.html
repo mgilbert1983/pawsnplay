@@ -787,6 +787,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <button type="button" data-tab="schedule" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3M8 17h3"/></svg></span><span class="tl">Schedule</span></button>
       <button type="button" data-tab="docs" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2.5 2.5 0 012.5-2.5h3.6l2.2 2.4H18a2.5 2.5 0 012.5 2.5v7.6a2.5 2.5 0 01-2.5 2.5H6a2.5 2.5 0 01-2.5-2.5z"/><path d="M3.8 10.5h16.4"/></svg></span><span class="tl">Documents</span></button>
       <button type="button" data-tab="staff" aria-selected="false" id="tab-staff"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.4 12.4L20 3.8M16.2 7.6l2.4 2.4M18.6 5.2l1.8 1.8"/><circle cx="7" cy="16.4" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="tl">Accounts</span></button>
+      <button type="button" data-tab="chats" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 10h8"/></svg></span><span class="tl">Chats</span></button>
       <button type="button" data-tab="help" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 17.6h5.6M10 20.5h4M12 3.2a6 6 0 00-3.6 10.8c.7.6 1.1 1.3 1.1 2.2v.4h5v-.4c0-.9.4-1.6 1.1-2.2A6 6 0 0012 3.2z"/></svg></span><span class="tl">Help</span></button>
     </nav>
 
@@ -1338,6 +1339,10 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       <div id="sch-root"><p class="muted">Loading the schedule&hellip;</p></div>
     </section>
 
+    <section id="p-chats" class="panel">
+      <div id="chat-root"></div>
+    </section>
+
     <section id="p-help" class="panel">
       <h2>Help</h2>
       <h3>Daily routine</h3>
@@ -1424,6 +1429,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 <script src="pnp-config.js?v=5"></script>
 <script src="pnp-rocking.js?v=2" defer></script>
 <script src="pnp-schedule.js?v=12"></script>
+<script src="pnp-admin-chat.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -1841,13 +1847,14 @@ function noteAnswers(ans) {
     $("who").textContent = me.email + " (" + role + ")"; if (window.pnpMenuProfile) pnpMenuProfile(sb, me, role === "admin" ? "Admin" : "Staff");
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); fitTabs();
     if (role !== "admin") { $("tab-staff").classList.add("hidden"); } else { $("cust-add-btn2").classList.remove("hidden"); }
-    document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 10 : 9);
+    document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 11 : 10);
     fitTabs();
     if (role === "admin") { $("sch-help-admin").classList.remove("hidden"); $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); $("to-band").className = "band pink"; }
     await load();
     loadPurchases(); rvLoad();
     loadClock(); loadGym(); loadDocs();
     if (window.PNPSchedule) PNPSchedule.init({ sb: sb, me: me, role: role, TZ: TZ });
+    if (window.PNPAdminChat) PNPAdminChat.init({ sb: sb, me: me });
     if (role === "admin") $("doc-admin").classList.remove("hidden");
   }
 
