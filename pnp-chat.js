@@ -86,6 +86,12 @@
     "#pnpc .ch button{font-weight:700;color:var(--p);border-radius:99px}",
     "#pnpc .ft{padding-top:2px;text-align:center}",
     "@media(max-width:640px){#pnpc .lc{padding:3px}#pnpc .lc .av{width:48px;height:48px}#pnpc .lc .st{left:auto;right:0;bottom:0}}",
+    /* v3: clean rings (teal, purple, pink) and a dot only when online */
+    "#pnpc .lc{border:2px solid var(--ln);box-shadow:none;padding:3px 20px 3px 3px}",
+    "#pnpc .lc .av{border:0}",
+    "#pnpc .lc .st{display:none;left:32px;bottom:-1px;width:13px;height:13px;border:2px solid #fff;background:#3fb97a;animation:none}",
+    "#pnpc.on .lc .st{display:block;animation:pnpring 2.4s ease-out infinite}",
+    "@media(max-width:640px){#pnpc .lc .st{left:auto;right:-1px;bottom:-1px}}",
     "@media(prefers-reduced-motion:reduce){#pnpc *{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}"
   ].join("\n");
 
