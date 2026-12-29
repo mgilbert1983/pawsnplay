@@ -182,8 +182,8 @@ input, select, textarea {
   color: var(--deep);
   font: inherit;
 }
-input[type="file"] { padding: 8px 12px; min-height: 46px; cursor: pointer; }
-input[type="file"]::file-selector-button { margin: 0 12px 0 0; padding: 6px 16px; min-height: 34px; border: 2px solid var(--purple); border-radius: 999px; background: var(--white); color: var(--deep); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+input[type="file"] { padding: 8px; min-height: 0; border-radius: 999px; cursor: pointer; display: flex; align-items: center; }
+input[type="file"]::file-selector-button { margin: 0 14px 0 0; padding: 6px 18px; min-height: 34px; border: 2px solid var(--purple); border-radius: 999px; background: var(--white); color: var(--deep); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
 input[type="file"]::file-selector-button:hover { background: var(--purple); color: var(--white); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px rgba(123, 104, 238, 0.2); }
 input[type="checkbox"] { width: auto; min-height: 0; }
