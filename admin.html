@@ -559,6 +559,12 @@ body.staff .dogpic { box-shadow: none !important; }
 body.staff .app-header, body.staff .app-footer { box-shadow: none !important; }
 
 /* customer cards: name and waiver on one line, dogs as compact rows */
+#cust-add fieldset { border: 2px solid #f3b8f8; border-radius: 14px; padding: 8px 14px 10px; background: #fff; }
+#cust-add legend { padding: 0 6px; font-weight: 700; color: var(--deep); }
+#cust-add .chk { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; font-weight: 400; }
+#cust-add .chk input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; padding: 0; accent-color: #7b68ee; }
+#cust-add .chk span { flex: 1; min-width: 0; text-align: left; }
+.recbox > summary { cursor: pointer; padding: 10px 0 2px; font-weight: 700; color: var(--deep); }
 .custcard { padding: 16px 18px !important; margin: 0 0 12px; }
 .cc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .custcard { display: flex; flex-direction: column; }
@@ -940,7 +946,8 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         <div id="rv-list" style="flex:1 1 100%"></div>
         <p class="muted" id="rv-msg" role="status"></p>
       </div>
-      <input id="q" type="search" placeholder="Search name, email, phone or dog" aria-label="Search customers">
+      <div class="pbar"><input id="q" type="search" placeholder="Search name, email, phone or dog" aria-label="Search customers">
+        <button type="button" class="act sm hidden" id="cust-add-btn2" style="margin:0">+ Add customer</button></div>
       <div id="cust-list"></div>
     </section>
 
@@ -1123,12 +1130,20 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
           <button type="button" class="act sm" id="cust-add-btn" style="margin:0" aria-expanded="false" aria-controls="cust-add">+ Add customer</button></div>
         <form id="cust-add" class="card hidden" novalidate>
           <h3 style="margin-top:0">Add a customer</h3>
-          <p class="muted">For someone who has not signed up on the website, such as a walk-in. They get an email with a <strong>Set my password</strong> link, and their dogs and waiver can be added when they sign in.</p>
+          <p class="muted">For someone who has not signed up on the website, such as a walk-in. Pick whether they get an email.</p>
+          <fieldset class="bkinv" style="margin:0 0 12px"><legend>Email them?</legend>
+            <label class="chk"><input type="radio" name="c-mode" value="email" checked> <span><b>Yes, set up a login and email them</b> a link to set their password. On their card, <em>Email about missing forms</em> then writes a ready message you can edit.</span></label>
+            <label class="chk"><input type="radio" name="c-mode" value="none"> <span><b>No email, just keep a record</b> with your notes and documents. No login is made, and the email is optional.</span></label>
+          </fieldset>
           <div class="form-grid">
             <div><label for="c-name">Full name</label><input id="c-name" type="text" maxlength="120" autocomplete="off"></div>
             <div><label for="c-email">Email address</label><input id="c-email" type="email" maxlength="200" autocomplete="off"></div>
             <div><label for="c-phone">Phone (optional)</label><input id="c-phone" type="tel" maxlength="40" autocomplete="off"></div>
           </div>
+          <label for="c-notes" style="margin-top:12px;display:block">Notes (optional, staff only)</label>
+          <textarea id="c-notes" rows="3" maxlength="4000" style="width:100%"></textarea>
+          <label for="c-files" style="margin-top:10px;display:block">Documents (optional, staff only: waiver, vet records, photos)</label>
+          <input id="c-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,application/pdf,image/*">
           <button class="act" type="submit" id="c-go">Add customer</button> <button class="alt" type="button" id="c-cancel">Cancel</button>
           <p class="msg" id="c-msg" role="status"></p>
         </form>
@@ -1360,7 +1375,9 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
       </div>
       <h3>Common questions</h3>
       <div class="card">
-        <p><strong>How do I add a customer by hand?</strong> Open the <em>Accounts</em> tab, press <em>+ Add customer</em>, enter their name and email (phone is optional) and press <em>Add customer</em>. They get an email with a link to set their own password.</p>
+        <p><strong>How do I add a customer by hand?</strong> Press <em>+ Add customer</em> (in <em>Customers &amp; dogs</em> or <em>Accounts</em>). Choose <em>Yes, set up a login and email them</em> to send a set-your-password link, or <em>No email, just keep a record</em> to save them privately with no email at all. Notes and documents are optional in both.</p>
+        <p><strong>How do I add notes or documents to a customer?</strong> On their card in <em>Customers &amp; dogs</em>, open <em>Notes &amp; documents</em>, type a note or choose a file, and press <em>Save</em>. Only the team can see these.</p>
+        <p><strong>How do I ask a customer for a missing waiver or vaccine record?</strong> Press <em>Email about missing forms</em> on their card. Your mail app opens with a message listing what is missing. Edit it, add your own notes and press Send, or close it to send nothing.</p>
         <p><strong>How do I add a team member?</strong> Open the <em>Accounts</em> tab (admins only), fill in <em>Add a team member</em>, and press <em>Add person</em>. Give them the temporary password shown on screen. They must also click the confirmation link emailed to them once.</p>
         <p><strong>Someone on the team forgot their password.</strong> In <em>Accounts</em>, press <em>Send password reset</em> next to their name.</p>
         <p><strong>Someone has left the team.</strong> In <em>Accounts</em>, change their role to <em>customer</em> and press <em>Save</em>. They lose staff access straight away.</p>
@@ -1821,7 +1838,7 @@ function noteAnswers(ans) {
     if (role !== "staff" && role !== "admin") { $("gate").textContent = "This area is for Paws n' Play staff only."; return; }
     $("who").textContent = me.email + " (" + role + ")"; if (window.pnpMenuProfile) pnpMenuProfile(sb, me, role === "admin" ? "Admin" : "Staff");
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); fitTabs();
-    if (role !== "admin") { $("tab-staff").classList.add("hidden"); }
+    if (role !== "admin") { $("tab-staff").classList.add("hidden"); } else { $("cust-add-btn2").classList.remove("hidden"); }
     document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 10 : 9);
     fitTabs();
     if (role === "admin") { $("sch-help-admin").classList.remove("hidden"); $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); $("to-band").className = "band pink"; }
@@ -1867,7 +1884,11 @@ function noteAnswers(ans) {
       var pw = await sb.from("pending_waivers").select("id,email,signed_name,waiver_version,signed_at,answers").is("claimed_at", null).order("signed_at", { ascending: false });
       D.pending = pw.error ? [] : (pw.data || []);
     } catch (_) { D.pending = []; }
-        try {
+    try {   // people added by hand with no login (table exists after customer-records.sql is run)
+      var wk = await sb.from("staff_customers").select("id,full_name,email,phone,created_at").order("created_at", { ascending: false });
+      D.walkins = wk.error ? [] : (wk.data || []);
+    } catch (_) { D.walkins = []; }
+    try {
       var st = await sb.from("app_settings").select("key,value").eq("key", "auto_profiles").maybeSingle();
       D.auto = !!(st.data && st.data.value === "on");
     } catch (_) { D.auto = false; }
@@ -2226,6 +2247,74 @@ function noteAnswers(ans) {
     ((D && D.appts) || []).forEach(function (a) { if (String(a.customer_email || "").trim().toLowerCase() === em) days[new Date(a.start_time).toLocaleDateString("en-CA", { timeZone: TZ })] = 1; });
     return Object.keys(days).length;
   }
+  /* ---- staff-only notes and documents on a customer card, and a ready-to-edit email about missing forms ---- */
+  function recPanel(key) {
+    var det = el("details", "recbox"), sum = el("summary", null, "Notes & documents"), body = el("div", "recbody"), list = el("div", "reclist"), msg = el("p", "muted");
+    msg.setAttribute("role", "status"); body.style.cssText = "display:grid;gap:8px;padding:10px 0 2px";
+    var ta = el("textarea"); ta.rows = 2; ta.maxLength = 4000; ta.placeholder = "Add a note (staff only)"; ta.style.width = "100%";
+    var fi = el("input"); fi.type = "file"; fi.multiple = true; fi.accept = ".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,application/pdf,image/*";
+    var sv = el("button", "act sm", "Save note / documents"); sv.type = "button"; sv.style.margin = "0";
+    add(body, list, ta, fi, sv, msg); add(det, sum, body);
+    var loaded = false;
+    async function draw() {
+      list.innerHTML = "";
+      var q = sb.from("customer_notes").select("id,note,file_path,file_name,created_at").order("created_at", { ascending: false });
+      var r = await (key.owner_id ? q.eq("owner_id", key.owner_id) : q.eq("walkin_id", key.walkin_id));
+      if (r.error) { list.appendChild(el("p", "muted", "Notes are not switched on yet. Ask Mike to run customer-records.sql once.")); return; }
+      if (!(r.data || []).length) list.appendChild(el("p", "muted", "Nothing saved yet."));
+      (r.data || []).forEach(function (n) {
+        var row = el("div"); row.style.cssText = "background:#fff;padding:8px 12px;border-left:4px solid var(--purple)";
+        add(row, el("div", "muted", fmtDay(n.created_at)));
+        if (n.note) { var t = el("div", null, n.note); t.style.whiteSpace = "pre-wrap"; add(row, t); }
+        if (n.file_path) {
+          var b = el("button", "sm", "Open " + (n.file_name || "document")); b.type = "button";
+          b.onclick = async function () { var u = await sb.storage.from("customer-files").createSignedUrl(n.file_path, 120); if (u.data && u.data.signedUrl) window.open(u.data.signedUrl, "_blank", "noopener"); else msg.textContent = "Could not open that file just now."; };
+          add(row, b);
+        }
+        var del = el("button", "alt sm", "Delete"); del.type = "button";
+        del.onclick = async function () {
+          if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Press again to delete"; return; }
+          if (n.file_path) await sb.storage.from("customer-files").remove([n.file_path]);
+          await sb.from("customer_notes").delete().eq("id", n.id); draw();
+        };
+        add(row, del); list.appendChild(row);
+      });
+    }
+    det.addEventListener("toggle", function () { if (det.open && !loaded) { loaded = true; draw(); } });
+    sv.onclick = async function () {
+      var note = ta.value.trim(), files = Array.prototype.slice.call(fi.files || []);
+      if (!note && !files.length) { msg.textContent = "Type a note or choose a document first."; return; }
+      sv.disabled = true; msg.textContent = "Saving\u2026"; var skipped = "";
+      try { await saveRecord(key, note, files, function (t) { skipped += t; }); ta.value = ""; fi.value = ""; msg.textContent = "Saved. " + skipped; await draw(); }
+      catch (e) { msg.textContent = "Could not save. Ask Mike to run customer-records.sql once."; }
+      sv.disabled = false;
+    };
+    return det;
+  }
+  // opens the team's own mail app with a friendly message listing what is missing; they edit it and press Send, or just close it
+  function missingFormsLink(p, dogs, hasWaiver) {
+    var today = ymdIn(new Date(), TZ), need = [];
+    if (!hasWaiver) need.push("your signed Dog Owner Waiver");
+    dogs.forEach(function (d) {
+      var bad = [];
+      [["rabies", "rabies"], ["bordetella", "kennel cough (Bordetella)"]].forEach(function (v) { var st = vaxStatus(D.vax, d.id, v[0], today); if (st.s === "missing" || st.s === "expired") bad.push(v[1] + (st.s === "expired" ? " (expired)" : "")); });
+      if (bad.length) need.push(d.name + "'s vaccine record: " + bad.join(" and "));
+    });
+    if (!dogs.length) need.push("your dog's details and vaccine records");
+    var body = "Hi " + (String(p.full_name || "there").split(" ")[0]) + ",\n\nThank you for visiting Paws n' Play! To finish your profile we still need:\n\n- " + (need.length ? need.join("\n- ") : "nothing right now, you are all set") +
+      "\n\nYou can add these any time by signing in here: " + accountUrl() + "\nOr just reply to this email with a photo of the vet record.\n\nThank you,\nPaws n' Play\n(778) 737-7529";
+    return "mailto:" + encodeURIComponent(p.email || "") + "?subject=" + encodeURIComponent("Finishing your Paws n' Play profile") + "&body=" + encodeURIComponent(body);
+  }
+  function walkinCards(list, q) {
+    (D.walkins || []).forEach(function (w) {
+      var hay = [w.full_name, w.email, w.phone].join(" ").toLowerCase(); if (q && hay.indexOf(q) < 0) return;
+      var c = el("div", "card custcard"), head = el("div", "cc-head"), info = el("div", "cc-info"), tags = el("div", "cc-tags");
+      add(info, el("strong", "cc-name", w.full_name), el("div", "muted", [w.email, w.phone].filter(Boolean).join(" \u2022 ")));
+      add(tags, badge("Record only, no login", "warn")); add(head, info, tags); add(c, head);
+      if (w.email) { var a = el("button", "act sm", "Email about missing forms"); a.type = "button"; a.onclick = function () { location.href = missingFormsLink(w, [], false); }; add(c, a); }
+      add(c, recPanel({ walkin_id: w.id })); add(list, c);
+    });
+  }
   function renderCustomers() {
     var q = ($("q").value || "").trim().toLowerCase(), list = $("cust-list"); list.innerHTML = "";
     var people = D.profiles.filter(function (p) { return p.role === "customer"; });
@@ -2248,9 +2337,12 @@ function noteAnswers(ans) {
       dogs.forEach(function (d) { add(dl, dogLine(d, p)); });
       if (!dogs.length) add(dl, el("div", "muted", "No dogs added yet."));
       add(c, dl);
+      if (p.email) { var ml = el("button", "act sm", "Email about missing forms"); ml.type = "button"; ml.onclick = function () { location.href = missingFormsLink(p, dogs, !!w); }; add(c, ml); }
+      add(c, recPanel({ owner_id: p.id }));
       add(list, c);
     });
-    if (!shown) add(list, el("p", "muted", people.length ? "No matches." : "No customer accounts yet."));
+    walkinCards(list, q);
+    if (!shown && !(D.walkins || []).length) add(list, el("p", "muted", people.length ? "No matches." : "No customer accounts yet."));
   }
   $("q").addEventListener("input", renderCustomers);
 
@@ -3020,40 +3112,68 @@ function noteAnswers(ans) {
     if (on) { $("c-msg").textContent = ""; $("c-name").focus(); }
   }
   $("cust-add-btn").onclick = function () { showCustForm($("cust-add").classList.contains("hidden")); };
+  $("cust-add-btn2").onclick = function () { $("tab-staff").click(); roleFilter = "customer"; try { renderStaffList(); } catch (_) {} showCustForm(true); $("cust-add").scrollIntoView({ block: "start" }); };
   $("c-cancel").onclick = function () { showCustForm(false); };
+  function custMode() { var r = document.querySelector('input[name="c-mode"]:checked'); return r ? r.value : "email"; }
+  /* notes and documents: kept in customer_notes, files in the private customer-files area */
+  async function saveRecord(key, note, files, msgFn) {
+    var made = 0;
+    if (note) { var r = await sb.from("customer_notes").insert(Object.assign({ note: note, created_by: me.id }, key)); if (r.error) throw r.error; made++; }
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i]; if (f.size > 26214400) { if (msgFn) msgFn(f.name + " is over 25 MB and was skipped. "); continue; }
+      var safe = f.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-80), folder = key.owner_id || key.walkin_id, path = folder + "/" + Date.now() + "-" + i + "-" + safe;
+      var up = await sb.storage.from("customer-files").upload(path, f, { contentType: f.type || "application/octet-stream" });
+      if (up.error) throw up.error;
+      var rr = await sb.from("customer_notes").insert(Object.assign({ file_path: path, file_name: f.name.slice(0, 200), created_by: me.id }, key)); if (rr.error) throw rr.error; made++;
+    }
+    return made;
+  }
   $("cust-add").addEventListener("submit", async function (e) {
     e.preventDefault();
     var msg = $("c-msg"), go = $("c-go"); msg.style.color = "var(--bad)"; msg.textContent = "";
-    if (role !== "admin") { msg.textContent = "Only admins can add customers."; return; }
-    var name = $("c-name").value.trim(), email = $("c-email").value.trim().toLowerCase(), phone = $("c-phone").value.trim();
+    var mode = custMode(), name = $("c-name").value.trim(), email = $("c-email").value.trim().toLowerCase(), phone = $("c-phone").value.trim();
+    var notes = $("c-notes").value.trim(), files = Array.prototype.slice.call($("c-files").files || []);
+    if (mode === "email" && role !== "admin") { msg.textContent = "Only admins can set up a login. Choose \u201cNo email, just keep a record\u201d instead."; return; }
     if (!name) { msg.textContent = "Please enter their full name."; return; }
-    if (!validEmail(email)) { msg.textContent = "Please enter a valid email address."; return; }
+    if (mode === "email" ? !validEmail(email) : (email && !validEmail(email))) { msg.textContent = "Please enter a valid email address."; return; }
     go.disabled = true; msg.style.color = "var(--ok)"; msg.textContent = "Adding\u2026";
-    var note = "";
+    var note = "", skipped = "", key = null;
     try {
-      var done = false, inv = await acctCall({ action: "invite_staff", name: name, email: email, role: "customer" });
-      if (inv && inv.ok) { done = true; note = "An email is on its way to " + email + " with a link to set their password."; }
-      if (!done) {
-        // Fallback: create the account, then email a set-password link.
-        var tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pnp-add-person" } });
-        var su = await tmp.auth.signUp({ email: email, password: genPassword(), options: { emailRedirectTo: accountUrl(), data: { full_name: name } } });
-        if (su.error) throw su.error;
-        var existed = !!(su.data && su.data.user && Array.isArray(su.data.user.identities) && su.data.user.identities.length === 0);
-        if (existed) note = "That email already has an account, so nothing was changed except the details below.";
-        else { var rr = await sb.auth.resetPasswordForEmail(email, { redirectTo: accountUrl() }); note = rr.error ? "The account was created. Press Send password reset on their card so they can sign in." : "Two emails are on their way: one to confirm the address and one to set a password."; }
+      if (mode === "none") {
+        var ins = await sb.from("staff_customers").insert({ full_name: name, email: email || null, phone: phone || null, created_by: me.id }).select("id").single();
+        if (ins.error) throw ins.error;
+        key = { walkin_id: ins.data.id }; note = "Saved as a record only. No email was sent and no login was made.";
+      } else {
+        var done = false, inv = await acctCall({ action: "invite_staff", name: name, email: email, role: "customer" });
+        if (inv && inv.ok) { done = true; note = "An email is on its way to " + email + " with a link to set their password."; }
+        if (!done) {
+          // Fallback: create the account, then email a set-password link.
+          var tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pnp-add-person" } });
+          var su = await tmp.auth.signUp({ email: email, password: genPassword(), options: { emailRedirectTo: accountUrl(), data: { full_name: name } } });
+          if (su.error) throw su.error;
+          var existed = !!(su.data && su.data.user && Array.isArray(su.data.user.identities) && su.data.user.identities.length === 0);
+          if (existed) note = "That email already has an account, so nothing was changed except the details below.";
+          else { var rr = await sb.auth.resetPasswordForEmail(email, { redirectTo: accountUrl() }); note = rr.error ? "The account was created. Press Send password reset on their card so they can sign in." : "Two emails are on their way: one to confirm the address and one to set their password."; }
+        }
+        var prof = null;
+        for (var i = 0; i < 6 && !prof; i++) {
+          var q = await sb.from("profiles").select("id,full_name,phone").eq("email", email).maybeSingle();
+          if (q.data) prof = q.data; else await sleep(600);
+        }
+        if (prof && phone) await sb.from("profiles").update({ phone: phone }).eq("id", prof.id);
+        if (prof) key = { owner_id: prof.id };
       }
-      var prof = null;
-      for (var i = 0; i < 6 && !prof; i++) {
-        var q = await sb.from("profiles").select("id,full_name,phone").eq("email", email).maybeSingle();
-        if (q.data) prof = q.data; else await sleep(600);
+      if (key && (notes || files.length)) {
+        try { await saveRecord(key, notes, files, function (t) { skipped += t; }); }
+        catch (er) { skipped += "The notes or documents could not be saved. Ask Mike to run customer-records.sql once. "; }
       }
-      if (prof && phone) await sb.from("profiles").update({ phone: phone }).eq("id", prof.id);
-      msg.style.color = "var(--ok)"; msg.textContent = name + " has been added. " + note;
-      $("c-name").value = ""; $("c-email").value = ""; $("c-phone").value = "";
-      roleFilter = "customer"; $("staff-q").value = email; await load();
+      msg.style.color = "var(--ok)"; msg.textContent = name + " has been added. " + note + (skipped ? " " + skipped : "");
+      $("c-name").value = ""; $("c-email").value = ""; $("c-phone").value = ""; $("c-notes").value = ""; $("c-files").value = "";
+      roleFilter = "customer"; $("staff-q").value = email || name; await load();
     } catch (err) {
       msg.style.color = "var(--bad)";
-      msg.textContent = /rate|too many|seconds/i.test((err && err.message) || "") ? "Too many sign-up emails were sent just now. Please wait a few minutes and try again." : "Could not add that customer. Please check the email address and try again.";
+      var em = (err && err.message) || "";
+      msg.textContent = /staff_customers|schema cache|does not exist/i.test(em) ? "Records are not switched on yet. Ask Mike to run customer-records.sql once." : /rate|too many|seconds/i.test(em) ? "Too many sign-up emails were sent just now. Please wait a few minutes and try again." : "Could not add that customer. Please check the details and try again.";
     } finally { go.disabled = false; }
   });
 
