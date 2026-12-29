@@ -62,6 +62,30 @@
     "@media(max-width:640px){#pnpc .lc .st{left:auto;right:2px}#pnpc .lc{padding:4px;right:calc(var(--bop) + env(safe-area-inset-right,0px));bottom:calc(var(--bbp) + env(safe-area-inset-bottom,0px))}#pnpc .lc .lb{display:none}#pnpc .lc .av{width:46px;height:46px}",
     "#pnpc .pn{right:0;bottom:0;left:0;width:100%;height:var(--vh,100dvh);border-radius:0;border:0;transform:translateY(24px)}",
     "#pnpc.open .pn{transform:none}#pnpc .hd{padding-top:calc(12px + env(safe-area-inset-top,0px))}}",
+    /* v2 look: solid brand purple, white rings, site heading font; label folds away so it never sits on page content */
+    "#pnpc .lc{gap:0;background:var(--p);color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px var(--ln);padding:3px 20px 3px 3px;font-family:'Rammetto One','Josefin Sans',system-ui,sans-serif;font-weight:400}",
+    "@media(hover:hover){#pnpc .lc:hover{background:#6c58e6}}#pnpc .lc:active{background:#6c58e6}",
+    "#pnpc .lc .av{width:44px;height:44px;border:3px solid #fff;background:var(--t)}",
+    "#pnpc .lc .lb{margin-left:12px;max-width:220px;overflow:hidden;white-space:nowrap;opacity:1;transition:max-width .4s cubic-bezier(.2,.8,.2,1),margin .4s,opacity .25s}",
+    "#pnpc .lc .l1{display:block;font-size:.86rem;letter-spacing:.01em}",
+    "#pnpc .lc .l2{font-family:'Josefin Sans',system-ui,sans-serif;font-size:.82rem;font-weight:700;color:#fff;opacity:1;align-items:center;gap:6px}",
+    "#pnpc.on .lc .l2{display:flex}#pnpc .lc .l2:before{content:'';width:8px;height:8px;border-radius:50%;background:#5fe0a0}",
+    "#pnpc.min .lc:not(:hover):not(:focus-visible) .lb{max-width:0;margin-left:0;opacity:0}",
+    "#pnpc.min .lc:not(:hover):not(:focus-visible){padding-right:3px}",
+    "#pnpc .lc .st{left:34px;bottom:0;width:15px;height:15px;border:3px solid var(--p);background:#9aa0b4}",
+    "#pnpc.on .lc .st{background:#5fe0a0;animation:pnpring 2.4s ease-out infinite}",
+    "@keyframes pnpring{0%{box-shadow:0 0 0 0 rgba(95,224,160,.7)}70%,100%{box-shadow:0 0 0 9px rgba(95,224,160,0)}}",
+    "#pnpc .lc .bd{background:#fff;color:var(--p);top:-8px;left:-8px;border:2px solid var(--p)}",
+    "#pnpc .hd{background:var(--p);color:#fff;border-bottom:0;padding:14px 12px 14px 16px;gap:14px}",
+    "#pnpc .hd .av{width:52px;height:52px;border:3px solid #fff}",
+    "#pnpc .hd b{font-family:'Rammetto One','Josefin Sans',system-ui,sans-serif;font-weight:400;font-size:1.12rem}",
+    "#pnpc .hd small{font-size:.92rem;font-weight:600}#pnpc.on .hd small i{background:#5fe0a0}",
+    "#pnpc .ib svg{stroke:#fff}@media(hover:hover){#pnpc .ib:hover{background:rgba(255,255,255,.2)}}#pnpc .ib:active{background:rgba(255,255,255,.2)}",
+    "#pnpc .bdy{background:#fff8ff}",
+    "#pnpc .m.s{background:var(--pk);border:2px solid var(--ln)}#pnpc .m.a{background:#fff}",
+    "#pnpc .ch button{font-weight:700;color:var(--p);border-radius:99px}",
+    "#pnpc .ft{padding-top:2px;text-align:center}",
+    "@media(max-width:640px){#pnpc .lc{padding:3px}#pnpc .lc .av{width:48px;height:48px}#pnpc .lc .st{left:auto;right:0;bottom:0}}",
     "@media(prefers-reduced-motion:reduce){#pnpc *{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}"
   ].join("\n");
 
@@ -246,7 +270,7 @@
     init: function (o) {
       if (document.getElementById("pnpc")) return;
       cfg = Object.assign({ avatar: "pet-yellow.png", chips: [], teaser: "Hi! Questions about daycare, grooming or the shop?", teaserDelay: 9000, offset: {} }, o);
-      restore(); state.baseTitle = document.title; build(); chips(); wire(); render(); refresh().then(function () { loop(); teaser(); });
+      restore(); state.baseTitle = document.title; build(); setTimeout(function () { el.root.classList.add("min"); }, 6000); addEventListener("scroll", function () { if (scrollY > 120) el.root.classList.add("min"); }, { passive: true }); chips(); wire(); render(); refresh().then(function () { loop(); teaser(); });
     },
     open: function () { open(); }, bark: function () { unlock(); bark(false); }
   };
