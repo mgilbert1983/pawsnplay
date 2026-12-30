@@ -15,7 +15,7 @@ var MANUAL = {
   PARTY_MINUTES: 90,                 // parties last 1.5 hours (same as the website)
   PARTY_SPACES: { room: 'Private indoor play room', playground: 'Playground', unsure: 'Not sure yet' },
   // The same services as the booking form on the front page. Walks and grooming use WALK.TYPES and GROOM (WalkBooking.gs / GroomBooking.gs).
-  SERVICES: { cafe: 'Dog Cafe', play: 'Dog Play Center', groom: 'Dog Grooming', teeth: 'Teeth Cleaning', walk: 'Dog Walking', party: 'Birthday Party' }
+  SERVICES: { cafe: 'Dog Cafe', daycare: 'Dog Daycare', play: 'Dog Play Center', groom: 'Dog Grooming', teeth: 'Teeth Cleaning', walk: 'Dog Walking', party: 'Birthday Party' }
 };
 
 function oneLine_(s, max) { return String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, max); }

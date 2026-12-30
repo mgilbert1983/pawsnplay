@@ -838,7 +838,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
         </div>
       </details>
       <hr style="border:0;border-top:2px solid var(--line);margin:20px 0">
-      <div class="bkhead"><div><h2 id="bk-h">Today's bookings</h2><p class="muted" id="today-sub"></p></div><button type="button" id="bk-cta" aria-expanded="false" aria-controls="bk-add"><span class="bkplus" aria-hidden="true"></span><span id="bk-cta-t">Add a booking</span></button></div>
+      <div class="bkhead"><div><h2 id="bk-h">Today's bookings</h2><p class="muted" id="today-sub"></p></div><div class="bkbtns" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="bk-dc" class="alt">Add daycare</button><button type="button" id="bk-cta" aria-expanded="false" aria-controls="bk-add"><span class="bkplus" aria-hidden="true"></span><span id="bk-cta-t">Add a booking</span></button></div></div>
       <p class="msg" id="appt-msg" role="status"></p>
       <details class="card" id="bk-add"><summary aria-hidden="true"></summary>
         <div>
@@ -870,7 +870,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
           <h4 class="bkh"><span>2</span> What is it?</h4>
           <div class="bkgrid">
-            <div><label for="bk-svc">Service</label><select id="bk-svc"><option value="cafe">Dog Cafe</option><option value="play">Dog Play Center</option><option value="walk">Dog Walking</option><option value="groom">Dog Grooming</option><option value="teeth">Teeth Cleaning</option><option value="party">Birthday Party</option></select></div>
+            <div><label for="bk-svc">Service</label><select id="bk-svc"><option value="cafe">Dog Cafe</option><option value="daycare">Dog Daycare</option><option value="play">Dog Play Center</option><option value="walk">Dog Walking</option><option value="groom">Dog Grooming</option><option value="teeth">Teeth Cleaning</option><option value="party">Birthday Party</option></select></div>
             <div id="bk-p-len"><label for="bk-min">Length</label><select id="bk-min"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div>
           </div>
           <div id="bk-p-walk" class="bkgrid hidden">
@@ -3834,7 +3834,9 @@ function noteAnswers(ans) {
     }
     function paintSvc() {
       var k = svc.value;
-      show("bk-p-len", k === "cafe" || k === "play" || k === "teeth"); show("bk-p-walk", k === "walk"); show("bk-p-groom", k === "groom"); show("bk-p-party", k === "party");
+      show("bk-p-len", k === "cafe" || k === "play" || k === "teeth" || k === "daycare");
+      var ms = $("bk-min"), dc = k === "daycare", was = ms.getAttribute("data-dc") === "1";
+      if (dc !== was) { ms.setAttribute("data-dc", dc ? "1" : "0"); ms.innerHTML = dc ? '<option value="240">Half day (4 hours)</option><option value="360">6 hours</option><option value="480" selected>Full day (8 hours)</option>' : '<option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option>'; } show("bk-p-walk", k === "walk"); show("bk-p-groom", k === "groom"); show("bk-p-party", k === "party");
       show("bk-wextra-w", k !== "walk" || $("bk-wtype").value === "group");
       var t = "";
       if (k === "walk") { var w = WT[$("bk-wtype").value], ex = $("bk-wtype").value === "group" ? Number($("bk-wextra").value) : 0; t = "About " + mins(w[0]) + ". Price: $" + (w[2] + ex * 12) + " + GST."; }
@@ -3932,6 +3934,10 @@ function noteAnswers(ans) {
       if (d.open) { d.scrollIntoView({ behavior: "smooth", block: "nearest" }); setTimeout(function () { try { $("bk-q").focus({ preventScroll: true }); } catch (e) {} }, 300); }
     };
 
+    $("bk-dc").onclick = function () {
+      var d = $("bk-add"); d.open = true; syncCta(); svc.value = "daycare"; paintSvc();
+      d.scrollIntoView({ behavior: "smooth", block: "nearest" }); setTimeout(function () { try { $("bk-q").focus({ preventScroll: true }); } catch (e) {} }, 300);
+    };
     goBtn.onclick = async function () {
       msg.style.color = "var(--bad)"; msg.textContent = ""; show("bk-sms", false);
       var w = who(); if (w.err) { msg.textContent = w.err; return; }
@@ -3956,7 +3962,7 @@ function noteAnswers(ans) {
           allow = true; warn.textContent = j.error + " Press the button again to book it anyway."; warn.classList.remove("hidden"); goBtn.textContent = "Book it anyway"; msg.textContent = "";
           return;
         }
-        if (!j.ok) throw new Error(j.error || "The booking system refused the request.");
+        if (!j.ok) throw new Error(svc.value === "daycare" && /pick a service/i.test(j.error || "") ? "Daycare isn't switched on in the booking script yet. Mike needs to paste in the updated ManualBooking.gs once (see ADD-BOOKING-SETUP.md)." : (j.error || "The booking system refused the request."));
         resetWarn(); msg.style.color = "";
         msg.textContent = "Added to Google Calendar" + (j.emailed ? ", and the client was emailed a confirmation" : "") + (j.invited ? ". An invitation to set up their account was emailed" : (j.existed && w.invite ? ". They already have an account, so no invitation was sent" : "")) + (j.recorded ? "." : ". It will show in the lists below within 5 minutes.") + (j.inviteError ? " " + j.inviteError : "");
         if (w.channel === "phone") paintSms(w, label);

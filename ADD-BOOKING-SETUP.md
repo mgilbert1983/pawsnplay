@@ -24,3 +24,9 @@ Good to know
 - If SUPABASE_SECRET_KEY is not set in the script, the booking still lands on the calendar and shows in the Staff Area within 5 minutes.
 - The confirmation email uses the same Gmail sending limit (about 100 a day) as every other email.
 - Editing an existing booking is still done in Google Calendar (the calendar is the master copy).
+
+## Dog Daycare (added Dec 30)
+The Add a booking form now has **Dog Daycare** (half day, 6 hours or full day), plus an **Add daycare** shortcut button on the Today tab. To switch it on in the calendar script, once:
+1. Apps Script (the BOOKING web app project) > open **ManualBooking.gs** > replace everything with the new file from the website folder. Save.
+2. Deploy > Manage deployments > edit (pencil) > Version: **New version** > Deploy. The /exec address stays the same.
+Until then the form says "Daycare isn't switched on in the booking script yet".
