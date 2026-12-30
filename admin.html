@@ -1237,7 +1237,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
               <div class="seg mode" role="group" aria-label="Show">
                 <button type="button" id="md-week">Week</button><button type="button" id="md-pay">Pay period</button><button type="button" id="md-custom">Custom</button>
               </div>
-              <div class="tact"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; CSV</button></div>
+              <div class="tact"><button type="button" id="tc-add" class="go">+ Add a missed shift</button><button type="button" id="tc-csv">&#11015; CSV</button><button type="button" id="tc-rpt">Print report</button><button type="button" id="tc-xls">&#11015; Excel</button></div>
             </div>
             <div class="hidden"><button type="button" id="pp-prev"></button><button type="button" id="pp-this"></button><button type="button" id="pp-next"></button><button type="button" id="tc-prev"></button><button type="button" id="tc-this"></button><button type="button" id="tc-next"></button></div>
             <div class="dates"><div><label for="tc-from">From</label><input type="date" id="tc-from"></div><div><label for="tc-to">To</label><input type="date" id="tc-to"></div></div>
@@ -1430,6 +1430,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 <script src="pnp-rocking.js?v=2" defer></script>
 <script src="pnp-schedule.js?v=12"></script>
 <script src="pnp-admin-chat.js?v=1"></script>
+<script src="pnp-hours-report.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -4289,6 +4290,22 @@ function noteAnswers(ans) {
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "pawsnplay-timesheet-" + tcRange.f + "-to-" + tcRange.t + ".csv"; document.body.appendChild(a); a.click(); a.remove();
   };
+  function tcReportData() {
+    var now = Date.now(), by = {}, order = [];
+    tcRows.forEach(function (e) {
+      if (!by[e.user_id]) { by[e.user_id] = { name: who(e.user_id), shifts: [] }; order.push(e.user_id); }
+      var m = TC.mins(e, now), flags = [];
+      if (!e.clock_out) flags.push("Still open: no clock out");
+      else if (m < 120) flags.push("Under 2 hours");
+      if (m > 600) flags.push("Over 10 hours");
+      if (e.edited_at) flags.push("Added or changed by a manager" + (e.edit_reason ? ": " + e.edit_reason : ""));
+      by[e.user_id].shifts.push({ day: ymdIn(new Date(e.clock_in), TZ), dayLabel: fmtDay(e.clock_in), inT: fmtTime(e.clock_in), outT: e.clock_out ? fmtTime(e.clock_out) : "still in", mins: m, note: e.note || "", flag: flags.join(". ") });
+    });
+    var emps = order.map(function (k) { return by[k]; }).sort(function (x, y) { return x.name.localeCompare(y.name); });
+    return { from: tcRange.f, to: tcRange.t, generated: new Date().toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }), emps: emps };
+  }
+  $("tc-rpt").onclick = function () { if (window.PNPHours && tcRange) PNPHours.print(tcReportData()); };
+  $("tc-xls").onclick = function () { if (window.PNPHours && tcRange) PNPHours.xlsx(tcReportData()); };
   function openShiftDlg(e) {
     tcEdit = e || null; var sel = $("tc-demp"); sel.innerHTML = "";
     (D.profiles || []).filter(function (p) { return p.role === "staff" || p.role === "admin"; }).forEach(function (p) { var o = el("option", null, p.full_name || p.email); o.value = p.id; add(sel, o); });
