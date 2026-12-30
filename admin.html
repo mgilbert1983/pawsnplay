@@ -956,8 +956,9 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 
     <section id="p-gallery" class="panel">
       <h2>Dog gallery</h2>
-      <p class="muted">Every dog on file with their photo, so the team can recognise them at the door. Click a photo to enlarge it.</p>
+      <p class="muted">Every customer and dog on file, in one place: accounts and people added by hand. Click a photo to enlarge it, or Edit profile to change details, add a dog, a photo, a vaccination record or a note.</p>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="act sm" id="g-add" style="margin:0">+ Add customer &amp; dog</button>
         <input id="gq" type="search" placeholder="Search by dog, breed or owner" aria-label="Search dogs" style="flex:1 1 260px">
         <label style="display:inline-flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="g-photos"> Only dogs with photos</label>
       </div>
@@ -1431,6 +1432,7 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 <script src="pnp-schedule.js?v=12"></script>
 <script src="pnp-admin-chat.js?v=1"></script>
 <script src="pnp-hours-report.js?v=1"></script>
+<script src="pnp-profiles.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -1847,7 +1849,7 @@ function noteAnswers(ans) {
     if (role !== "staff" && role !== "admin") { $("gate").textContent = "This area is for Paws n' Play staff only."; return; }
     $("who").textContent = me.email + " (" + role + ")"; if (window.pnpMenuProfile) pnpMenuProfile(sb, me, role === "admin" ? "Admin" : "Staff");
     $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); fitTabs();
-    if (role !== "admin") { $("tab-staff").classList.add("hidden"); } else { $("cust-add-btn2").classList.remove("hidden"); }
+    if (role !== "admin") { $("tab-staff").classList.add("hidden"); } $("cust-add-btn2").classList.remove("hidden");
     document.querySelector("nav.tabs").style.setProperty("--n", role === "admin" ? 11 : 10);
     fitTabs();
     if (role === "admin") { $("sch-help-admin").classList.remove("hidden"); $("owner-notes").classList.remove("hidden"); $("wk-card").classList.remove("hidden"); $("wk-end").value = WK.lastFriday(ymdIn(new Date(), TZ)); wkPaint(); payNudge(); $("to-band").className = "band pink"; }
@@ -1856,6 +1858,7 @@ function noteAnswers(ans) {
     loadClock(); loadGym(); loadDocs();
     if (window.PNPSchedule) PNPSchedule.init({ sb: sb, me: me, role: role, TZ: TZ });
     if (window.PNPAdminChat) PNPAdminChat.init({ sb: sb, me: me });
+    if (window.PNPProfiles) PNPProfiles.init({ sb: sb, me: me, getD: function () { return D; }, reload: function () { return load(); } });
     if (role === "admin") $("doc-admin").classList.remove("hidden");
   }
 
@@ -1898,6 +1901,16 @@ function noteAnswers(ans) {
       var wk = await sb.from("staff_customers").select("id,full_name,email,phone,created_at").order("created_at", { ascending: false });
       D.walkins = wk.error ? [] : (wk.data || []);
     } catch (_) { D.walkins = []; }
+    try {   // people added by hand can have dogs too (profile-tools.sql)
+      var wk2 = await sb.from("staff_customers").select("id,full_name,email,phone,created_at,emergency_name,emergency_phone").order("created_at", { ascending: false });
+      if (!wk2.error) D.walkins = wk2.data || [];
+      var sd = await sb.from("staff_dogs").select("id,walkin_id,name,breed,licence_tag,vet_name,vet_phone,photo_path");
+      var sv = await sb.from("staff_dog_vax").select("id,dog_id,vaccine,expiry_date,file_path,file_name");
+      D.sdogs = sd.error ? [] : (sd.data || []);
+      D.sdvax = sv.error ? [] : (sv.data || []).map(function (x) { return Object.assign({ status: "approved" }, x); });
+      var sp = D.sdogs.map(function (x) { return x.photo_path; }).filter(Boolean);
+      if (sp.length) { var ss = await sb.storage.from("customer-files").createSignedUrls(sp, 3600); ((ss && ss.data) || []).forEach(function (x) { if (x && x.path && x.signedUrl) D.photoUrls[x.path] = x.signedUrl; }); }
+    } catch (_) { D.sdogs = D.sdogs || []; D.sdvax = D.sdvax || []; }
     try {
       var st = await sb.from("app_settings").select("key,value").eq("key", "auto_profiles").maybeSingle();
       D.auto = !!(st.data && st.data.value === "on");
@@ -2322,6 +2335,7 @@ function noteAnswers(ans) {
       add(info, el("strong", "cc-name", w.full_name), el("div", "muted", [w.email, w.phone].filter(Boolean).join(" \u2022 ")));
       add(tags, badge("Record only, no login", "warn")); add(head, info, tags); add(c, head);
       if (w.email) { var a = el("button", "act sm", "Email about missing forms"); a.type = "button"; a.onclick = function () { location.href = missingFormsLink(w, [], false); }; add(c, a); }
+      var eb2 = el("button", "act sm", "Edit profile"); eb2.type = "button"; eb2.onclick = function () { var d0 = (D.sdogs || []).filter(function (x) { return x.walkin_id === w.id; })[0]; PNPProfiles.open({ kind: "walkin", id: w.id, dogId: d0 ? d0.id : "" }); }; add(c, eb2);
       add(c, recPanel({ walkin_id: w.id })); add(list, c);
     });
   }
@@ -2348,6 +2362,7 @@ function noteAnswers(ans) {
       if (!dogs.length) add(dl, el("div", "muted", "No dogs added yet."));
       add(c, dl);
       if (p.email) { var ml = el("button", "act sm", "Email about missing forms"); ml.type = "button"; ml.onclick = function () { location.href = missingFormsLink(p, dogs, !!w); }; add(c, ml); }
+      var eb = el("button", "act sm", "Edit profile"); eb.type = "button"; eb.onclick = function () { PNPProfiles.open({ kind: "profile", id: p.id, dogId: dogs[0] ? dogs[0].id : "" }); }; add(c, eb);
       add(c, recPanel({ owner_id: p.id }));
       add(list, c);
     });
@@ -2360,15 +2375,26 @@ function noteAnswers(ans) {
   function renderGallery() {
     var q = ($("gq").value || "").trim().toLowerCase(), onlyPhotos = $("g-photos").checked, box = $("gallery"), today = ymdIn(new Date(), TZ);
     box.innerHTML = "";
-    var dogs = D.dogs.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    var items = [];
+    D.profiles.filter(function (p) { return p.role === "customer"; }).forEach(function (p) {
+      var ds = D.dogs.filter(function (d) { return d.owner_id === p.id; });
+      if (!ds.length) items.push({ kind: "profile", person: p, dog: null });
+      ds.forEach(function (d) { items.push({ kind: "profile", person: p, dog: d }); });
+    });
+    (D.walkins || []).forEach(function (w) {
+      var ds = (D.sdogs || []).filter(function (d) { return d.walkin_id === w.id; });
+      if (!ds.length) items.push({ kind: "walkin", person: w, dog: null });
+      ds.forEach(function (d) { items.push({ kind: "walkin", person: w, dog: d }); });
+    });
+    items.sort(function (a, b) { return String(a.dog ? a.dog.name : a.person.full_name).localeCompare(String(b.dog ? b.dog.name : b.person.full_name)); });
     var shown = 0;
-    dogs.forEach(function (d) {
-      var owner = D.profiles.filter(function (p) { return p.id === d.owner_id; })[0] || {};
-      var hay = [d.name, d.breed, owner.full_name, owner.email].join(" ").toLowerCase();
+    items.forEach(function (it) {
+      var d = it.dog, owner = it.person, vaxRows = it.kind === "profile" ? D.vax : (D.sdvax || []);
+      var hay = [d && d.name, d && d.breed, owner.full_name, owner.email, owner.phone].join(" ").toLowerCase();
       if (q && hay.indexOf(q) < 0) return;
-      if (onlyPhotos && !photoUrlOf(d)) return;
+      if (onlyPhotos && !(d && photoUrlOf(d))) return;
       shown++;
-      var card = el("div", "gcard"), url = photoUrlOf(d), ph = el("div", "ph" + (url ? " zoom" : ""));
+      var card = el("div", "gcard"), url = d ? photoUrlOf(d) : null, ph = el("div", "ph" + (url ? " zoom" : ""));
       if (url) {
         var img = el("img"); img.src = url; img.alt = "Photo of " + d.name; img.loading = "lazy"; add(ph, img);
         ph.setAttribute("role", "button"); ph.tabIndex = 0;
@@ -2376,15 +2402,20 @@ function noteAnswers(ans) {
         ph.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(url, d.name); } };
       } else { ph.classList.add("nophoto"); ph.setAttribute("role", "img"); ph.setAttribute("aria-label", "No photo yet"); }
       var meta = el("div", "meta");
-      add(meta, el("h3", null, d.name), el("div", "owner", [d.breed, owner.full_name || owner.email].filter(Boolean).join(" · ")));
-      ["rabies", "bordetella"].forEach(function (v) {
-        var s = vaxStatus(D.vax, d.id, v, today), label = v === "rabies" ? "Rabies" : "Kennel cough";
+      add(meta, el("h3", null, d ? d.name : (owner.full_name || "(no name yet)")), el("div", "owner", d ? [d.breed, owner.full_name || owner.email].filter(Boolean).join(" \u00b7 ") : "No dog added yet"));
+      if (d) ["rabies", "bordetella"].forEach(function (v) {
+        var s = vaxStatus(vaxRows, d.id, v, today), label = v === "rabies" ? "Rabies" : "Kennel cough";
         add(meta, badge(label + ": " + ({ ok: "OK", expired: "Expired", pending: "Review", missing: "Missing" })[s.s], s.s === "ok" ? "ok" : s.s === "pending" ? "warn" : "bad"));
       });
+      if (it.kind === "walkin") add(meta, badge("Added by hand", "warn"));
+      var eb = el("button", "act sm", d ? "Edit profile" : "Edit / add dog"); eb.type = "button"; eb.style.cssText = "margin:8px 0 0;align-self:flex-start;width:auto";
+      eb.onclick = function () { PNPProfiles.open({ kind: it.kind, id: owner.id, dogId: d ? d.id : "" }); };
+      add(meta, eb);
       add(card, ph, meta); add(box, card);
     });
-    if (!shown) add(box, el("p", "muted", dogs.length ? "No dogs match." : "No dogs on file yet."));
+    if (!shown) add(box, el("p", "muted", items.length ? "No one matches." : "No customers or dogs on file yet."));
   }
+  $("g-add").onclick = function () { PNPProfiles.open({}); };
   $("gq").addEventListener("input", renderGallery);
   $("g-photos").addEventListener("change", renderGallery);
 
@@ -3122,7 +3153,7 @@ function noteAnswers(ans) {
     if (on) { $("c-msg").textContent = ""; $("c-name").focus(); }
   }
   $("cust-add-btn").onclick = function () { showCustForm($("cust-add").classList.contains("hidden")); };
-  $("cust-add-btn2").onclick = function () { $("tab-staff").click(); roleFilter = "customer"; try { renderStaffList(); } catch (_) {} showCustForm(true); $("cust-add").scrollIntoView({ block: "start" }); };
+  $("cust-add-btn2").onclick = function () { PNPProfiles.open({}); };
   $("c-cancel").onclick = function () { showCustForm(false); };
   function custMode() { var r = document.querySelector('input[name="c-mode"]:checked'); return r ? r.value : "email"; }
   /* notes and documents: kept in customer_notes, files in the private customer-files area */
