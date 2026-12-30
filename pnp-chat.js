@@ -297,7 +297,7 @@
     init: function (o) {
       if (document.getElementById("pnpc")) return;
       cfg = Object.assign({ avatar: "pet-yellow.png", chips: [], teaser: "Hi! Questions about daycare, grooming or the shop?", teaserDelay: 9000, offset: {} }, o);
-      restore(); state.baseTitle = document.title; build(); setTimeout(function () { el.root.classList.add("min"); }, 3000); addEventListener("scroll", function () { if (scrollY > 120) el.root.classList.add("min"); }, { passive: true }); chips(); wire(); render(); refresh().then(function () { loop(); teaser(); });
+      restore(); state.baseTitle = document.title; build(); el.root.classList.add("min"); chips(); wire(); render(); refresh().then(function () { loop(); teaser(); });
     },
     open: function () { open(); }, bark: function () { unlock(); bark(false); }
   };
