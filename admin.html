@@ -551,8 +551,10 @@ body.staff .band.pink .gcard input:not([type=checkbox]), body.staff .band.pink .
 }
 .tabs-spacer { display: none; margin-top: 8px; }
 .tabs.docked { position: fixed !important; z-index: 210; margin: 0 !important; box-sizing: border-box; background: transparent !important; }
-.tabs.docked .tl { display: block; max-height: calc(2.6em * var(--tlk, 1)); overflow: hidden; opacity: var(--tlo, 1); }
+.tabs.docked .tl { display: block; max-height: calc(2.9em * var(--tlk, 1)); line-height: 1.15; overflow: hidden; opacity: var(--tlo, 1); }
 .tabs.docked button { min-height: 0 !important; padding: var(--bpy, 8px) var(--bpx, 4px) !important; }
+.tabs.docked .tl { flex-shrink: 0; }
+.tabs.docked button { padding-top: 4px !important; padding-bottom: 4px !important; }
 .tabs.docked .ti { width: var(--ico, 30px); height: var(--ico, 30px); }
 .tabs.docked::before { position: absolute; top: 0; bottom: 0; height: auto; left: calc(-1 * var(--nl, 0px)); width: 100vw; margin: 0; background: var(--pink); clip-path: inset(var(--clip, 0px) 0 0 0); }
 body.staff .dogpic { box-shadow: none !important; }
@@ -734,6 +736,9 @@ button.alt:not(.danger):not(.no), button.act:not(.no):not(.danger):not(.rbtn), #
   background: #fff !important; color: var(--purple) !important; border: 2px solid #f3b8f8 !important; box-shadow: none !important; font-weight: 700; }
 button.alt:not(.danger):not(.no):hover:not(:disabled), button.act:not(.no):not(.danger):not(.rbtn):hover:not(:disabled), #bk-dc:hover:not(:disabled),
 #p-clock #nav-now:hover, #p-clock #tc-csv:hover, #p-clock #tc-rpt:hover, #p-clock #tc-xls:hover, #dr-card #dr-prev:hover, #dr-card #dr-next:hover, #dr-card #dr-today:hover { background: var(--pink) !important; color: var(--purple) !important; }
+/* tab bar: every icon on the same row; badges sit on the icon's top-right corner */
+.tabs button { justify-content: flex-start !important; position: relative; }
+.tabs .tabbadge { position: absolute; top: 2px; right: calc(50% - 30px); left: auto; min-width: 20px; height: 20px; margin: 0 !important; padding: 0 5px; line-height: 20px; text-align: center; z-index: 2; pointer-events: none; }
 /* normal-size buttons share one height; small ones another; the four hero buttons keep their size */
 button:not(.link):not(.menu-toggle):not(.tile):not(.tdtile):not(.pcard):not(.rbtn):not(.sch-plus):not(.sw):not(.wk-chip):not([role="tab"]):not(.bkres *):not(.tabs *):not(.sm):not(#bk-cta):not(#bk-dc):not(#tc-btn):not(#wk-btn):not(#md-week):not(#md-pay):not(#md-custom) { min-height: 46px !important; padding-top: 9px !important; padding-bottom: 9px !important; line-height: 1.3 !important; }
 #ml-csv, #rv-new, #bk-m-ex { background: #fff !important; color: var(--purple) !important; border: 2px solid #f3b8f8 !important; box-shadow: none !important; }
@@ -4444,13 +4449,24 @@ function noteAnswers(ans) {
     function undock() {
       if (!docked) return; docked = false;
       nav.classList.remove("docked", "compact"); sp.style.display = "none";
-      ["top", "left", "width", "height", "padding-top", "padding-bottom", "--nl", "--clip", "--tlo", "--tlk", "--ico", "--bpy", "--bpx"].forEach(function (k) { nav.style.removeProperty(k); });
+      ["top", "left", "width", "height", "padding-top", "padding-bottom", "--nl", "--clip", "--tlo", "--tlk", "--ico", "--bpy", "--bpx", "margin-left", "margin-right"].forEach(function (k) { nav.style.removeProperty(k); });
+      fit();
+    }
+    function fit() {
+      var fcl = logo.getBoundingClientRect().right + 20, fcr = right.getBoundingClientRect().left - 20, favail = fcr - fcl;
+      if (window.innerWidth >= 961 && favail >= nav.querySelectorAll("button").length * 72) {
+        var par = nav.parentNode, pr = par.getBoundingClientRect(), pcs = getComputedStyle(par);
+        var pl = pr.left + (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.borderLeftWidth) || 0);
+        nav.style.setProperty("width", Math.floor(favail) + "px", "important"); nav.style.setProperty("margin-left", Math.round(fcl - pl) + "px", "important"); nav.style.setProperty("margin-right", "0", "important");
+      } else { ["width", "margin-left", "margin-right"].forEach(function (k) { nav.style.removeProperty(k); }); }
     }
     function update() {
       raf = 0;
       var app = document.getElementById("app");
       if (!app || app.classList.contains("hidden") || window.innerWidth < 961) { undock(); return; }
       var H = hdr.offsetHeight;
+      /* the bar sits exactly where it will dock (between the logo and the right-hand buttons), so it only ever travels straight up */
+      if (!docked) fit();
       var slot = (docked ? sp : nav).getBoundingClientRect();
       var LEAD = 150;   /* start gliding before the bar reaches the header */
       if (slot.top >= H + LEAD) { undock(); return; }
@@ -4458,7 +4474,7 @@ function noteAnswers(ans) {
         origH = nav.offsetHeight; var nr = nav.getBoundingClientRect(), ncs = getComputedStyle(nav);
         sp.style.height = origH + "px"; sp.style.display = "block";
         sp.style.setProperty("width", nr.width + "px", "important"); sp.style.setProperty("margin-left", ncs.marginLeft, "important"); sp.style.setProperty("margin-right", ncs.marginRight, "important");   /* same box as the bar, so docking never jumps sideways */
-        nav.classList.add("docked"); docked = true;
+        nav.classList.add("docked"); docked = true; nav.style.setProperty("margin-left", "0", "important"); nav.style.setProperty("margin-right", "0", "important");
         slot = sp.getBoundingClientRect();
       }
       /* room between the logo and the right-hand buttons; if the full bar does not fit, shrink it to icons only */
