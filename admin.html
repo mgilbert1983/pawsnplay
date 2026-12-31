@@ -723,6 +723,25 @@ body.staff .band.pink .dogrow { background: #fdf1fe; }
 #dep-band .note { background: #fff; border: 0; color: var(--deep); }
 #rv-form { flex: 1 1 100%; display: grid; gap: 8px; }
 #rv-form[hidden] { display: none; }
+
+/* ===== One button system for the whole Staff Area (added Dec 30) =====
+   Shape: pill. Main action = solid purple. Everything else = white with the 2px pink line. Sizes: big (hero), normal, small. */
+button:not(.link):not(.menu-toggle):not(.tile):not(.tdtile):not(.pcard):not(.rbtn):not(.sch-plus):not(.sw):not(.wk-chip):not([role="tab"]):not(.bkres *):not(.tabs *) { border-radius: 999px; }
+button.act:not(.sm):not(.rbtn), button.alt:not(.sm):not(.rbtn) { min-height: 44px; padding: 10px 24px; }
+button.sm { min-height: 34px; padding: 6px 16px; font-size: .88rem; line-height: 1.3; }
+button.alt:not(.danger):not(.no), button.act:not(.no):not(.danger):not(.rbtn), #bk-dc,
+#p-clock #nav-now, #p-clock #tc-csv, #p-clock #tc-rpt, #p-clock #tc-xls, #dr-card #dr-prev, #dr-card #dr-next, #dr-card #dr-today {
+  background: #fff !important; color: var(--purple) !important; border: 2px solid #f3b8f8 !important; box-shadow: none !important; font-weight: 700; }
+button.alt:not(.danger):not(.no):hover:not(:disabled), button.act:not(.no):not(.danger):not(.rbtn):hover:not(:disabled), #bk-dc:hover:not(:disabled),
+#p-clock #nav-now:hover, #p-clock #tc-csv:hover, #p-clock #tc-rpt:hover, #p-clock #tc-xls:hover, #dr-card #dr-prev:hover, #dr-card #dr-next:hover, #dr-card #dr-today:hover { background: var(--pink) !important; color: var(--purple) !important; }
+/* normal-size buttons share one height; small ones another; the four hero buttons keep their size */
+button:not(.link):not(.menu-toggle):not(.tile):not(.tdtile):not(.pcard):not(.rbtn):not(.sch-plus):not(.sw):not(.wk-chip):not([role="tab"]):not(.bkres *):not(.tabs *):not(.sm):not(#bk-cta):not(#bk-dc):not(#tc-btn):not(#wk-btn):not(#md-week):not(#md-pay):not(#md-custom) { min-height: 46px !important; padding-top: 9px !important; padding-bottom: 9px !important; line-height: 1.3 !important; }
+#ml-csv, #rv-new, #bk-m-ex { background: #fff !important; color: var(--purple) !important; border: 2px solid #f3b8f8 !important; box-shadow: none !important; }
+#ml-csv:hover, #rv-new:hover, #bk-m-ex:hover { background: var(--pink) !important; }
+#sf-team:not(.alt) { background: var(--purple) !important; color: #fff !important; border: 2px solid var(--purple) !important; }
+/* the two big buttons on Today are the same size */
+#bk-dc { margin: 4px 0 0; min-height: 60px; padding: 12px 30px; font-size: 1rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 640px) { #bk-dc { width: 100%; } }
 </style>
 
 </head>
